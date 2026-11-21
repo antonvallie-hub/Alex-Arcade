@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WAV, OUT = sys.argv[1], sys.argv[2]
 MODEL = os.environ.get('VOSK_MODEL', '/workspace/work/bolt-buddy/vosk-model-small-en-us-0.15')
 P = json.load(open(os.path.join(HERE, 'toddler_phrases.json')))
-gram = json.loads(subprocess.check_output(['node', '-e', f"process.stdout.write(JSON.stringify(require('{HERE}/../js/brain.js').grammarPhrases('alex','bolt')))"]))
+gram = json.loads(subprocess.check_output(['node', '-e', f"process.stdout.write(JSON.stringify(require('{HERE}/../js/brain.js').grammarPhrases('sam','bolt')))"]))
 m = Model(MODEL)
 WARP = float(os.environ.get('WARP', '1'))  # vocal-tract warp: tell vosk the sample rate is WARP x the real one (WARP<1) -> it upsamples, so child formants/pitch slide down into the adult range
 rec = KaldiRecognizer(m, 16000, json.dumps(gram))
@@ -28,7 +28,7 @@ for t, exp in P:
             if rec.AcceptWaveform(y[i:i + 4000].tobytes()): texts.append(json.loads(rec.Result())['text'])
         texts.append(json.loads(rec.FinalResult())['text'])
         rows.append({'phrase': t, 'exp': exp, 'voice': v, 'heard': ' '.join(x for x in texts if x).strip()})
-js = "const B=require('%s/../js/brain.js');const R=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(JSON.stringify(R.map(r=>{const c=B.classify(r.heard,{kid:'alex',bot:'bolt'});return c.intent?c.intent+(c.slot?':'+c.slot:''):'none';})))" % HERE
+js = "const B=require('%s/../js/brain.js');const R=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(JSON.stringify(R.map(r=>{const c=B.classify(r.heard,{kid:'sam',bot:'bolt'});return c.intent?c.intent+(c.slot?':'+c.slot:''):'none';})))" % HERE
 got = json.loads(subprocess.run(['node', '-e', js], input=json.dumps(rows), capture_output=True, text=True, check=True).stdout)
 ok = 0; ans = 0
 for r, g in zip(rows, got):

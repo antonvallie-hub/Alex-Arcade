@@ -4,7 +4,7 @@ const B = require(path.join(__dirname, '../js/brain.js'));
 const P = require(path.join(__dirname, 'toddler_phrases.json'));
 let ok = 0; const bad = [];
 for (const [t, exp] of P) {
-  const r = B.classify(t, { kid: 'alex', bot: 'bolt' });
+  const r = B.classify(t, { kid: 'sam', bot: 'bolt' });
   const got = r.intent ? r.intent + (r.slot ? ':' + r.slot : '') : 'none';
   const pass = got === exp || (exp === 'kid' && got === 'my_name') || (exp === 'my_name' && got === 'kid');
   if (pass) ok++; else bad.push([t, exp, got, r.tier]);

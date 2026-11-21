@@ -23,7 +23,7 @@ function go(s, arg) {
 function goWin(game, bolts) { if (scr === 'win') return; go('win', { game, bolts }); }
 function enterHub() {
   music('space'); HUB.rig = HUB.rig || BotRig(); HUB.rig.asleep = false; HUB.rig.move = null;
-  if (!HUB.greeted) { HUB.greeted = true; rigAct(HUB.rig, 'wave', 2, 'joy'); setTimeout(() => { if (scr === 'hub') say(isAlex() ? 'b_hi_alex' : 'b_hi_3', { interrupt: true }); }, 400); }
+  if (!HUB.greeted) { HUB.greeted = true; rigAct(HUB.rig, 'wave', 2, 'joy'); setTimeout(() => { if (scr === 'hub') say(hiLine(), { interrupt: true }); }, 400); }
   else { rigAct(HUB.rig, pick(['hop', 'wave', 'cheer']), 1.4, pick(['joy', 'star', 'love'])); }
   setTimeout(() => { if (scr === 'hub' || scr === 'talk') voskLoad(); }, 6000); // warm his ears in the background
 }
@@ -248,7 +248,7 @@ function drawWin(dt) {
 // ---------------- parent area (DOM, behind the hidden 3-second hold) ----------------
 function openParent() {
   const el = document.getElementById('parent'); el.style.display = 'flex';
-  document.getElementById('pKid').value = SV.kid; document.getElementById('pBot').value = SV.bot; document.getElementById('pAll').checked = !!SV.all;
+  document.getElementById('pKid').value = SV.kid; document.getElementById('pNoAsk').checked = !!SV.noAsk; document.getElementById('pBot').value = SV.bot; document.getElementById('pAll').checked = !!SV.all;
   document.getElementById('pStats').textContent = 'Games played: ' + (SV.plays.gobble + SV.plays.rocket + SV.plays.hero) + ' · Power Core fills: ' + SV.fills + ' · Level: ' + LEVEL_NAMES[level()];
   document.getElementById('pMode').value = SV.talkMode || 'conv'; document.getElementById('pWait').value = SV.talkWait || 'normal'; document.getElementById('pDbg').checked = !!SV.debug;
   musSeg();
@@ -258,13 +258,16 @@ function openParent() {
 function musSeg() { const v = musSetting(); document.querySelectorAll('#pMus button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); }
 function setMusic(v) { if (!MUS_LV[v]) return; SV.music = v; save(); musSeg(); }
 function closeParent() {
-  const k = document.getElementById('pKid').value.trim().slice(0, 16), b = document.getElementById('pBot').value.trim().slice(0, 16);
-  SV.kid = k || 'Alex'; SV.bot = b || 'Bolt'; SV.all = document.getElementById('pAll').checked;
+  const k = cleanName(document.getElementById('pKid').value), b = document.getElementById('pBot').value.trim().slice(0, 16);
+  if (k !== kidName()) { SV.nameAsks = k ? 3 : 0; NAMEF.done = false; }   // a typed name is final; clearing it lets Bolt ask again (unless 'don't ask' is ticked)
+  if (k && NAMEF.active) { NAMEF.active = false; NAMEF.step = ''; TK.choice = null; }
+  SV.noAsk = document.getElementById('pNoAsk').checked; SV.kid = k; SV.bot = b || 'Bolt'; SV.all = document.getElementById('pAll').checked;
   const mode = document.getElementById('pMode').value; if (mode !== SV.talkMode && MIC.on) { micClose(); TK.conv = false; }
   SV.talkMode = mode; SV.talkWait = document.getElementById('pWait').value; SV.debug = document.getElementById('pDbg').checked; save(); engCfg(); dbgShow(SV.debug); recEnsure();
   document.getElementById('parent').style.display = 'none';
 }
-function resetProgress() { if (!confirm('Reset Power Core, colors and hats?')) return; const k = SV.kid, b = SV.bot; SV = JSON.parse(JSON.stringify(DEF)); SV.kid = k; SV.bot = b; save(); closeParent(); }
+function forgetName() { SV.kid = ''; SV.nameAsks = 0; NAMEF.done = false; save(); document.getElementById('pKid').value = ''; recEnsure(); }
+function resetProgress() { if (!confirm('Reset Power Core, colors and hats?')) return; const k = SV.kid, b = SV.bot, na = SV.noAsk, n = SV.nameAsks; SV = JSON.parse(JSON.stringify(DEF)); SV.kid = k; SV.bot = b; SV.noAsk = na; SV.nameAsks = n; save(); closeParent(); }
 // ---------------- input ----------------
 function firstTap() {
   initAudio(); voicePreload(); if (firstDone) return; firstDone = true;
@@ -286,7 +289,7 @@ cv.addEventListener('pointerdown', e => {
   if (document.getElementById('parent').style.display === 'flex') return;
   // a sleeping Bolt wakes on any tap (the mic button handles its own wake)
   if (scr === 'hub' && HUB.rig.asleep) { wake(); return; }
-  if (scr === 'talk') rigLook(TK.rig, p.x - TK.bolt.x, p.y - (TK.bolt.y - 290 * TK.bolt.s), 1400);   // his eyes follow Alex's finger
+  if (scr === 'talk') rigLook(TK.rig, p.x - TK.bolt.x, p.y - (TK.bolt.y - 290 * TK.bolt.s), 1400);   // his eyes follow the child's finger
   for (let k = BTN.length - 1; k >= 0; k--) { const b = BTN[k]; if (btnHit(b, p)) { ptr.set(e.pointerId, { b, t0: now(), done: false }); if (b.down) b.down(); return; } }
   if (GAME_INPUT[scr]) { ptr.set(e.pointerId, 'game'); GAME_INPUT[scr]('down', p); return; }
   if (scr === 'title') { sfx('pop'); go('hub'); }
@@ -323,7 +326,7 @@ function frame(nw) {
   const fs0 = performance.now();
   let dtR = Math.min(.05, (nw - last) / 1000); last = nw; fpsAcc += dtR; fpsN++;
   if (fpsAcc > 1) { window.__fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; if (window.__fps < 45 && !document.hidden && scrT > 3) { if (++slowSecs >= 2 && DPR_CAP > 1) { DPR_CAP = Math.max(1, DPR_CAP - .5); slowSecs = 0; resize(); } else if (slowSecs >= 3 && !LITE) { LITE = true; slowSecs = 0; } } else slowSecs = 0; }
-  dtR *= TS; scrT += dtR;
+  scrT += dtR;
   try {
     ptr.forEach(v => { if (v && v.b && v.b.hold && !v.done && now() - v.t0 > v.b.hold) { v.done = true; v.b.cb(); } });
     stepCam(dtR); voiceTick(); musicTick(scr === 'talk' ? talkDuck() : 'bed');

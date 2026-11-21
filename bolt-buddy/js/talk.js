@@ -1,6 +1,6 @@
 'use strict';
 // Bolt Buddy v2 talk screen: hands-free conversation with Bolt.
-//   Tap Bolt (or the big talk button) once -> the mic stays open; turn.js finds when Alex starts/stops talking; vosk-browser
+//   Tap Bolt (or the big talk button) once -> the mic stays open; turn.js finds when the child starts/stops talking; vosk-browser
 //   (small English model, GRAMMAR mode over brain.js's word list) runs on this tablet; brain.js picks the intent; Bolt answers
 //   with a pre-rendered clip + a move. The mic is ignored while Bolt makes any sound, sleeps after ~20 s of quiet (mic off),
 //   and "hold to talk" (v1 behaviour) is still available in the parent corner. Nothing is recorded, stored or sent anywhere.
@@ -10,11 +10,13 @@ const GUARD = new Set(['bye', 'sleep']);         // these switch the mic off, so
 const TK = { rig: BotRig(), listenT: 0, fxMode: null, fxT: 0, seen: false, lastKey: null, bolt: { x: 0, y: 0, s: 1 }, conv: false, turn: null, lat: [], heard: [], tint: null, choiceT: 0, hum: 0, pend: [] };
 const LS = { on: false, lastText: '' };          // v1 compat (screens.js)
 // ---------------- speech engine (vosk) ----------------
-const VOSK = { state: 'idle', prog: 0, model: null, err: '', t0: 0, rec: null, recSig: '' };
+const VOSK = { state: 'idle', prog: 0, model: null, err: '', t0: 0, rec: null, recSig: '', failT: 0, tries: 0 };
 const MODEL_BYTES = 41204980;
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('script ' + src)); document.head.appendChild(s); }); }
+// a failed download is retryable (tap Bolt / the mic button again, or re-enter the talk screen), at most once every 4 s
 async function voskLoad() {
-  if (VOSK.state !== 'idle') return; VOSK.state = 'loading'; VOSK.t0 = now();
+  if (VOSK.state === 'failed' && now() - VOSK.failT > 4000) { VOSK.state = 'idle'; VOSK.prog = 0; }
+  if (VOSK.state !== 'idle') return; VOSK.state = 'loading'; VOSK.t0 = now(); VOSK.tries++;
   try {
     if (typeof Vosk === 'undefined') await loadScript('vosk/vosk.js');
     VOSK.prog = .05;
@@ -31,35 +33,40 @@ async function voskLoad() {
     VOSK.model = model; VOSK.state = 'ready'; VOSK.prog = 1;
     window.__voskReadyMs = Math.round(now() - VOSK.t0);
     recEnsure(); recWarm();
-  } catch (e) { VOSK.state = 'failed'; VOSK.err = String(e && e.message || e); try { console.warn('Vosk unavailable, picture buttons only:', VOSK.err); } catch (x) {} }
+  } catch (e) { VOSK.state = 'failed'; VOSK.failT = now(); VOSK.prog = 0; VOSK.err = String(e && e.message || e); try { console.warn('Vosk unavailable, picture buttons only:', VOSK.err); } catch (x) {} }
 }
 // one long-lived recognizer (re-created only if the names change); after each final result vosk resets it for the next turn
 function recEnsure() {
   if (VOSK.state !== 'ready' || !AC) return null;
-  const sig = SV.kid + '|' + SV.bot;
+  const mode = NAMEF.active && NAMEF.step === 'ask' ? 'name' : 'talk', sig = mode + '|' + SV.kid + '|' + SV.bot;
   if (VOSK.rec && VOSK.recSig === sig) return VOSK.rec;
   if (VOSK.rec) try { VOSK.rec.remove(); } catch (e) {}
-  const rec = new VOSK.model.KaldiRecognizer(Math.round(AC.sampleRate * WARP), JSON.stringify(BRAIN.grammarPhrases(SV.kid.trim().toLowerCase(), SV.bot.trim().toLowerCase())));
+  const rec = new VOSK.model.KaldiRecognizer(Math.round(AC.sampleRate * WARP), JSON.stringify(mode === 'name' ? NAMEBOOK.NAME_GRAMMAR : BRAIN.grammarPhrases(kidName().toLowerCase(), SV.bot.trim().toLowerCase())));
   try { rec.setWords(true); } catch (e) {}
   rec.on('partialresult', m => onPartial(m && m.result && m.result.partial || ''));
   rec.on('result', m => onResult(m && m.result || {}));
   VOSK.rec = rec; VOSK.recSig = sig; return rec;
 }
-// warm-up: run half a second of near-silence through the decoder at load so Alex's first word isn't the slow one
+// warm-up: run half a second of near-silence through the decoder at load so the child's first word isn't the slow one
 function recWarm() { workletReady(); const rec = recEnsure(); if (!rec) return; TK.warming = true; const n = Math.round(AC.sampleRate * .5), b = new Float32Array(n); for (let i = 0; i < n; i++) b[i] = (Math.random() - .5) * 1e-4; try { rec.acceptWaveformFloat(b, Math.round(AC.sampleRate * WARP)); rec.retrieveFinalResult(); } catch (e) {} setTimeout(() => { TK.warming = false; }, 400); }
 function feed(buf) { const rec = VOSK.rec; if (!rec) return; try { rec.acceptWaveformFloat(buf, Math.round(AC.sampleRate * WARP)); } catch (e) {} }
 // ---------------- microphone + turn engine ----------------
-const MIC = { stream: null, src: null, proc: null, sink: null, on: false, opening: false, feeding: false, pre: [], level: 0, denied: false, sim: null, hold: false };
+const MIC = { openP: null, stream: null, src: null, proc: null, sink: null, on: false, opening: false, feeding: false, pre: [], level: 0, denied: false, sim: null, hold: false };
 const ENG = TurnEngine({}, (n, d) => engEvent(n, d));
 function engCfg() { const w = { short: [420, 340], normal: [600, 450], long: [800, 600] }[SV.talkWait || 'normal'] || [600, 450]; ENG.o.hang = w[0]; ENG.o.fastHang = w[1]; }
-async function micOpen() {
-  if (MIC.on || MIC.opening) return MIC.on;
+// double-tap while the permission prompt is up returns the SAME pending promise (not 'false'), so both callers wait for the real answer.
+// If the child left the talk screen while the prompt was open, the stream is released the moment it is granted - the mic never stays open off-screen.
+function micOpen() {
+  if (MIC.on) return Promise.resolve(true); if (MIC.opening && MIC.openP) return MIC.openP;
   initAudio(); MIC.opening = true;
-  try {
-    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-    MIC.opening = false; MIC.stream = st; MIC.denied = false;
-    micAttach(AC.createMediaStreamSource(st)); return true;
-  } catch (e) { MIC.opening = false; MIC.denied = true; return false; }
+  return MIC.openP = (async () => {
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      MIC.opening = false; MIC.openP = null;
+      if (scr !== 'talk') { st.getTracks().forEach(t => t.stop()); return false; }
+      MIC.stream = st; MIC.denied = false; micAttach(AC.createMediaStreamSource(st)); return true;
+    } catch (e) { MIC.opening = false; MIC.openP = null; MIC.denied = true; return false; }
+  })();
 }
 // capture: an AudioWorklet on the audio thread packs 1024-sample frames (~21 ms) and posts them, so a busy frame on the main
 // thread delays audio but never drops it; ScriptProcessor is the fallback for browsers without worklets
@@ -110,12 +117,12 @@ function engEvent(n, d) {
     MIC.feeding = false; T.end = d.t; T.lastVoice = d.lastVoice; T.hang = d.hang;
     try { VOSK.rec && VOSK.rec.retrieveFinalResult(); } catch (e) {}
     // the final result usually lands within ~100 ms and is better than the last partial (partials can lag the audio);
-    // wait briefly for it, then fall back to the partial, then to a warm reply - Alex never gets silence
+    // wait briefly for it, then fall back to the partial, then to a warm reply - the child never gets silence
     T.waitFinal = true; rigFace(R, 'curious', 900);
     setTimeout(() => { if (TK.turn !== T || T.answered) return; const pc = T.partial ? classifyNow(T.partial) : null; if (pc && pc.intent && !GUARD.has(pc.intent)) answer(pc, 'partial'); }, 140);
     setTimeout(() => { if (TK.turn === T && !T.answered) answer(classifyNow(T.texts.join(' ') || T.partial), 'timeout'); }, 320);
   } else if (n === 'cancel') { if (TK.turn && !TK.turn.answered) TK.turn = null; MIC.feeding = false; try { VOSK.rec && VOSK.rec.retrieveFinalResult(); } catch (e) {} TK.discard = true; }
-  else if (n === 'prompt') { if (!R.asleep && !TK.choice && scr === 'talk') { if (Math.random() < .7) askQuestion(); else { say(isAlex() ? pick(['ip_alex', 'ip_1', 'ip_2']) : pick(['ip_1', 'ip_2']), { interrupt: true }); rigAct(R, 'smallWave', 1.3, 'curious'); } } }
+  else if (n === 'prompt') { if (NAMEF.active) { if (scr === 'talk' && !R.asleep && !TK.choice) nameReprompt(); } else if (!R.asleep && !TK.choice && scr === 'talk') { if (Math.random() < .7) askQuestion(); else { say(pick(kidName() ? ['@N:ip_2', '@N:ip_1', 'ip_1', 'ip_2'].concat(edClips('ip')) : ['ip_1', 'ip_2']), { interrupt: true }); rigAct(R, 'smallWave', 1.3, 'curious'); } } }
   else if (n === 'sleep') { if (scr === 'talk') goSleep(); }
 }
 function onPartial(text) {
@@ -138,6 +145,7 @@ function confOf(T) { const w = T.words.filter(x => x.word !== '[unk]'); return w
 function classifyNow(text) { return BRAIN.classify(text || '', { kid: SV.kid, bot: SV.bot, expect: TK.choice ? { choices: TK.choice.ch.map(c => ({ intent: c[0], slot: c[1] })), yn: TK.choice.yn } : null }); }
 function answer(c, how) {
   const T = TK.turn; if (!T || T.answered) return; T.answered = true;
+  if (NAMEF.active) { ENG.answered(now()); nameHeard(T.texts.join(' ') || T.partial, c); if (MIC.hold) TK.turn = null; return; }   // first-run name flow takes this turn
   const conf = how === 'partial' ? null : confOf(T);
   if (GUARD.has(c.intent) && (conf === null || conf < .85 || c.tier !== 'exact')) c = Object.assign({}, c, { intent: null, slot: null, guarded: true });
   const heard = T.texts.join(' ') || T.partial;
@@ -150,39 +158,41 @@ function answer(c, how) {
   if (MIC.hold) { TK.turn = null; }
 }
 // ---------------- what Bolt says and does ----------------
-// pools: id list (alex-only ids end _alex / start af_alex|k_alex, bolt-name lines listed in BOLT_ONLY)
+// pools: id lists. '@N:<clip>' = the child's name (browser voice) + a pre-recorded clip - only offered once a name is known;
+// lines that say Bolt's own name are listed in BOLT_ONLY.
 const BOLT_ONLY = new Set(['b_name_bolt', 'b_name_bolt2', 'nq_3']);
-const ALEX_ONLY = id => /alex/.test(id) && id !== 'b_friend_1';
+const NAMED_ONLY = id => id[0] === '@';
 const POOLS = {
-  greet: ['b_hi_1', 'b_hi_2', 'b_hi_3', 'g_hi_4', 'g_hi_5', 'g_hi_6', 'b_hi_alex', 'g_hi_alex2', 'g_hi_alex2'],
+  greet: ['b_hi_1', 'b_hi_2', 'b_hi_3', 'g_hi_4', 'g_hi_5', 'g_hi_6', '@N:b_hi_1', '@N:g_hi_4', '@N:g_hi_5', '@N:g_hi_4'],
   name_q: ['b_name_bolt', 'b_name_bolt2', 'nq_3', 'b_name_gen', 'nq_gen2'],
-  kid: ['b_alex_1', 'b_alex_2', 'b_alex_3', 'k_alex_4', 'k_alex_5', 'b_friend_1', 'k_gen_2'],
+  kid: ['b_friend_1', 'k_gen_2', '@N:b_friend_1', '@N:k_gen_2', '@N:b_hero', '@N:b_sogood', '@N:k_gen_2'],
   bolt: ['b_bolt_1', 'b_bolt_2', 'b_bolt_3', 'bo_4'],
-  play: ['p_1', 'p_2', 'p_3', 'p_alex'],
-  affection: ['af_1', 'af_2', 'af_3', 'af_4', 'af_5', 'af_6', 'af_7', 'af_8', 'af_alex1', 'af_alex2', 'af_alex3', 'af_alex1'],
+  play: ['p_1', 'p_2', 'p_3', '@N:p_1', '@N:p_3'],
+  affection: ['af_1', 'af_2', 'af_3', 'af_4', 'af_5', 'af_6', 'af_7', 'af_8', '@N:af_1', '@N:af_2', '@N:af_8', '@N:af_1'],
   dance: ['b_dance_1', 'b_dance_2', 'b_dance_3', 'd_4', 'd_5', 'd_6'], sing: ['b_sing_1', 'b_sing_2', 'b_sing_3', 'si_4', 'si_5'],
   jump: ['b_jump_1', 'b_jump_2', 'b_jump_3', 'j_4', 'j_5'], rocket: ['b_rocket_1', 'b_rocket_2', 'b_rocket_3', 'r_4', 'r_5'],
   funny: ['b_funny_1', 'b_funny_2', 'b_funny_3', 'f_4', 'f_5', 'f_6', 'f_7'],
   happy: ['ha_1', 'ha_2', 'ha_3'], sad: ['sa_1', 'sa_2', 'sa_3'], mad: ['ma_1', 'ma_2', 'ma_3'], scared: ['sc_1', 'sc_2', 'sc_3'],
   hungry: ['hu_1', 'hu_2', 'hu_3', 'b_yum'], numbers: ['nu_1', 'nu_2'], colors: ['b_color_1', 'b_color_2', 'b_color_3'], animals: ['b_animal_1', 'b_animal_2', 'b_animal_3'],
   yes: ['y_1', 'y_2', 'y_3', 'y_4'], no: ['no_1', 'no_2', 'no_3', 'no_4'], bye: ['by_1', 'by_2', 'by_3'], sleep: ['b_sleep_1', 'b_sleep_2', 's_3'],
-  what: ['w_1', 'w_2', 'w_3', 'w_4'], praise: ['pr_1', 'pr_2', 'pr_3', 'pr_4'], thanks: ['t_1', 't_2', 't_3'], sorry: ['so_1', 'so_2', 'so_3'], help: ['h_1', 'h_2'],
+  what: ['w_1', 'w_2', 'w_3', 'w_4'], praise: ['pr_1', 'pr_2', 'pr_3', 'pr_4', '@N:pr_2', '@N:pr_3'], thanks: ['t_1', 't_2', 't_3'], sorry: ['so_1', 'so_2', 'so_3'], help: ['h_1', 'h_2'],
   fallback: ['fb_1', 'fb_2', 'fb_3', 'fb_4', 'fb_5', 'fb_6', 'fb_7', 'fb_8', 'fb_9', 'fb_10'],
-  tickle: ['b_tickle', 'b_boop', 'tk_3', 'tk_4', 'tk_5'], start: ['l_start_1', 'l_start_2', 'l_start_3', 'l_start_alex'], wake: ['b_awake', 'b_awake_alex', 'wk_1', 'wk_2'],
+  tickle: ['b_tickle', 'b_boop', 'tk_3', 'tk_4', 'tk_5'], start: ['l_start_1', 'l_start_2', 'l_start_3', '@N:l_start_1', '@N:l_start_2'], wake: ['b_awake', '@N:b_awake', 'wk_1', 'wk_2', '@N:wk_1'],
 };
 const DLG = { last: {}, next: {}, lastClip: '', mem: { color: null, animal: null, food: null }, turns: 0, sinceQ: 9, said: [] };
-function okClip(id) { if (!CLIPS[id]) return false; if (ALEX_ONLY(id) && !isAlex()) return false; if (BOLT_ONLY.has(id) && !isBolt()) return false; return true; }
+function okClip(id) { if (NAMED_ONLY(id)) return !!kidName() && !!CLIPS[id.slice(3)]; if (!CLIPS[id]) return false; if (BOLT_ONLY.has(id) && !isBolt()) return false; return true; }
 function choose(key) {
-  const L = POOLS[key].filter(okClip); if (!L.length) return null;
+  const L = POOLS[key].concat(edClips(key)).filter(okClip); if (!L.length) return null;
   let c = DLG.next[key];
   if (!c || !L.includes(c) || c === DLG.last[key] || c === DLG.lastClip) { const C = L.filter(x => x !== DLG.last[key] && x !== DLG.lastClip); c = pick(C.length ? C : L); }
   DLG.last[key] = c;
-  const C2 = L.filter(x => x !== c); DLG.next[key] = C2.length ? pick(C2) : c; vGet(DLG.next[key]).catch(() => {});  // pre-decode the next line
+  const C2 = L.filter(x => x !== c); DLG.next[key] = C2.length ? pick(C2) : c; vGetAny(DLG.next[key]);  // pre-decode the next line
   return c;
 }
-function primePools() { for (const k in POOLS) { const L = POOLS[k].filter(okClip); if (L.length) { DLG.next[k] = pick(L); vGet(DLG.next[k]).catch(() => {}); } } }
+function primePools() { for (const k in POOLS) { const L = POOLS[k].concat(edClips(k)).filter(okClip); if (L.length) { DLG.next[k] = pick(L); vGetAny(DLG.next[k]); } } }
+const vGetAny = id => vGet(NAMED_ONLY(id) ? id.slice(3) : id).catch(() => {});
 const ANIM_MOVE = { dog: 'puppy', cat: 'tickle', dinosaur: 'roar', lion: 'roar', tiger: 'roar', bear: 'stomp', cow: 'puppy', pig: 'laugh', duck: 'flap', horse: 'bunny', monkey: 'dance', elephant: 'stomp', shark: 'chomp', bunny: 'bunny', bird: 'flap', fish: 'sway', frog: 'hop', snake: 'sway', unicorn: 'spinHappy', dragon: 'roar', owl: 'flap', bee: 'flap' };
-const THING_MOVE = { truck: 'stomp', car: 'dance', train: 'robot', ball: 'hop', bubbles: 'spinHappy', boat: 'sway', airplane: 'hover', bus: 'robot', tractor: 'stomp', book: 'nod', blocks: 'flex', mommy: 'hug', daddy: 'hug', baby: 'hug', bath: 'laugh', outside: 'dance', slide: 'spinHappy', sun: 'stretch', star: 'hover', spidey: 'backflip', superhero: 'flex', brother: 'cheer', sister: 'cheer', toy: 'hop', snow: 'brave', rain: 'sway', potty: 'cheer' };
+const THING_MOVE = { truck: 'stomp', car: 'dance', train: 'robot', ball: 'hop', bubbles: 'spinHappy', boat: 'sway', airplane: 'hover', bus: 'robot', tractor: 'stomp', book: 'nod', blocks: 'flex', mommy: 'hug', daddy: 'hug', baby: 'hug', bath: 'laugh', outside: 'dance', slide: 'spinHappy', sun: 'stretch', star: 'hover', superhero: 'flex', brother: 'cheer', sister: 'cheer', toy: 'hop', snow: 'brave', rain: 'sway', potty: 'cheer' };
 const COLOR_PAL = { red: 1, blue: 0, green: 2, purple: 3, orange: 4, pink: 5,
   yellow: { name: 'Yellow', base: '#ffd23f', light: '#fff4c2', dark: '#c49a06' }, black: { name: 'Black', base: '#3a3f5c', light: '#9aa3c9', dark: '#141728' },
   white: { name: 'White', base: '#e9eefc', light: '#ffffff', dark: '#9aa4c4' }, gold: { name: 'Gold', base: '#ffc61a', light: '#fff3a0', dark: '#a87400' }, rainbow: 'rainbow' };
@@ -232,7 +242,7 @@ function replyTo(k, slot, answered) {
       return R_(again && CLIPS['am_' + slot] ? 'am_' + slot : 'a_' + slot, ANIM_MOVE[slot] || 'hop', 2, again ? 'love' : pick(['joy', 'star']), /dog|cow/.test(slot) ? 'woof' : /dinosaur|lion|tiger|dragon/.test(slot) ? 'roar' : 'stars');
     }
     case 'food': { if (answered || !M.food) M.food = slot; return R_('fo_' + slot, 'chomp', 1.6, 'joy', 'chomp'); }
-    case 'thing': return R_('th_' + slot, THING_MOVE[slot] || 'hop', 1.8, pick(['joy', 'star']), slot === 'airplane' ? 'jet' : 'stars');
+    case 'thing': return R_(EDITION.slotClips['thing:' + slot] || 'th_' + slot, THING_MOVE[slot] || 'hop', 1.8, pick(['joy', 'star']), slot === 'airplane' ? 'jet' : 'stars');
     case 'game': {
       if (slot === 'dance') return replyTo('dance');
       const r = R_('go_' + slot, 'spinHappy', 1.3, 'star', 'sparkle'); r.launch = slot; return r;
@@ -283,6 +293,7 @@ function askQuestion(kind) {
 }
 function choiceTap(i) {
   const ch = TK.choice; if (!ch) return; const c = ch.ch[i]; TK.choice = null; DLG.sinceQ = 0;
+  if (NAMEF.active && NAMEF.step === 'confirm') { sfx('pop'); if (TK.turn) TK.turn.answered = true; if (i === 0) nameYes(); else nameNo(); return; }
   sfx('pop'); const r = replyTo(c[0], c[1], true); playReply(r);
   if (TK.turn) TK.turn.answered = true;
 }
@@ -315,19 +326,68 @@ function playReply(r, onStart) {
     case 'disco': sfx('yay'); break;
   }
 }
+// ---------------- first run: Bolt asks the child's name ----------------
+// Bolt says hello and asks (browser voice, since no clip of the question exists), listens with a recognizer limited to common first
+// names (names.js), repeats it back ("Is your name Mia?") and the child answers yes/no by voice or with the two big picture buttons.
+// Two failed rounds -> he stops asking this visit and a grown-up types the name in the parent corner. At most 3 asks in total (SV.nameAsks).
+const NAMEF = { active: false, step: '', tries: 0, cand: '', hintUntil: 0, done: false };
+const nameFlowDue = () => !kidName() && !SV.noAsk && (SV.nameAsks | 0) < 3 && !NAMEF.done;
+const NAME_Q = { say: "What's your name?" };
+function nameSay(parts, text) { sayLine(parts, { interrupt: true, text }); rigAct(TK.rig, pick(['wave', 'lookL', 'smallWave']), 1.2, 'curious'); }
+function startNameFlow() {
+  NAMEF.active = true; NAMEF.step = 'ask'; NAMEF.tries = 0; NAMEF.cand = ''; SV.nameAsks = (SV.nameAsks | 0) + 1; save();
+  recEnsure(); nameSay(['b_hi_1', NAME_Q]);
+}
+// swapping recognizers is deferred a tick: these run inside the recognizer's own result callback
+const deferRec = () => setTimeout(recEnsure, 0);
+function nameReprompt() { if (NAMEF.step === 'confirm') nameConfirmAsk(); else nameSay([NAME_Q]); }
+function nameConfirmAsk() {
+  const q = 'Is your name ' + NAMEF.cand + '?';
+  TK.choice = { clip: null, ch: [['yes'], ['no']], yn: true, kind: 'namecfm', t0: now(), until: now() + 25000 }; TK.choiceT = 0;
+  sayLine([{ say: q }], { interrupt: true, text: q }); sfx('chirp'); rigAct(TK.rig, 'lookL', 1.2, 'curious');
+}
+function nameHeard(heard, c) {
+  heard = String(heard || '').trim();
+  if (NAMEF.step === 'ask') {
+    const nm = NAMEBOOK.extractName(heard);
+    if (nm) { NAMEF.cand = nm; NAMEF.step = 'confirm'; NAMEF.tries = 0; deferRec(); nameConfirmAsk(); return; }
+    if (!heard) return;                                  // silence/noise: keep listening
+    if (++NAMEF.tries >= 2) { nameGiveUp(); return; }
+    nameSay(['b_huh_1', NAME_Q]);
+  } else if (NAMEF.step === 'confirm') {
+    if (c && c.intent === 'yes') { nameYes(); return; }
+    if (c && c.intent === 'no') { nameNo(); return; }
+    if (heard && ++NAMEF.tries >= 2) { nameGiveUp(); return; }
+    nameConfirmAsk();
+  }
+}
+function nameYes() {
+  SV.kid = cleanName(NAMEF.cand); save(); NAMEF.active = false; NAMEF.step = ''; TK.choice = null; deferRec(); primePools();
+  playReply(R_('@N:k_gen_2', 'cheer', 2, 'love', 'hearts'));
+}
+function nameNo() {
+  TK.choice = null; if (++NAMEF.tries >= 2) { nameGiveUp(); return; }
+  NAMEF.step = 'ask'; NAMEF.cand = ''; deferRec(); nameSay(['b_huh_2', NAME_Q]);
+}
+function nameGiveUp() {
+  NAMEF.active = false; NAMEF.step = ''; NAMEF.done = true; NAMEF.hintUntil = now() + 15000; TK.choice = null; deferRec();
+  sayLine(['y_2'], { interrupt: true, text: "Okay! A grown-up can type your name in the corner." }); rigAct(TK.rig, 'nod', 1.2, 'happy');
+}
 // ---------------- conversation mode on / off ----------------
 async function startConv(byTap) {
   const R = TK.rig; initAudio();
-  if (VOSK.state !== 'ready') { if (VOSK.state === 'failed') { say('b_pictures', { interrupt: true }); rigAct(R, 'shake', .8, 'curious'); } else { say('b_ears', { interrupt: true }); rigAct(R, 'think', 1.4, 'curious'); voskLoad(); } return; }
+  if (VOSK.state !== 'ready') { if (VOSK.state === 'failed') { say('b_pictures', { interrupt: true }); rigAct(R, 'shake', .8, 'curious'); voskLoad(); } else { say('b_ears', { interrupt: true }); rigAct(R, 'think', 1.4, 'curious'); voskLoad(); } return; }   // failed = tap again to retry (voskLoad throttles)
   if (R.asleep) { R.asleep = false; R.move = null; TK.napUntil = 0; rigAct(R, 'hop', 1, 'surprised'); sfx('chirp'); }
   const ok = MIC.on || await micOpen();
+  if (scr !== 'talk') { micClose(); return; }   // the child left while the permission prompt was open: never keep the mic
   if (!ok) { say('b_pictures', { interrupt: true }); rigAct(R, 'shake', .8, 'curious'); return; }
   recEnsure(); TK.conv = true;
+  if (nameFlowDue() && SV.talkMode !== 'hold') { startNameFlow(); return; }
   const c = choose('start'); playReply(R_(c, 'spinHappy', 1.2, 'joy', 'sparkle'));
 }
 function goSleep(said) {
   const R = TK.rig; ENG.sleep(); TK.choice = null;
-  const fin = () => { micClose(); TK.conv = false; R.asleep = true; rigAct(R, 'sleep', 999, 'asleep'); R.asleep = true; R.sleepSnore = now(); };
+  const fin = () => { micClose(); TK.conv = false; if (NAMEF.active) { NAMEF.active = false; NAMEF.step = ''; TK.choice = null; } R.asleep = true; rigAct(R, 'sleep', 999, 'asleep'); R.asleep = true; R.sleepSnore = now(); };
   if (said) { setTimeout(fin, 300); return; }
   say(pick(['zz_1', 'zz_2']), { interrupt: true, onEnd: fin }); rigAct(R, 'yawn', 1.8, 'sleepy');
 }
@@ -337,7 +397,7 @@ function wake(silent) {
   const R = TK.rig; R.asleep = false; R.move = null; TK.napUntil = 0; HUB.rig.asleep = false; HUB.rig.move = null;
   if (M) M.hold(false);
   if (scr === 'talk' && SV.talkMode !== 'hold') { startConv(true); return; }
-  if (!silent) { sfx('chirp'); say(isAlex() ? 'b_awake_alex' : 'b_awake', { interrupt: true }); }
+  if (!silent) { sfx('chirp'); say(kidName() ? pick(['@N:b_awake'].concat(edClips('wake'))) : 'b_awake', { interrupt: true }); }
   rigAct(R, 'hop', 1.1, 'surprised'); rigAct(HUB.rig, 'hop', 1.1, 'surprised');
 }
 function respond(k, src) { const r = replyTo(k, null, false); playReply(r); }
@@ -346,9 +406,9 @@ async function micDown() {
   initAudio(); lastInput = now();
   if (SV.talkMode !== 'hold') { if (!TK.conv) startConv(true); return; }
   if (TK.rig.asleep) { TK.rig.asleep = false; TK.rig.move = null; }
-  if (VOSK.state !== 'ready') { if (VOSK.state === 'failed') say('b_pictures', { interrupt: true }); else { say('b_ears', { interrupt: true }); voskLoad(); } return; }
+  if (VOSK.state !== 'ready') { if (VOSK.state === 'failed') { say('b_pictures', { interrupt: true }); voskLoad(); } else { say('b_ears', { interrupt: true }); voskLoad(); } return; }
   stopVoice(); clearVoiceQ(); recEnsure();
-  const ok = MIC.on || await micOpen(); if (!ok) { say('b_pictures', { interrupt: true }); return; }
+  const ok = MIC.on || await micOpen(); if (scr !== 'talk') { micClose(); return; } if (!ok) { say('b_pictures', { interrupt: true }); return; }
   if (!pressed('mic')) { micClose(); return; }
   MIC.hold = true; MIC.feeding = true; TK.turn = { onset: now(), onsetPerf: now(), react: 0, partial: '', texts: [], words: [], end: 0, lastVoice: 0, answered: false, hold: true }; TK.wantReact = TK.turn;
   sfx('listen'); TK.rig.ear = 1; sfxUntil = 0;
@@ -373,7 +433,7 @@ function enterTalk() {
   const first = !TK.seen; TK.seen = true;
   setTimeout(() => { if (scr !== 'talk') return; if (VOSK.state === 'failed') say('b_pictures'); else say(SV.talkMode === 'hold' ? 'b_holdtalk' : pick(['l_tapme', 'l_tapme2'])); }, first ? 500 : 300);
 }
-function leaveTalk() { micClose(); TK.conv = false; }
+function leaveTalk() { micClose(); TK.conv = false; if (NAMEF.active) { NAMEF.active = false; NAMEF.step = ''; TK.choice = null; } }
 function drawIcon(k, x, y, s) {
   cx.save(); cx.translate(x, y); cx.scale(s, s);
   if (k === 'music') { cx.fillStyle = '#fff'; cx.strokeStyle = 'rgba(120,70,0,.5)'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(-14, 14, 11, 8, -.4, 0, TAU); cx.fill(); cx.stroke(); cx.beginPath(); cx.ellipse(16, 8, 11, 8, -.4, 0, TAU); cx.fill(); cx.stroke(); cx.fillRect(-5, -22, 6, 36); cx.fillRect(25, -28, 6, 36); cx.beginPath(); cx.moveTo(-5, -22); cx.lineTo(31, -28); cx.lineTo(31, -18); cx.lineTo(-5, -12); cx.fill(); }
@@ -410,7 +470,7 @@ function drawBubble(x, y, center) {
   if (!bubble || now() > bubble.until) return;
   const k = clamp((now() - bubble.t0) / 220, 0, 1), sc2 = easeBack(k);
   const isN = bubble.who === 'n';
-  let text = bubble.text; if (!isAlex()) text = text.replace(/Alex/g, SV.kid || 'friend');
+  const text = bubble.text;
   const maxW = Math.min(500, VW - 40), pad = 25; let fs = 26;
   cx.save(); cx.font = '900 ' + fs + 'px ' + FONT;
   const lines = bubbleLines(text, maxW - pad * 2);
@@ -436,8 +496,8 @@ function backBtn(cb) {
 }
 
 // ---------------- music ducking (audio.js musicTick) ----------------
-// hear: Alex is talking (or holding the talk button) -> near-silent; bolt: Bolt/narrator speaking -> under his voice;
-// listen: mic open, waiting for Alex -> quieter than the bed; bed: mic off / asleep -> quiet bed
+// hear: the child is talking (or holding the talk button) -> near-silent; bolt: Bolt/narrator speaking -> under his voice;
+// listen: mic open, waiting for the child -> quieter than the bed; bed: mic off / asleep -> quiet bed
 function talkDuck() {
   const T = TK.turn, live = T && !T.answered && (MIC.feeding || T.waitFinal);
   if (live || MIC.hold || (MIC.on && ENG.state === 'speech')) return 'hear';
@@ -482,7 +542,7 @@ function drawTalk(dt) {
   let pal = null;
   if (TK.tint) pal = TK.tint.pal === 'rainbow' ? COLORS[Math.floor(T * 5) % 6] : typeof TK.tint.pal === 'number' ? COLORS[TK.tint.pal] : TK.tint.pal;
   if ((TK.fxMode === 'rainbow') && TK.fxT < 2.6) pal = COLORS[Math.floor(TK.fxT * 5) % 6];
-  // listening rings from the ears, pumped by Alex's voice level
+  // listening rings from the ears, pumped by the child's voice level
   if (R.ear > 0 || R.listening > .3) {
     const a = Math.max(R.ear, R.listening);
     for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) {
@@ -509,6 +569,7 @@ function drawTalk(dt) {
   // hidden parent lock (same as the hub): hold 3 s on the faint dot top-right
   const f = holdFrac('plock'); BTN.push({ id: 'plock', x: VW - 24, y: 24, r: 18, cb: () => openParent(), hold: 3000 });
   circ(VW - 24, 24, 12, 'rgba(255,255,255,' + (.12 + f * .5) + ')'); if (f > 0) { cx.strokeStyle = '#ffd23f'; cx.lineWidth = 4; cx.beginPath(); cx.arc(VW - 24, 24, 17, -PI / 2, -PI / 2 + f * TAU); cx.stroke(); }
+  if (NAMEF.active && !ttsReady() || now() < NAMEF.hintUntil) txt('Grown-up: hold the dot (top right) to type my friend\'s name', VW / 2, VH - 22, 18, '#fff', { lw: 5 });
   drawBubble(bx + 150, by - 470 * bs);
 }
 function tapBolt() {
@@ -521,7 +582,7 @@ function tapBolt() {
 function choiceIcon(c, x, y, r) {
   const [kind, slot] = c;
   if (kind === 'color') { const P = typeof COLOR_PAL[slot] === 'number' ? COLORS[COLOR_PAL[slot]] : COLOR_PAL[slot]; glossBall(x, y, r * .62, P.base); return; }
-  const EMO = { dog: '🐶', cat: '🐱', dinosaur: '🦖', lion: '🦁', duck: '🦆', cow: '🐮', cookie: '🍪', apple: '🍎', happy: '😀', sad: '😢', jump: '🦘' };
+  const EMO = { dog: '🐶', cat: '🐱', dinosaur: '🦖', lion: '🦁', duck: '🦆', cow: '🐮', cookie: '🍪', apple: '🍎', happy: '😀', sad: '😢', jump: '🦘', yes: '👍', no: '👎' };
   if (kind === 'game') {
     if (slot === 'rocket') { cx.save(); cx.translate(x, y); cx.scale(r / 40, r / 40); drawRocketIcon(); cx.restore(); }
     else if (slot === 'dance') drawIcon('music', x, y, r / 40);
@@ -557,7 +618,9 @@ function drawTalkButton(T) {
   const ms = pressed('mic') ? .9 : 1 + Math.sin(T * 3) * .02 + (turnLive ? MIC.level * .25 : 0);
   glossBall(mx, my, mr * ms, VOSK.state === 'failed' || MIC.denied ? '#b0657a' : listening ? '#1fc8c0' : '#ff4436', { rim: 'rgba(255,230,220,.9)' });
   drawIcon('mic', mx, my + 4, ms * 1.45);
+  if (VOSK.state === 'failed') txt("Bolt couldn't get his ears. Tap me to try again!", mx, my + mr + 44, 20, '#fff', { lw: 5 });
   if (VOSK.state === 'loading' || VOSK.state === 'idle') {
+    txt('Bolt is getting his ears... ' + Math.round(VOSK.prog * 100) + '%', mx, my + mr + 86, 20, '#fff', { lw: 5 });
     cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.lineWidth = 12; cx.beginPath(); cx.arc(mx, my, mr + 18, 0, TAU); cx.stroke();
     cx.strokeStyle = '#7ffff7'; cx.lineCap = 'round'; cx.beginPath(); cx.arc(mx, my, mr + 18, -PI / 2, -PI / 2 + TAU * Math.max(.04, VOSK.prog)); cx.stroke();
     for (let i = 0; i < 3; i++) circ(mx - 24 + i * 24, my + mr + 52, 7 + 3 * Math.sin(T * 6 - i), '#7ffff7');
@@ -581,7 +644,7 @@ function dbgTick() {
   el.innerHTML = `<b>Bolt talk debug</b> · mode ${SV.talkMode || 'conv'} · engine <b>${ENG.state}</b> · mic ${MIC.on ? 'ON' : 'off'} · vosk ${VOSK.state}${botBusy() ? ' · <i>Bolt speaking: mic ignored</i>' : ''}<br>
   level ${ENG.db.toFixed(0)} dB ${bar((ENG.db + 70) / 3)}<br>floor ${ENG.floor.toFixed(0)} · on ${ENG.thrOn.toFixed(0)} · off ${ENG.thrOff.toFixed(0)} · wait ${ENG.o.hang}/${ENG.o.fastHang} ms<br>
   hearing: <b>${esc(T && !T.answered ? T.partial || '…' : '')}</b> ${TK.choice ? '· waiting for: ' + TK.choice.ch.map(c => c.join(':')).join(' / ') : ''}<br>
-  avg react ${avg('react')} ms · avg reply ${avg('endToVoice')} ms (after Alex stops)
+  avg react ${avg('react')} ms · avg reply ${avg('endToVoice')} ms (after the child stops)
   <table><tr><th>heard</th><th>intent</th><th>conf</th><th>react</th><th>reply</th><th>via</th></tr>${rows}</table>`;
 }
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);

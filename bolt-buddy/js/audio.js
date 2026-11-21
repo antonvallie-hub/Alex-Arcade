@@ -21,12 +21,12 @@ function initAudio() {
   if (wantMusic) M.play(wantMusic, { fade: 1 });
 }
 let wantMusic = null;
-// ===== music levels (v2.1: quieter so Bolt and Alex can hear each other) =====
+// ===== music levels (v2.1: quieter so Bolt and the child can hear each other) =====
 // gains are linear on the music bus (the v2.0 levels were: everywhere .55 (-5.2 dB), talk screen with mic on .14 (-17.1 dB), voice duck x.35).
 // Parent corner "Music volume": off / low (default) / medium.
 const MUS_LV = { off: { base: 0, game: 0, talk: 0 }, low: { base: .30, game: .30, talk: .03 }, medium: { base: .42, game: .42, talk: .06 } };
 // talk-screen ducking on top of the talk bed: bed when no one is talking / mic off, quieter while the mic is open,
-// near-silent while Alex is talking, under Bolt's voice while he speaks
+// near-silent while the child is talking, under Bolt's voice while he speaks
 const MUS_DUCK = { bed: 1, listen: .3, hear: .08, bolt: .5 };
 const MZ = { scene: 'base', duck: 'bed', lv: 0, dk: 1, log: [] };   // current targets (read by tests / debug)
 const GAME_SCR = { gobble: 1, rocket: 1, hero: 1 };
@@ -35,7 +35,7 @@ function musScene() { const s = typeof scr !== 'undefined' ? scr : 'title'; retu
 function musLevel(scene) { return MUS_LV[musSetting()][scene]; }
 const toDb = g => g > 0 ? +(20 * Math.log10(g)).toFixed(1) : -120;
 // called every frame: scene level follows the screen + setting; duck follows who is talking. Changes ramp smoothly:
-// ducking down is quick (Alex's first word), coming back up is slow and gentle (a fade, never a jump the mic could mistake for a voice)
+// ducking down is quick (the child's first word), coming back up is slow and gentle (a fade, never a jump the mic could mistake for a voice)
 function musicTick(duck) {
   if (!AC || !musG) return;
   const scene = musScene(), lv = musLevel(scene), dk = MUS_DUCK[duck] != null ? MUS_DUCK[duck] : 1, t = AC.currentTime;
@@ -109,7 +109,7 @@ function sfx(n, a) {
 }
 
 // ===== voice clips =====
-const CLIPS = JSON.parse(document.getElementById('clips').textContent); // id -> [text, secs]
+const CLIPS = Object.assign({}, CLIPS_BASE, EDITION.clips || {}); // id -> [text, secs]  (shared table + this edition's extra clips)
 const vBuf = {}, vLoad = {}, vRaw = {}, vUse = []; const VBUF_MAX = 90; // decoded clips kept (LRU); raw mp3 bytes kept for all
 let vEnd = 0, vSrc = null, vQ = [], vOnEnd = null; const vlog = []; window.__vlog = vlog;
 function vFetch(id) { if (vRaw[id]) return Promise.resolve(vRaw[id]); return fetch('voice/' + id + '.mp3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(ab => vRaw[id] = ab); }
@@ -125,20 +125,24 @@ function vGet(id) {
 }
 let vPre = false;
 // first tap: fetch every clip's bytes (small), decode only the ones Bolt says first; talk.js pre-decodes each pool's next line
-function voicePreload() { if (vPre || !AC) return; vPre = true; const q = Object.keys(CLIPS); let i = 0; const nx = () => { if (i < q.length) vFetch(q[i++]).catch(() => {}).then(nx); }; nx(); nx(); nx(); ['n_talk', 'b_hi_alex', 'b_hi_1', 'l_tapme', 'l_start_1', 'l_start_alex'].forEach(id => vGet(id).catch(() => {})); }
+function voicePreload() { if (vPre || !AC) return; vPre = true; const q = Object.keys(CLIPS); let i = 0; const nx = () => { if (i < q.length) vFetch(q[i++]).catch(() => {}).then(nx); }; nx(); nx(); nx(); ['n_talk', 'b_hi_1', 'l_tapme', 'l_start_1'].forEach(id => vGet(id).catch(() => {})); }
 const voiceBusy = () => now() < vEnd;
 let bubble = null, vStartT = 0; // {text, who, t0, until}
 const _vd = new Uint8Array(512); let vLevel = 0;
-function voiceLevel() { if (!voxAn || !voiceBusy()) return vLevel = vLevel * .8; voxAn.getByteTimeDomainData(_vd); let m = 0; for (let i = 0; i < _vd.length; i += 4) m = Math.max(m, Math.abs(_vd[i] - 128)); return vLevel = Math.max(m / 70, vLevel * .75); }
+function voiceLevel() { if (TTS.speaking && voiceBusy()) return vLevel = .45 + .35 * Math.abs(Math.sin(now() / 70));   // browser voice cannot be analysed: flap the mouth to a steady rhythm
+  if (!voxAn || !voiceBusy()) return vLevel = vLevel * .8; voxAn.getByteTimeDomainData(_vd); let m = 0; for (let i = 0; i < _vd.length; i += 4) m = Math.max(m, Math.abs(_vd[i] - 128)); return vLevel = Math.max(m / 70, vLevel * .75); }
 const botBusy = () => voiceBusy() || now() < sfxUntil;
 // say(id, {who, interrupt, onEnd}) - plays a clip, shows a speech bubble, ducks music
 function say(id, o) {
-  o = o || {}; if (!CLIPS[id]) return;
+  o = o || {}; if (Array.isArray(id)) return sayLine(id, o); if (id && id[0] === '@') return sayNamed(id, o);   // '@N:<clip>' = the child's name (browser voice) + a pre-recorded clip
+  if (!CLIPS[id]) return;
   const who = o.who || (id[0] === 'n' ? 'n' : id[0] === 'j' ? 'j' : 'b');
   if (!o.interrupt && voiceBusy()) { if (o.queue !== false) vQ.push([id, o]); return; }
-  stopVoice(); vlog.push(id);
+  const t0 = o.inLine && bubble && bubble.tok === lineTok ? bubble.t0 : now();   // inside a spoken line the bubble stays up (no re-pop per part)
+  if (o.inLine) stopClip(); else stopVoice();
+  vlog.push(id);
   const secs = CLIPS[id][1];
-  vEnd = now() + secs * 1000 + 120; bubble = { text: CLIPS[id][0], who, t0: now(), until: vEnd + 500 };
+  vEnd = now() + secs * 1000 + 120; bubble = { text: o.text || CLIPS[id][0], who, t0, until: vEnd + 500, tok: lineTok };
   if (o.onEnd) vOnEnd = o.onEnd; else vOnEnd = null;
   if (M && (typeof scr === 'undefined' || scr !== 'talk')) M.duckFor(secs + .2);   // the talk screen has its own ducking (musicTick)
   if (!AC || muted) return;
@@ -148,7 +152,8 @@ function say(id, o) {
     vEnd = now() + b.duration * 1000 + 80; if (bubble) bubble.until = vEnd + 500; vStartT = now(); (window.__vlogT = window.__vlogT || []).push([id, vStartT]); if (o.onStart) o.onStart(vStartT);
   }).catch(() => {});
 }
-function stopVoice() { if (vSrc) { try { vSrc.stop(); } catch (e) {} vSrc = null; } vEnd = 0; }
+function stopClip() { if (vSrc) { try { vSrc.stop(); } catch (e) {} vSrc = null; } vEnd = 0; }
+function stopVoice() { lineTok++; TTS.speaking = false; stopClip(); if (TTS.ok) { try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} } }
 function voiceTick() {
   if (!voiceBusy()) {
     if (vOnEnd) { const f = vOnEnd; vOnEnd = null; f(); }
@@ -156,6 +161,60 @@ function voiceTick() {
   }
 }
 function clearVoiceQ() { vQ.length = 0; }
-// name-aware picks: clips that say "Alex" only when the kid is Alex; "Bolt" lines only when the robot is Bolt
-const PRAISE = rotor(['n_awesome', 'n_amazing', 'n_wayto', 'n_superstar', 'n_hooray', 'n_woohoo']);
-function hiClip() { return isAlex() ? pick(['b_hi_alex', 'b_hi_alex', 'b_hi_1', 'b_hi_2']) : pick(['b_hi_1', 'b_hi_2', 'b_hi_3']); }
+// name-aware picks: lines with the child's name only once a name is known; "Bolt" lines only when the robot is Bolt
+const PRAISE_IDS = ['n_awesome', 'n_amazing', 'n_wayto', 'n_superstar', 'n_hooray', 'n_woohoo', 'n_youdidit'], PRAISE_R = rotor(PRAISE_IDS);
+const PRAISE = () => { const c = PRAISE_R(); return kidName() && Math.random() < .6 ? '@N:' + c : c; };   // 'Mia! Awesome!' about 3 times in 5
+const hiClip = () => { const e = edClips('hi'); return kidName() ? pick(['@N:b_hi_1', '@N:g_hi_4', '@N:g_hi_5', '@N:b_hi_1', 'b_hi_2'].concat(e, e)) : pick(['b_hi_1', 'b_hi_2', 'b_hi_3']); };
+const hiLine = () => { const e = edClips('hi'); return kidName() ? pick(['@N:b_hi_1', '@N:g_hi_4', '@N:g_hi_5'].concat(e, e)) : 'b_hi_3'; };
+
+// ===== saying the child's name =====
+// Only a few clips were ever recorded, so the name itself comes from the browser's speechSynthesis, spoken between/before
+// the pre-recorded clips ('Mia!' + 'Hello hello! Beep beep!'), pitch/rate matched to Bolt's clips as well as we can.
+// No network: only a voice the device reports as local (localService) is used, else TTS counts as unavailable and Bolt says the
+// same line without the name - the speech bubble still shows it.
+const TTS = { ok: typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined', voice: null, pitch: 1.3, rate: 1, speaking: false };
+let lineTok = 0;
+function ttsPick() {
+  if (!TTS.ok) return; let vs = []; try { vs = speechSynthesis.getVoices() || []; } catch (e) {} if (!vs.length) return;
+  const en = vs.filter(v => /^en([-_]|$)/i.test(v.lang || '') && v.localService === true);
+  TTS.voice = en.find(v => /^en[-_]US/i.test(v.lang)) || en[0] || null;
+  // pace: match Bolt's clips (characters per second of his own lines) against a typical voice (~14 chars/s at rate 1)
+  const c = Object.keys(CLIPS).filter(k => k[0] === 'b' && CLIPS[k][1] > .8).map(k => CLIPS[k][0].length / CLIPS[k][1]).sort((a, b) => a - b);
+  if (c.length) TTS.rate = clamp(c[c.length >> 1] / 14, .85, 1.15);
+}
+if (TTS.ok) { ttsPick(); try { speechSynthesis.addEventListener('voiceschanged', ttsPick); } catch (e) {} }
+const ttsReady = () => !!(TTS.ok && TTS.voice);
+const cleanName = n => String(n || '').replace(/[^\p{L}\p{M}' -]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+function namedParts(id) { // '@N:b_hi_1' -> [name, 'b_hi_1'] ; no name set -> just the clip. The name is a recorded clip when this edition has one for it, else the browser voice
+  const clip = id.slice(3), nm = cleanName(kidName()), out = []; if (nm) out.push(nameClipPart(nm)); if (CLIPS[clip]) out.push(clip); return out;
+}
+const nameClipPart = nm => (EDITION.nameClip && CLIPS[EDITION.nameClip] && recordedName()) ? EDITION.nameClip : { say: nm, name: true };
+function sayNamed(id, o) { return sayLine(namedParts(id), o); }
+// sayLine(parts, o): parts = clip ids and {say: text} (spoken by the browser voice). The bubble shows the whole line either way.
+function sayLine(parts, o) {
+  o = o || {}; if (!parts.length) return;
+  if (!o.interrupt && voiceBusy()) { if (o.queue !== false) vQ.push([parts, o]); return; }
+  const text = o.text || parts.map(p => typeof p === 'string' ? (CLIPS[p] || [''])[0] : p.say).filter(Boolean).join(' ');
+  const play = parts.filter(p => typeof p === 'string' ? CLIPS[p] : (ttsReady() && !muted && p.say));   // no voice -> the same line without the spoken part
+  const who = o.who || 'b';
+  if (!play.length) { stopVoice(); lineTok++; const ms = 600 + text.length * 70; vEnd = now() + ms; bubble = { text, who, t0: now(), until: vEnd + 500, tok: lineTok }; vOnEnd = o.onEnd || null; return; }
+  stopVoice(); const tok = lineTok; vOnEnd = null;
+  const step = i => {
+    if (tok !== lineTok) return; const p = play[i], last = i === play.length - 1, end = last ? o.onEnd : () => step(i + 1);
+    if (typeof p === 'string') say(p, { interrupt: true, inLine: true, who, text, onEnd: end, onStart: i === 0 ? o.onStart : null });
+    else speakTTS(p.say, text, who, end, tok, i === 0 ? o.onStart : null);
+  };
+  step(0);
+}
+function speakTTS(word, text, who, onEnd, tok, onStart) {
+  const est = 500 + word.length * 110, t0 = bubble && bubble.tok === tok ? bubble.t0 : now();
+  stopClip(); vEnd = now() + est + 1500; vOnEnd = onEnd || null; bubble = { text, who, t0, until: vEnd + 1200, tok };
+  if (M && (typeof scr === 'undefined' || scr !== 'talk')) M.duckFor(est / 1000 + .5);
+  if (!AC || muted) { vEnd = now() + est; return; }
+  let done = false; const fin = () => { if (done || tok !== lineTok) return; done = true; TTS.speaking = false; vEnd = now() + 80; if (bubble) bubble.until = vEnd + 500; };
+  try {
+    const u = new SpeechSynthesisUtterance(word); u.voice = TTS.voice; u.lang = TTS.voice.lang; u.pitch = TTS.pitch; u.rate = TTS.rate; u.volume = 1;
+    u.onstart = () => { vStartT = now(); if (onStart) onStart(vStartT); }; u.onend = fin; u.onerror = fin;
+    TTS.speaking = true; speechSynthesis.speak(u);
+  } catch (e) { vEnd = now() + 50; }
+}

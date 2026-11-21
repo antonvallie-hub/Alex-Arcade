@@ -16,7 +16,7 @@ const R = []; const ok = (name, v, info) => { R.push([name, !!v, info || '']); c
 const low = LV.low, med = LV.medium;
 ok('default talk bed (Low) is 12-15 dB below v2.0 talk level', db(low.talk / OLD.talkConv) <= -12 && db(low.talk / OLD.talkConv) >= -15.5, (db(low.talk / OLD.talkConv)).toFixed(1) + ' dB');
 ok('mic listening ducks below the bed', DK.listen < DK.bed, 'listen ' + db(DK.listen).toFixed(1) + ' dB re bed');
-ok('Alex talking -> music near-silent (>= 20 dB under bed)', db(DK.hear) <= -20, 'hear ' + db(DK.hear).toFixed(1) + ' dB re bed = ' + db(low.talk * DK.hear).toFixed(1) + ' dB bus');
+ok('the child talking -> music near-silent (>= 20 dB under bed)', db(DK.hear) <= -20, 'hear ' + db(DK.hear).toFixed(1) + ' dB re bed = ' + db(low.talk * DK.hear).toFixed(1) + ' dB bus');
 ok('Bolt speaking ducks music under his voice', DK.bolt < DK.bed && DK.bolt > DK.hear, 'bolt ' + db(DK.bolt).toFixed(1) + ' dB re bed');
 ok('mini-games lowered moderately (3-8 dB)', db(low.game / OLD.base) <= -3 && db(low.game / OLD.base) >= -8, db(low.game / OLD.base).toFixed(1) + ' dB');
 ok('Off is silent everywhere', Object.values(LV.off).every(v => v === 0));
@@ -37,17 +37,17 @@ function sim(ms, gainAt, extra) {
 }
 for (const set of ['low', 'medium']) {
   const r = sim(30000, () => LV[set].talk * DK.listen);
-  ok(`${set}: 30 s of music while the mic listens -> no false "Alex is talking"`, r.onsets === 0, r.onsets + ' onsets');
+  ok(`${set}: 30 s of music while the mic listens -> no false "the child is talking"`, r.onsets === 0, r.onsets + ' onsets');
 }
 // music fading back up after a cancelled turn (hear -> listen, 0.5 s time constant) while the mic listens
 {
   const g0 = med.talk * DK.hear, g1 = med.talk * DK.listen;
   const r = sim(8000, t => t < 2000 ? g0 : g1 + (g0 - g1) * Math.exp(-(t - 2000) / 500));
-  ok('medium: music returning after Alex stops does not trigger a turn', r.onsets === 0, r.onsets + ' onsets');
+  ok('medium: music returning after the child stops does not trigger a turn', r.onsets === 0, r.onsets + ' onsets');
 }
 // even the full talk bed (mic is off then, but check headroom) and Medium bed stay clear
 { const r = sim(30000, () => med.talk * DK.bed); ok('medium bed with no ducking still under the VAD threshold', r.onsets === 0, r.onsets + ' onsets'); }
-// Alex speaking softly (-34 dBFS) over the listening bed is still heard as one turn
+// the child speaking softly (-34 dBFS) over the listening bed is still heard as one turn
 { const r = sim(5000, () => low.talk * DK.listen, t => t > 2000 && t < 2500 ? -34 : 0); ok('soft speech over the music bed is still detected', r.onsets === 1 && r.endpoints === 1); }
 // reference: soft speech under the v2.0 level - the music lifts the noise floor, so a quiet toddler voice can be missed
 { const r = sim(5000, () => OLD.talkConv, t => t > 2000 && t < 2500 ? -34 : 0); console.log('INFO v2.0 level: soft speech (-34 dBFS) detected = ' + (r.endpoints === 1)); R.push(['ref v2.0 soft speech heard', true, String(r.endpoints === 1)]); }

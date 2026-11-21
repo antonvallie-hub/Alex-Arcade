@@ -1,7 +1,7 @@
 [
  ["hi", "greet"], ["hi bowt", "greet"], ["hewwo", "greet"], ["hey wobot", "greet"], ["hi fwiend", "greet"],
  ["what your name", "name_q"], ["whas you name", "name_q"], ["who are you", "name_q"],
- ["my name alex", "my_name"], ["i alex", "kid"], ["me alex", "my_name"], ["alex", "kid"],
+ ["my name sam", "my_name"], ["i sam", "kid"], ["me sam", "my_name"], ["sam", "kid"],
  ["bowt", "bolt"], ["wobot", "bolt"], ["bolt", "bolt"],
  ["pway", "play"], ["wets pway", "play"], ["pway wif me", "play"], ["game", "play"], ["wanna play with me", "play"], ["wanna pway wif me", "play"], ["let's play", "play"], ["come play", "play"], ["come pway", "play"], ["play with me bolt", "play"], ["pway wif me bowt", "play"], ["can we pway", "play"],
  ["dans", "dance"], ["dance", "dance"], ["wets dans", "dance"], ["dancing", "dance"], ["wiggle", "dance"],

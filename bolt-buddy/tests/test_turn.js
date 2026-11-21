@@ -26,7 +26,7 @@ const R = []; const ok = (name, v, info) => { R.push([name, !!v]); console.log((
 { const { evs } = run([[1500, -65], [F, -25], [1200, -65]]); ok('20 ms click is not a turn', evs.some(e => e[0] === 'cancel') && !evs.some(e => e[0] === 'endpoint')); }
 // 3. Bolt talking loudly into the mic -> nothing (never hears himself), including the echo tail
 { const { evs } = run([[1000, -65], [1800, -20, true], [200, -35], [1000, -65]]); ok('loud audio while Bolt speaks + 200 ms echo tail ignored', !evs.some(e => e[0] === 'onset')); }
-// 4. Alex talks right after Bolt (after the tail) -> heard
+// 4. The child talks right after Bolt (after the tail) -> heard
 { const { evs } = run([[1000, -65], [1500, -20, true], [400, -65], [400, -30], [900, -65]]); ok('speech after Bolt finishes is heard', evs.some(e => e[0] === 'endpoint')); }
 // 5. toddler pauses mid-sentence for 400 ms -> still one turn
 { const { evs } = run([[1000, -65], [500, -30], [400, -65], [600, -30], [1000, -65]]); ok('400 ms pause does not split the turn', evs.filter(e => e[0] === 'endpoint').length === 1); }

@@ -1,10 +1,9 @@
 'use strict';
-// Bolt Buddy v1 for Alex's Arcade - core: screen, math, input, buttons, drawing helpers, particles, camera, save.
+// Bolt Buddy - core: screen, math, input, buttons, drawing helpers, particles, camera, save.
 const VH = 600; let VW = 1200;
 const cv = document.getElementById('c'), cx = cv.getContext('2d');
 let dpr = 1, sc = 1, ox = 0, oy = 0, SW = 0, SH = 0, DPR_CAP = 2;
 const QS = new URLSearchParams(location.search);
-const TS = Math.max(1, Math.min(8, +QS.get('ts') || 1)); // test-only time scale (bot)
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP); SW = window.innerWidth || 1200; SH = window.innerHeight || 600;
   cv.width = Math.round(SW * dpr); cv.height = Math.round(SH * dpr); cv.style.width = SW + 'px'; cv.style.height = SH + 'px';
@@ -48,15 +47,33 @@ function cover(img, x, y, w, h, fx, fy) { // draw image covering the rect (focus
 }
 
 // ===== save =====
-const SAVE_KEY = 'bolt-buddy-v1';
-const DEF = { kid: 'Alex', bot: 'Bolt', color: 0, hat: 0, bolts: 0, fills: 0, total: 0, unlock: { c: 3, h: 4 }, all: false, plays: { gobble: 0, rocket: 0, hero: 0 }, stars: 0, talkMode: 'conv', talkWait: 'normal', debug: false, music: 'low' };
-let SV = JSON.parse(JSON.stringify(DEF));
-function loadSave() { try { const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (p) SV = Object.assign(JSON.parse(JSON.stringify(DEF)), p); } catch (e) {} }
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) {} }
+// Keys and defaults come from the edition config (js/edition.js), so editions never collide on one origin. SAVE_VER bumps when the shape
+// changes: a save from a NEWER schema is ignored (and never overwritten) rather than misread; older ones (incl. the unversioned v1
+// save of the private edition) get missing fields from DEF. Settings/progress live here; what Bolt remembers about the child lives in mem.js.
+const SAVE_KEY = EDITION.saveKey;
+const SAVE_VER = 2;
+const DEF = { v: SAVE_VER, kid: EDITION.presetName || '', nameAsks: 0, noAsk: !EDITION.askName, bot: 'Bolt', color: 0, hat: 0, bolts: 0, fills: 0, total: 0, unlock: { c: 3, h: 4 }, all: false, plays: { gobble: 0, rocket: 0, hero: 0 }, stars: 0, talkMode: 'conv', talkWait: 'normal', debug: false, music: 'low' };
+let SV = JSON.parse(JSON.stringify(DEF)), SAVE_RO = false;
+function loadSave() {
+  try {
+    const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (p && typeof p === 'object' && !Array.isArray(p)) {
+      if ((p.v | 0) > SAVE_VER) SAVE_RO = true;           // newer build wrote it: run on defaults, leave the stored data alone
+      else { SV = Object.assign(JSON.parse(JSON.stringify(DEF)), p); SV.v = SAVE_VER; SV.kid = String(SV.kid || '').slice(0, 16); }
+    }
+  } catch (e) {}
+}
+function save() { if (SAVE_RO) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) {} }
+const MEM = MEMORY.create((() => { try { return localStorage; } catch (e) { return null; } })(), EDITION.memKey);
 const CORE_CAP = 30;
 const level = () => SV.fills >= 3 ? 2 : SV.fills >= 1 ? 1 : 0; // 0 Mini, 1 Big, 2 Mega
 const LEVEL_NAMES = ['Mini Bot', 'Big Bot', 'Mega Bot'];
-const isAlex = () => SV.kid.trim().toLowerCase() === 'alex';
+// the child's name as set by Bolt's name flow or the parent corner; '' = not set (Bolt then uses friendly nameless lines)
+const kidName = () => String(SV.kid || '').trim();
+const kidShown = () => kidName() || 'friend';
+// the preset name of this edition (private edition) has recorded Bolt-voice clips; they are used only while the child's name still IS that name
+const recordedName = () => !!EDITION.presetName && kidName().toLowerCase() === EDITION.presetName.toLowerCase();
+const edClips = pool => recordedName() ? ((EDITION.nameClips || {})[pool] || []).filter(id => CLIPS[id]) : [];
 const isBolt = () => SV.bot.trim().toLowerCase() === 'bolt';
 
 // ===== drawing helpers =====

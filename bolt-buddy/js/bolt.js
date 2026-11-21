@@ -337,7 +337,7 @@ function rigPose(R, dt) {
     for (const key in mv) { const v = mv[key]; p[key] = typeof v === 'number' && typeof base[key] === 'number' ? lerp(base[key], v, w * (key === 'sx' || key === 'sy' || key === 'lean' ? 1 : amp)) : v; }
     if (R.mt >= R.md && R.move !== 'sleep') { const f = R.onDone; R.move = null; R.onDone = null; R.idle = false; if (f) f(); }
   }
-  // listening: lean in toward Alex, ears up; talking: head bops with the voice
+  // listening: lean in toward the child, ears up; talking: head bops with the voice
   if (R.listening > .01 && (!R.move || R.idle)) { const L = MOVES.listenLean(T, 0); for (const key in L) p[key] = lerp(p[key] == null ? base[key] : p[key], L[key], R.listening); }
   if (R.talking > .01) { p.hy = (p.hy || 0) - R.talking * 7; p.hr = (p.hr || 0) + Math.sin(T * 7) * .04 * R.talking; R.antV += R.talking * dt * 30 * Math.sin(T * 23); }
   // look-at (head + eyes follow a tap)

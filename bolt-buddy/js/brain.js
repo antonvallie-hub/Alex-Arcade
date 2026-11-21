@@ -73,7 +73,7 @@
   }
   function classify(text, ctx) {
     ctx = ctx || {};
-    const kid = String(ctx.kid || 'alex').trim().toLowerCase(), bot = String(ctx.bot || 'bolt').trim().toLowerCase();
+    const kid = String(ctx.kid || '').trim().toLowerCase(), bot = String(ctx.bot || 'bolt').trim().toLowerCase();
     const L = buildLex(kid, bot);
     let T = normText(text).split(' ').filter(Boolean).map(w => NEAR[w] || w);
     T = T.join(' ').split(' ').filter(Boolean);
@@ -81,7 +81,7 @@
     const words = T.filter(w => !STOP.has(w));
     const out = { intent: null, slot: null, score: 0, tier: null, phrase: '', words, text: T.join(' '), all: [] };
     if (!T.length) return out;
-    const hasKid = T.some((w, i) => w === kid || (K[i] === tkey(kid)));
+    const hasKid = !!kid && T.some((w, i) => w === kid || (K[i] === tkey(kid)));
     const ex = ctx.expect || null;
     for (const e of L) {
       for (let i = 0; i + e.toks.length <= T.length; i++) {

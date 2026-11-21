@@ -2,7 +2,7 @@
 // Bolt Buddy v2 - hands-free turn-taking (voice activity detection + endpointing), pure logic so node tests can drive it.
 // Feed it one frame per audio callback: frame(tMs, rmsLinear, botBusy). It calls ev(name, data):
 //   'onset'    first loud frame of a possible turn (Bolt lights his ears and leans in right away)
-//   'endpoint' Alex stopped talking (silence >= hang) -> answer now        'cancel' it was a click/bump, not speech
+//   'endpoint' the child stopped talking (silence >= hang) -> answer now        'cancel' it was a click/bump, not speech
 //   'prompt'   ~9 s of quiet -> Bolt may nudge once                        'sleep'  ~20 s of quiet -> yawn, mic off
 // While botBusy (Bolt talking / beeping) every frame is ignored, plus a short tail for room echo: Bolt never hears himself.
 (function (root) {
@@ -33,7 +33,7 @@
       if (S.state === 'idle') {
         if (!loud || S.cal < 400) {
           if (!S.prompted && t - S.quietSince > o.promptAfter) { S.prompted = true; emit('prompt', { t }); }
-          if (t - (S.lastKid || 0) > o.sleepAfter && t - S.quietSince > 6000) { S.state = 'asleep'; emit('sleep', { t }); }   // ~20 s after Alex last spoke (and never right after Bolt asked something)
+          if (t - (S.lastKid || 0) > o.sleepAfter && t - S.quietSince > 6000) { S.state = 'asleep'; emit('sleep', { t }); }   // ~20 s after the child last spoke (and never right after Bolt asked something)
           return;
         }
         S.state = 'speech'; S.lastKid = t; S.onsetT = t - dt; S.lastVoice = t; S.voiced = dt; S.partialText = ''; S.partialIntent = null; S.partialHits = 0;

@@ -41,7 +41,7 @@
     colors: { p: 4.5, ph: ['color', 'colors', 'colour', 'colours', 'favorite color', 'my favorite color'] },
     animals: { p: 4.5, ph: ['animal', 'animals', 'favorite animal', 'zoo', 'farm'] },
     bolt: { p: 1, ph: ['bolt', 'robot', 'bolt buddy', 'robot buddy'] },
-    kid: { p: 1, ph: ['alex'] },
+    kid: { p: 1, ph: [] },     // the child's own name is added at run time (brain.js buildLex) once it is known
   };
   // ---- slot words: Bolt reacts to the specific thing and remembers favorites this session ----
   const COLOR = {
@@ -66,12 +66,12 @@
     ball: ['ball', 'balls'], bubbles: ['bubbles', 'bubble'], boat: ['boat', 'boats'], airplane: ['airplane', 'plane', 'airplanes'], bus: ['bus', 'school bus'],
     tractor: ['tractor'], book: ['book', 'books', 'story'], blocks: ['blocks', 'block', 'lego', 'legos'], mommy: ['mommy', 'mom', 'mama', 'mother'],
     daddy: ['daddy', 'dad', 'dada', 'papa'], baby: ['baby'], bath: ['bath', 'bath time'], outside: ['outside', 'park', 'playground'], slide: ['slide', 'swing'],
-    sun: ['sun', 'sunny'], star: ['star', 'stars'], spidey: ['spidey', 'spider', 'spiderman'], superhero: ['superhero', 'super hero', 'batman'],
+    sun: ['sun', 'sunny'], star: ['star', 'stars'], superhero: ['superhero', 'super hero', 'spidey', 'spider', 'spiderman', 'batman'],   // any hero the child names -> Bolt's generic 'A superhero!' line
     brother: ['brother', 'klaus'], sister: ['sister'], toy: ['toy', 'toys'], snow: ['snow', 'snowman'], rain: ['rain'], potty: ['potty'],
   };
   // Bolt's games (the play picker); "rocket" and "dance" also live here so a pick by voice launches the right thing
   const GAME = { gobble: ['gobble', 'bolt gobble', 'gobble gobble'], rocket: ['rocket ride', 'rocket'], hero: ['hero', 'mega bot', 'mega bot hero', 'jelly king', 'jelly', 'bonk'], dance: ['dance party', 'dance'] };
-  // real words toddler speech tends to be decoded as -> the word Alex most likely meant (from kid_test.py runs)
+  // real words toddler speech tends to be decoded as -> the word the child most likely meant (from kid_test.py runs)
   const NEAR = {};
   // phrases still understood in text but NOT given to the speech engine: short greedy words that soaked up unclear toddler
   // speech in kid_audio_eval.py (e.g. "dance" -> "farm", "pway" -> "plane") and made Bolt answer the wrong thing

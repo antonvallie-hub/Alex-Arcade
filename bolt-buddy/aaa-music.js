@@ -1,4 +1,4 @@
-/* AAAMusic v1 (+rate() for the final-stretch speed-up in Turbo Toy Racers): plays Alex's AAA soundtrack files (separate mp3s beside the game) with WebAudio.
+/* AAAMusic v1 (+rate() for the final-stretch speed-up in Turbo Toy Racers): plays the AAA soundtrack files (separate mp3s beside the game) with WebAudio.
    - lazy: a file is fetched + decoded only when first asked for (or preloaded after the first tap)
    - gapless: one AudioBufferSource per track with loop=true + loopStart/loopEnd, so the intro plays once
      and the loop section repeats sample-accurately (files are built by /workspace/work/music-aaa/ship.py)

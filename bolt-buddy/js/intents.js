@@ -50,6 +50,7 @@
     dance: { p: 5, ph: ['dance', 'dancing', 'dances', 'dans', 'lets dance', 'dance party', 'wiggle', 'shake it', 'boogie', 'spin', 'spin around'] },
     sing: { p: 5, ph: ['sing', 'singing', 'song', 'sing a song', 'music', 'la la', 'la la la', 'sing song'] },
     song_jingle: { p: 7, ph: ['jingle bells', 'jingle bell', 'christmas song', 'sing jingle bells', 'sleigh bells', 'sing christmas'] },
+    dress: { p: 8, ph: ['what should i wear', 'what to wear', 'get dressed', 'going outside', 'hat scarf gloves', 'is it cold'] },
     song_teeth: { p: 8, ph: ['brush teeth', 'brush my teeth', 'brush teeth song', 'teeth song', 'brushing teeth', 'time to brush', 'toothbrush'] },
     song_cleanup: { p: 8, ph: ['clean up', 'clean up song', 'cleanup', 'tidy up', 'put toys away', 'pick up toys'] },
     song_nice: { p: 8, ph: ['play nice', 'play nice song', 'be nice', 'kind hands', 'sharing song', 'share'] },

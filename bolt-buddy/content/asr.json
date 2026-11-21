@@ -2422,5 +2422,29 @@
 "got": "I'm right here. You're safe. Let's take a big breath and tell a grown-up to you",
 "ratio": 0.98,
 "ok": true
+},
+"dr_cold": {
+"want": "Brr, it's cold! Let's sing: Hat, scarf, gloves!",
+"got": "Here are it's cold. Let's sing hats scarf gloves.",
+"ratio": 0.9,
+"ok": true
+},
+"dr_snow": {
+"want": "Snowy day! Hat, scarf, gloves before you go out!",
+"got": "Snowy day. Hat scarf gloves before you go out.",
+"ratio": 1.0,
+"ok": true
+},
+"dr_rain": {
+"want": "Splish splash, it's rainy! Boots and raincoat time!",
+"got": "Blish splash with rainy, boots in raincoat time.",
+"ratio": 0.89,
+"ok": true
+},
+"dr_hot": {
+"want": "Whew, it's hot! Sunglasses, sun hat, and lots of water!",
+"got": "Few it's hot, sunglasses, sun hat, and lots of water.",
+"ratio": 0.96,
+"ok": true
 }
 }

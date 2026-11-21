@@ -145,6 +145,7 @@ for (const g of Dialog({ rng: Math.random, clips: CL, isBolt: () => true, kid: (
     world: () => ({ next: null, season: 'summer', dow: 1, weather: null, sing: null }), hasSong: id => true };
   const H = Dialog(E); H.startSession(1);
   for (const [t, id] of [['song_teeth', 'teeth'], ['song_cleanup', 'cleanup'], ['song_nice', 'nice'], ['song_breathe', 'breathe'], ['song_snowbot', 'snowbot'], ['song_santa', 'santa'], ['mad', 'breathe']]) { const r = H.reply(t); ok('helper song ' + t, r && r.song === id, JSON.stringify(r && Object.keys(r))); }
+  { const r = H.reply('dress'); ok('dress in summer -> hot song', r && r.song === 'hot', JSON.stringify(r && r.song)); }
 }
 { // tough moments: every phrasing is classified AND gets a short, warm answer from the right pool; hurt/hit/secret -> tell a grown-up
   const PH = { mad: ['i hate this', 'im so angry', 'no fair'], sad: ['im upset', 'i want to cry', 'im crying'], scared: ['theres a monster', 'im afraid', 'im scared'],

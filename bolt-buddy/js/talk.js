@@ -456,7 +456,7 @@ function drawTalk(dt) {
     }
   }
   const face = R.talking > .02 ? talkFace(p.face, R.talking) : p.face;
-  drawBolt({ x: bx, y: by, s: bs, color: SV.color, pal, hat: SV.hat, face, pose: p, ear: Math.max(R.ear, R.listening > .5 ? .7 + .3 * Math.sin(T * 10) : 0), cape: level() >= 2, core: SV.bolts / CORE_CAP });
+  drawBolt({ x: bx, y: by, s: bs, color: SV.color, pal, hat: SV.hat, outfit: (window.WORLD && WORLD.outfit(wbC)) || null, face, pose: p, ear: Math.max(R.ear, R.listening > .5 ? .7 + .3 * Math.sin(T * 10) : 0), cape: level() >= 2, core: SV.bolts / CORE_CAP });
   drawFx();
   // Bolt is a big button: tap to start talking / tickle him
   BTN.push({ id: 'bolt', x: bx + (p.bx || 0) * bs, y: by - 230 * bs + (p.bob || 0) * bs, w: 260 * bs, h: 440 * bs, cb: p => tapBolt(p && p.y < by - 230 * bs - 110 * bs ? 'antenna' : '') });
@@ -515,7 +515,7 @@ function startSong(id, opt) {
 function stopSong() { if (window.SING) SING.stop(); TK.song = null; }
 window.startSong = startSong;
 // big picture cue for the current song line: bounces on every note
-const SONG_PIC = { bell: '🔔', sleigh: '🛷', cake: '🎂', balloon: '🎈', snow: '⛄', star: '⭐', tree: '🎄', tooth: '🦷', sparkle: '✨', toy: '🧸', heart: '💖', flower: '🌸', candle: '🕯️' };
+const SONG_PIC = { bell: '🔔', sleigh: '🛷', cake: '🎂', balloon: '🎈', snow: '⛄', star: '⭐', tree: '🎄', tooth: '🦷', sparkle: '✨', toy: '🧸', heart: '💖', flower: '🌸', candle: '🕯️', hat: '🧢', scarf: '🧣', gloves: '🧤', rain: '🌧️', boots: '🥾', sun: '☀️', shades: '🕶️', water: '💧' };
 function drawSongCue() {
   const s = TK.song; if (!s || !s.step) return; const e = SONG_PIC[s.step.pic]; if (!e) return;
   const k = Math.max(0, 1 - (now() - (s.pulse || 0)) / 220), r = 70 * (1 + .25 * k);

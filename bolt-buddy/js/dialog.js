@@ -114,7 +114,7 @@
     const isNo = c => c && c.intent === 'no';
     const WANTS_OUT = new Set(['stop', 'bye', 'sleep', 'tired']);
     const FEEL = new Set(['happy', 'sad', 'mad', 'scared', 'hungry', 'tired', 'lonely', 'frustrated', 'jealous', 'embarrassed', 'proud']);
-    const ACTION = new Set(['dance', 'sing', 'song_jingle', 'song_birthday', 'song_teeth', 'song_cleanup', 'song_nice', 'song_breathe', 'song_snowbot', 'song_santa', 'jump', 'rocket', 'game', 'whereru', 'name_q', 'howold', 'knock', 'affection']);
+    const ACTION = new Set(['dance', 'sing', 'song_jingle', 'song_birthday', 'song_teeth', 'song_cleanup', 'song_nice', 'song_breathe', 'song_snowbot', 'song_santa', 'dress', 'jump', 'rocket', 'game', 'whereru', 'name_q', 'howold', 'knock', 'affection']);
     // ---------------- main entry ----------------
     D.onHeard = (c, raw) => {
       c = c || { intent: null }; D.turns++; D.sinceQ++;
@@ -266,6 +266,9 @@
         case 'happy': return withHook(R(choose('happy'), { move: pick(['spinHappy', 'dance']), dur: 1.6, face: 'joy', fx: 'stars' }), 'happy', .5);
         case 'song_teeth': case 'song_cleanup': case 'song_nice': case 'song_breathe': case 'song_snowbot': case 'song_santa': { const sid = { song_teeth: 'teeth', song_cleanup: 'cleanup', song_nice: 'nice', song_breathe: 'breathe', song_snowbot: 'snowbot', song_santa: 'santa' }[k];
           return Object.assign(R(okClip('sg_sing_intro') ? 'sg_sing_intro' : choose('sing'), { move: sid === 'breathe' ? 'nod' : 'sing', dur: 2.4, face: sid === 'breathe' ? 'love' : 'sing', fx: 'notes' }), env.hasSong && env.hasSong(sid) ? { song: sid } : {}); }
+        case 'dress': { const w = env.world && env.world(), wk = w && w.weather, wx = wk ? (wk.kind === 'snow' ? 'snow' : wk.kind === 'rain' || wk.kind === 'storm' ? 'rain' : wk.cold ? 'cold' : wk.hot ? 'hot' : null) : null, s = w ? w.season : null;   // weather beats season; sings the matching short song
+          const k = wx === 'snow' ? 'snow' : wx === 'cold' || (!wx && s === 'winter') ? 'cold' : wx === 'rain' ? 'rain' : wx === 'hot' || (!wx && s === 'summer') ? 'hot' : (!wx && s === 'spring') ? 'rain' : 'cold';
+          const sid = k === 'snow' ? 'cold' : k, id = 'dr_' + k, r = R(okClip(id) ? id : choose('sing'), { move: 'sing', dur: 2.6, face: 'sing', fx: 'notes' }); if (env.hasSong && env.hasSong(sid)) r.song = sid; return r; }
         case 'sad': { const r = sadReply(); if (r && env.hasSong && env.hasSong('breathe') && !r.song && rng() < .5) r.song = 'breathe'; return r; }
         case 'mad': { const r = R(choose('mad'), { move: 'stomp', dur: 1.8, face: 'determined', then: () => D.env_do && D.env_do({ move: 'stretch', dur: 1.4, face: 'happy' }) }); if (env.hasSong && env.hasSong('breathe')) { r.song = 'breathe'; r.then = null; } return r; }
         case 'scared': { const r = R(choose('scared'), { move: 'brave', dur: 2, face: 'determined', fx: 'sparkle' }); if (env.hasSong && env.hasSong('breathe') && rng() < .4) { r.song = 'breathe'; } return r; }

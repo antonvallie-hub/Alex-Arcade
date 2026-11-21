@@ -32,6 +32,8 @@ const w = W.Weather(storage, 'w', fetchF, () => clock);
   const n = calls.length; await w.refresh(); ok('cached (no new fetch)', calls.length === n);
   clock = 2.5 * 3600e3; fail = true; ok('offline after ttl: stale kept', (await w.refresh()).kind === 'snow');
   clock = 10 * 3600e3; ok('offline long after: skipped', (await w.refresh()) === null);
+  { const o1 = W.outfit({ season: 'winter', weather: null, next: null }), o2 = W.outfit({ season: 'summer', weather: { kind: 'rain', cold: false }, next: { id: 'halloween', days: 3 } }), o3 = W.outfit({ season: 'fall', weather: { kind: 'sun', cold: true }, next: { id: 'x', days: 30 } });
+    ok('outfit: season only', o1.season === 'winter' && o1.wx === null && o1.holiday === null); ok('outfit: rain + holiday soon', o2.wx === 'rain' && o2.holiday === 'halloween'); ok('outfit: cold wx', o3.wx === 'cold' && o3.holiday === null); ok('outfit: null safe', W.outfit(null) === null); }
   w.setPlace(''); ok('cleared place', (await w.refresh()) === null);
   console.log(p + ' passed, ' + f + ' failed'); process.exit(f ? 1 : 0);
 })();

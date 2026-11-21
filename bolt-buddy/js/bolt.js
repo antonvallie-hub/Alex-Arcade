@@ -72,12 +72,64 @@ function shinyLimb(len, w, P) {
   cx.strokeStyle = g; capsule(0, 0, 0, len, w);
 }
 function joint(x, y, r) { const g = cx.createRadialGradient(x - r * .3, y - r * .3, 1, x, y, r); g.addColorStop(0, '#6d7ba8'); g.addColorStop(1, '#2a3359'); circ(x, y, r, g); }
+
+// ---- seasonal outfits (procedural; ears stay visible). o.outfit = {season:'winter|spring|summer|fall', wx:'cold|rain|hot|snow|null', holiday:id|null}
+let OUTFIT = null;
+function outfitKind(f) { // -> which pieces to wear
+  if (!f) return null; const w = f.wx, s = f.season, k = { head: null, scarf: false, mitt: false, boots: false, shades: false, leaf: false, accent: f.holiday || null };
+  if (w === 'cold' || w === 'snow' || (!w && s === 'winter')) { k.head = 'beanie'; k.scarf = true; k.mitt = true; }
+  else if (w === 'rain' || (!w && s === 'spring')) { k.boots = true; k.head = w === 'rain' ? 'rainhat' : null; k.flower = !w || w !== 'rain'; }
+  else if (w === 'hot' || (!w && s === 'summer')) { k.head = 'sun'; k.shades = true; }
+  else if (!w && s === 'fall') { k.head = 'beanie'; k.leaf = true; }
+  return k;
+}
+function outfitHead(P, k, T) {  // head coords, helmet ellipse centre (0,-290) r 106x96; ears at +-112 stay clear
+  if (!k) return;
+  if (k.head === 'beanie') {
+    const c1 = k.leaf ? '#d9791f' : '#e8453c', c2 = k.leaf ? '#a9521a' : '#a82a2a';
+    cx.save(); cx.translate(0, -372); const g = cx.createLinearGradient(0, -50, 0, 10); g.addColorStop(0, c1); g.addColorStop(1, c2);
+    cx.fillStyle = g; cx.beginPath(); cx.ellipse(0, 0, 74, 46, 0, PI, TAU); cx.fill(); cx.beginPath(); cx.rect(-76, -4, 152, 24); cx.fill();
+    cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 4; for (let i = -60; i < 70; i += 20) { cx.beginPath(); cx.moveTo(i, 14); cx.lineTo(i, 22); cx.stroke(); }
+    if (!k.leaf) { circ(0, -50, 15, '#fff'); } else { cx.fillStyle = '#c0392b'; cx.beginPath(); cx.moveTo(0, -78); cx.lineTo(16, -52); cx.lineTo(0, -42); cx.lineTo(-16, -52); cx.closePath(); cx.fill(); }
+    cx.restore();
+  } else if (k.head === 'rainhat') {
+    cx.save(); cx.translate(0, -376); cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.ellipse(0, 0, 78, 40, 0, PI, TAU); cx.fill(); cx.beginPath(); cx.ellipse(0, 4, 108, 12, 0, 0, TAU); cx.fill(); cx.restore();
+  } else if (k.head === 'sun') {
+    cx.save(); cx.translate(0, -372); cx.fillStyle = '#ffe9a0'; cx.beginPath(); cx.ellipse(0, 0, 70, 38, 0, PI, TAU); cx.fill(); cx.fillStyle = '#ff8a3d'; cx.beginPath(); cx.ellipse(0, 2, 98, 12, 0, 0, TAU); cx.fill(); cx.fillStyle = '#ff8a3d'; cx.fillRect(-72, -6, 144, 8); cx.restore();
+  }
+  if (k.flower) { cx.save(); cx.translate(70, -372); for (let i = 0; i < 5; i++) { cx.fillStyle = '#ff9ad5'; cx.beginPath(); cx.ellipse(Math.cos(i * 1.2566) * 12, Math.sin(i * 1.2566) * 12 - 6, 9, 9, 0, 0, TAU); cx.fill(); } circ(0, -6, 7, '#ffd23f'); cx.restore(); }
+  if (k.shades) { cx.save(); cx.translate(0, -296); cx.fillStyle = 'rgba(10,10,20,.88)'; rr(-72, -22, 66, 40, 16); cx.fill(); rr(6, -22, 66, 40, 16); cx.fill(); cx.fillStyle = '#ffcf33'; cx.fillRect(-8, -12, 16, 8); cx.fillStyle = 'rgba(255,255,255,.35)'; cx.beginPath(); cx.ellipse(-52, -10, 10, 4, -.5, 0, TAU); cx.fill(); cx.restore(); }
+  if (k.accent) outfitAccent(k.accent, T);
+}
+function outfitAccent(id, T) { // tiny holiday touches on the helmet side (clear of the ear bolts)
+  cx.save(); cx.translate(-62, -366);
+  if (/christmas|winter|hanuk|kwanz/.test(id)) { circ(0, 0, 9, '#e63946'); circ(18, 4, 7, '#2a9d4a'); circ(-16, 4, 7, '#2a9d4a'); }
+  else if (/valent/.test(id)) { cx.fillStyle = '#ff4d8d'; cx.beginPath(); cx.moveTo(0, 12); cx.bezierCurveTo(-22, -8, -8, -22, 0, -8); cx.bezierCurveTo(8, -22, 22, -8, 0, 12); cx.fill(); }
+  else if (/patrick/.test(id)) { circ(-5, -4, 8, '#2fa84f'); circ(5, -4, 8, '#2fa84f'); circ(0, 6, 8, '#2fa84f'); }
+  else if (/halloween/.test(id)) { circ(0, 0, 13, '#ff8a1f'); cx.fillStyle = '#222'; cx.fillRect(-6, -4, 4, 4); cx.fillRect(3, -4, 4, 4); }
+  else if (/july|indep/.test(id)) { for (let i = 0; i < 5; i++) { cx.fillStyle = i % 2 ? '#fff' : '#e63946'; cx.fillRect(-15 + i * 6, -4, 6, 14); } cx.fillStyle = '#1d3f9c'; cx.fillRect(-15, -4, 12, 7); }
+  else if (/easter/.test(id)) { cx.fillStyle = '#ffb3e0'; cx.beginPath(); cx.ellipse(0, 0, 9, 13, 0, 0, TAU); cx.fill(); cx.fillStyle = '#7fd6ff'; cx.fillRect(-8, -1, 16, 4); }
+  else if (/thanks/.test(id)) { cx.fillStyle = '#c9731f'; cx.beginPath(); cx.moveTo(0, -12); cx.lineTo(10, 8); cx.lineTo(-10, 8); cx.closePath(); cx.fill(); }
+  cx.restore();
+}
+function outfitScarf(k, T) { // wraps the neck, tail swings a little
+  if (!k || !k.scarf) return;
+  cx.save(); const g = cx.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, '#2f7fe0'); g.addColorStop(.5, '#e8453c'); g.addColorStop(1, '#2f7fe0');
+  cx.fillStyle = g; rr(-66, -218, 132, 34, 16); cx.fill();
+  cx.strokeStyle = 'rgba(255,255,255,.5)'; cx.lineWidth = 4; for (let i = -50; i <= 50; i += 25) { cx.beginPath(); cx.moveTo(i, -214); cx.lineTo(i + 8, -190); cx.stroke(); }
+  cx.save(); cx.translate(40, -200); cx.rotate(.15 + Math.sin(T * 2) * .05); cx.fillStyle = '#e8453c'; rr(-12, 0, 26, 64, 8); cx.fill(); cx.fillStyle = '#fff'; cx.fillRect(-12, 50, 26, 5); cx.restore(); cx.restore();
+}
+function outfitBoot(sd, k) { // leg-local; boots over the feet
+  if (!k || !k.boots) return;
+  cx.fillStyle = '#ffd23f'; rr(sd * 6 - 26, 50, 52, 50, 16); cx.fill(); cx.fillStyle = '#e0a800'; cx.fillRect(sd * 6 - 26, 50, 52, 8); cx.fillStyle = '#3a3a52'; cx.beginPath(); cx.ellipse(sd * 6, 98, 30, 7, 0, 0, TAU); cx.fill();
+}
 function hand(P, open) {
   // mitten hand with a thumb, at local origin
   const g = cx.createRadialGradient(-5, -5, 2, 0, 0, 20); g.addColorStop(0, P.light); g.addColorStop(.5, P.base); g.addColorStop(1, P.dark);
   cx.fillStyle = g; cx.beginPath(); cx.ellipse(0, 6, 15, 18, 0, 0, TAU); cx.fill();
   if (open) { for (let k = -1; k <= 1; k++) { cx.beginPath(); cx.ellipse(k * 8, 22, 4.5, 9, k * .2, 0, TAU); cx.fill(); } }
   cx.beginPath(); cx.ellipse(-13, 2, 6, 9, -.6, 0, TAU); cx.fill();
+  if (OUTFIT && OUTFIT.mitt) { cx.fillStyle = '#e8453c'; cx.beginPath(); cx.ellipse(0, 10, 19, 24, 0, 0, TAU); cx.fill(); cx.beginPath(); cx.ellipse(-15, 4, 8, 11, -.6, 0, TAU); cx.fill(); cx.fillStyle = '#fff'; cx.fillRect(-18, -10, 36, 7); }
 }
 function arm(sd, P, a, e, open) {
   cx.save(); cx.rotate(-sd * a); shinyLimb(40, 26, P); cx.translate(0, 40); joint(0, 0, 11);
@@ -132,7 +184,7 @@ function drawCape(P, t, flap, col) {
 // o: {x,y,s,color,hat,face,pose,ear,cape,capeCol,core,aura,headOnly,alpha}
 function drawBolt(o) {
   const P = o.pal || COLORS[o.color || 0], p = o.pose || {}, T = now() / 1000;
-  const s = o.s || 1;
+  const s = o.s || 1; OUTFIT = outfitKind(o.outfit);
   cx.save(); cx.translate(o.x, o.y);
   if (o.alpha != null) cx.globalAlpha = o.alpha;
   // ground shadow
@@ -150,7 +202,7 @@ function drawBolt(o) {
     cx.save(); cx.translate(sd * 30, -96); cx.rotate(-sd * ((sd < 0 ? p.lL : p.lR) || 0)); cx.translate(0, (sd < 0 ? p.lyL : p.lyR) || 0);
     shinyLimb(62, 34, P); joint(0, 4, 13);
     const fg = cx.createLinearGradient(0, 60, 0, 92); fg.addColorStop(0, P.light); fg.addColorStop(.4, P.base); fg.addColorStop(1, P.dark);
-    cx.fillStyle = fg; cx.beginPath(); cx.ellipse(sd * 6, 80, 30, 18, 0, 0, TAU); cx.fill(); cx.fillStyle = '#2a3359'; cx.beginPath(); cx.ellipse(sd * 6, 92, 26, 5, 0, 0, TAU); cx.fill();
+    cx.fillStyle = fg; cx.beginPath(); cx.ellipse(sd * 6, 80, 30, 18, 0, 0, TAU); cx.fill(); cx.fillStyle = '#2a3359'; cx.beginPath(); cx.ellipse(sd * 6, 92, 26, 5, 0, 0, TAU); cx.fill(); outfitBoot(sd, OUTFIT);
     cx.restore();
   }
   // jet flames (rocket move)
@@ -177,7 +229,7 @@ function drawBolt(o) {
   for (const sd of [-1, 1]) { cx.save(); cx.translate(sd * 62, -176); joint(0, 0, 14); arm(sd, P, (sd < 0 ? p.aL : p.aR) || 0, (sd < 0 ? p.eL : p.eR) || 0, (sd < 0 ? p.openL : p.openR)); cx.restore(); }
   // neck + head
   cx.save(); cx.translate(0, -196); cx.rotate(p.hr || 0); cx.translate(p.hx || 0, p.hy || 0); cx.translate(0, 196);
-  joint(0, -198, 18);
+  joint(0, -198, 18); outfitScarf(OUTFIT, T);
   drawHead(P, o, p, T);
   cx.restore();
   cx.restore();
@@ -217,7 +269,7 @@ function drawHead(P, o, p, T) {
   cx.restore();
   // helmet shine
   cx.fillStyle = 'rgba(255,255,255,.55)'; cx.beginPath(); cx.ellipse(-52, -356, 22, 11, -.6, 0, TAU); cx.fill();
-  drawHat(o.hat || 0, P, T);
+  if (o.hat) drawHat(o.hat, P, T); else outfitHead(P, OUTFIT, T);
 }
 
 // ---- animation rig ----

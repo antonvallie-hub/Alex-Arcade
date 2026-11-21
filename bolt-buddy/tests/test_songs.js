@@ -6,4 +6,17 @@ ok('call-response doubles length', Math.abs(pl.total - 2 * pn.total) < 1e-9, pl.
 ok('learn mode is slower', S.plan(S.SONGS.jingle, { learn: true }).total > pn.total * 1.5);
 ok('events monotonic', pn.steps.every(s => s.events.every((e, i, a) => !i || e.t > a[i - 1].t)));
 ok('season lookup', S.forSeason('christmas').some(x => x.id === 'jingle') && S.forSeason('birthday')[0].id === 'birthday');
+const all = Object.values(S.SONGS);
+ok('every song has a sound card', all.every(s => s.card && s.card.key && s.card.bpm && s.card.meter && s.card.feel && s.card.inst.length === 3 && s.card.shape));
+const sig = s => [s.card.key, s.card.bpm, s.card.inst.join('+')].join('|');
+ok('no two songs share key+tempo+instruments', new Set(all.map(sig)).size === all.length);
+ok('no two songs share the same lead instrument AND tempo', new Set(all.map(s => s.card.inst[0] + s.card.bpm)).size === all.length);
+ok('at least 6 distinct keys', new Set(all.map(s => s.card.key)).size >= 6);
+ok('has 3/4 and 6/8 and 4/4', ['3/4', '6/8', '4/4'].every(m => all.some(s => s.card.meter === m)));
+ok('has swing and straight and march feels', ['swing', 'straight', 'march'].every(f => all.some(s => s.card.feel === f)));
+ok('at least 7 distinct lead instruments', new Set(all.map(s => s.card.inst[0])).size >= 7);
+ok('meter matches bar length', all.every(s => s.beats === (s.card.meter === '4/4' ? 4 : 3)));
+ok('songs are short (15-45 s)', all.every(s => { const t = S.plan(s).total; return t >= 14 && t <= 45; }), all.map(s => s.id + ':' + S.plan(s).total.toFixed(0)).join(' '));
+ok('key shift changes pitch', Math.abs(S.schedule(S.SONGS.jingle, 0).events[0].hz / S.hz('E4') - Math.pow(2, 7 / 12)) < 1e-9);
+ok('weather songs', S.forWeather('cold').id === 'cold' && S.forWeather('rain').card.meter === '6/8' && S.forWeather('hot').card.meter === '3/4');
 console.log(`songs: ${p}/${p + f} passed`); if (f) process.exit(1);

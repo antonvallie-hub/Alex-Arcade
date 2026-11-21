@@ -728,4 +728,8 @@ const CLIPS_BASE = {"n_title":["Bolt Buddy!",0.73],
 "gu_3":["Let's get a grown-up to help. Go tell your mommy or daddy, okay? Hurry, hurry!",4.26],
 "hu_gu":["Tell a grown-up! They can get you something yummy to eat or drink.",3.39],
 "fe_br":["Let's breathe together. In... and out.",2.59],
-"fe_sc":["I'm right here. You're safe. Let's take a big breath, and tell a grown-up too.",4.22]};
+"fe_sc":["I'm right here. You're safe. Let's take a big breath, and tell a grown-up too.",4.22],
+"dr_cold":["Brr, it's cold! Let's sing: Hat, scarf, gloves!",2.9],
+"dr_snow":["Snowy day! Hat, scarf, gloves before you go out!",2.95],
+"dr_rain":["Splish splash, it's rainy! Boots and raincoat time!",2.67],
+"dr_hot":["Whew, it's hot! Sunglasses, sun hat, and lots of water!",3.18]};

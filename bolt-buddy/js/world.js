@@ -88,6 +88,12 @@
     return { t, day: DAYS[d.getDay()], dow: d.getDay(), weekend: d.getDay() === 0 || d.getDay() === 6, month: MONTHS[d.getMonth()], date: d.getDate(), part: part(d.getHours()),
       season: season(t, south), next: up[0] || null, phrase: countdown(up[0]), sing: songSeason(t, o.prefs, o.bday), weather: o.weather || null };
   }
-  const API = { easter, nthDow, season, southern, upcoming, countdown, songSeason, Weather, describe, part, HOL, DAYS, MONTHS, WCODE };
+  // what Bolt wears/says about dressing: weather (if known) beats season. -> {season, wx:'cold|snow|rain|hot|null', holiday:id|null}
+  function outfit(d) {
+    if (!d) return null; const w = d.weather; let wx = null;
+    if (w) wx = w.kind === 'snow' ? 'snow' : (w.kind === 'rain' || w.kind === 'storm') ? 'rain' : w.cold ? 'cold' : w.hot ? 'hot' : 'mild';
+    const n = d.next; return { season: d.season, wx: wx === 'mild' ? null : wx, holiday: n && n.days <= 6 ? n.id : null };
+  }
+  const API = { outfit, easter, nthDow, season, southern, upcoming, countdown, songSeason, Weather, describe, part, HOL, DAYS, MONTHS, WCODE };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.WORLD = API;
 })(typeof window !== 'undefined' ? window : globalThis);

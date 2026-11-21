@@ -73,12 +73,54 @@
       ph('Santa is coming by tonight', 'tree', 'A4:1:San C5:1:ta E5:1:is D5:1:com C5:1:ing A4:1:by G4:1:to E4:1:night'),
     ] },
   });
+
+  // purposeful dress-for-weather songs (original): cold = march 4/4, rain = bouncy 6/8, hot = waltz 3/4
+  Object.assign(SONGS, {
+    cold: { id: 'cold', title: 'Hat, Scarf, Gloves', season: 'weather', wx: 'cold', bpm: 104, beats: 4, kind: 'helper', phrases: [
+      ph('Brr, brr, it is cold outside', 'snow', 'E4:1:Brr E4:1:brr G4:1:it A4:1:is C5:2:cold A4:1:out G4:1:side'),
+      ph('Hat on your head, hat on your head', 'hat', 'C5:1:Hat C5:1:on D5:1:your E5:1:head D5:1:hat C5:1:on A4:2:head'),
+      ph('Scarf round your neck, snug and warm', 'scarf', 'A4:1:Scarf C5:1:round D5:1:your E5:1:neck G5:2:snug E5:1:and D5:1:warm'),
+      ph('Gloves on your hands, one two three', 'gloves', 'G4:1:Gloves A4:1:on C5:1:your D5:1:hands E5:1:one D5:1:two C5:2:three'),
+      ph('Hat, scarf, gloves, now out we go!', 'snow', 'C5:1:Hat C5:1:scarf E5:1:gloves E5:1:now G5:1:out E5:1:we C5:2:go'),
+    ] },
+    rain: { id: 'rain', title: 'Boots and Splashes', season: 'weather', wx: 'rain', bpm: 100, beats: 3, kind: 'helper', phrases: [
+      ph('Pitter patter, rain is here', 'rain', 'G4:.5:Pit G4:.5:ter A4:1:pat B4:1:ter D5:1:rain B4:1:is G4:1:here'),
+      ph('Boots on your feet, yellow and bright', 'boots', 'B4:1:Boots B4:.5:on A4:.5:your G4:1:feet E4:1:yel G4:1:low A4:1:and B4:2:bright C5:1:-'),
+      ph('Raincoat on, buttons up tight', 'rain', 'D5:1:Rain D5:.5:coat C5:.5:on B4:1:but A4:1:tons G4:1:up A4:2:tight B4:2:-'),
+      ph('Splash splash splash, we stay dry', 'boots', 'G5:1:Splash E5:1:splash D5:1:splash B4:1:we D5:1:stay G4:4:dry'),
+    ] },
+    hot: { id: 'hot', title: 'Sunny Day Shades', season: 'weather', wx: 'hot', bpm: 108, beats: 3, kind: 'helper', phrases: [
+      ph('Hot hot sun up high', 'sun', 'C5:1:Hot E5:1:hot G5:1:sun E5:1:up D5:1:high C5:1:-'),
+      ph('Sunglasses on, little robot eye', 'shades', 'G4:1:Sun A4:1:glass C5:1:es E5:1:on D5:1:lit C5:1:tle A4:1:ro G4:1:bot A4:1:eye'),
+      ph('Sun hat on, cool and shady', 'sun', 'E5:1:Sun D5:1:hat C5:1:on A4:1:cool C5:1:and D5:1:sha E5:3:dy'),
+      ph('Sip some water, drink drink drink', 'water', 'G4:1:Sip A4:1:some C5:1:wa D5:1:ter E5:1:drink D5:1:drink C5:3:drink'),
+      ph('Play in the shade, hip hooray', 'sun', 'C5:1:Play D5:1:in E5:1:the G5:1:shade E5:1:hip C5:4:hoo-ray'),
+    ] },
+  });
+  // ---- SOUND CARDS: every song has its own key (semitone shift from the written key), tempo, meter, instrument palette, swing/straight feel and melody shape.
+  // inst = [lead, bass, percussion]; shape = contour label. No two songs may share key+tempo+instrument set (tests/test_songs.js).
+  const CARDS = {
+    jingle:   { key: 'G',  shift: 7,  bpm: 112, meter: '4/4', feel: 'straight', inst: ['glock', 'pluck', 'sleighbells'], shape: 'repeat-leap' },
+    deck:     { key: 'F',  shift: 5,  bpm: 100, meter: '4/4', feel: 'march',    inst: ['toypiano', 'pluck', 'snare'], shape: 'descending' },
+    birthday: { key: 'D',  shift: 2,  bpm: 92,  meter: '3/4', feel: 'waltz',    inst: ['musicbox', 'pad', 'chime'], shape: 'arch' },
+    teeth:    { key: 'A',  shift: 9,  bpm: 108, meter: '4/4', feel: 'swing',    inst: ['uke', 'pluck', 'shaker'], shape: 'circling' },
+    cleanup:  { key: 'Eb', shift: 3,  bpm: 112, meter: '4/4', feel: 'march',    inst: ['steel', 'pluck', 'snare'], shape: 'stepwise-up' },
+    nice:     { key: 'Bb', shift: -2, bpm: 88,  meter: '4/4', feel: 'swing',    inst: ['banjo', 'pad', 'shaker'], shape: 'gentle-arch' },
+    breathe:  { key: 'F',  shift: 5,  bpm: 56,  meter: '4/4', feel: 'float',    inst: ['pad', 'chime', 'none'], shape: 'rise-and-fall' },
+    snowbot:  { key: 'E',  shift: 4,  bpm: 96,  meter: '4/4', feel: 'straight', inst: ['bells', 'synth', 'shaker'], shape: 'bouncy-hook' },
+    santa:    { key: 'D',  shift: 2,  bpm: 120, meter: '4/4', feel: 'swing',    inst: ['whistle', 'pluck', 'sleighbells'], shape: 'zoom-arch' },
+    cold:     { key: 'C',  shift: 0,  bpm: 104, meter: '4/4', feel: 'march',    inst: ['kazoo', 'pluck', 'snare'], shape: 'stomp-and-climb' },
+    rain:     { key: 'G',  shift: 7,  bpm: 100, meter: '6/8', feel: 'bounce',   inst: ['marimba', 'pad', 'drip'], shape: 'drippy-skips' },
+    hot:      { key: 'Ab', shift: -4, bpm: 108, meter: '3/4', feel: 'waltz',    inst: ['steel', 'uke', 'shaker'], shape: 'lazy-sway' },
+  };
+  for (const id in CARDS) { const s = SONGS[id], c = CARDS[id]; s.card = c; s.bpm = c.bpm; s.beats = c.meter === '4/4' ? 4 : 3; }
   // phrase length in beats
   const phraseBeats = p => p.notes.reduce((a, n) => a + n[1], 0);
   // schedule a phrase: [{t (s from start), dur (s), hz, syl}] ; learn = slower (x1.6 longer)
   function schedule(song, i, opt) {
-    opt = opt || {}; const spb = 60 / song.bpm * (opt.learn ? 1.6 : 1), out = []; let t = opt.t0 || 0;
-    for (const [n, b, syl] of song.phrases[i].notes) { out.push({ t, dur: b * spb * .92, hz: hz(n), syl: syl || '' }); t += b * spb; }
+    opt = opt || {}; const spb = 60 / song.bpm * (opt.learn ? 1.6 : 1), out = []; let t = opt.t0 || 0, bt = 0;
+    const k = Math.pow(2, ((song.card && song.card.shift) || 0) / 12), sw = song.card && /swing|bounce/.test(song.card.feel) ? .3 : 0;
+    for (const [n, b, syl] of song.phrases[i].notes) { const off = sw && Math.abs(bt % 1 - .5) < 1e-6 ? sw * .5 * spb : 0; out.push({ t: t + off, dur: b * spb * .92, hz: hz(n) * k, syl: syl || '' }); t += b * spb; bt += b; }
     return { events: out, end: t };
   }
   // the whole song, call-and-response: Bolt sings phrase i, then leaves a gap of the same length for the child ("your turn!")
@@ -89,6 +131,7 @@
     return { steps, total: t };
   }
   const forSeason = id => Object.values(SONGS).filter(s => s.season === id);
-  const API = { SONGS, hz, phraseBeats, schedule, plan, forSeason };
+  const forWeather = wx => Object.values(SONGS).find(x => x.wx === wx);
+  const API = { forWeather, CARDS, SONGS, hz, phraseBeats, schedule, plan, forSeason };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SONGS = API;
 })(typeof window !== 'undefined' ? window : globalThis);

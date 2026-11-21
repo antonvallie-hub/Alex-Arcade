@@ -434,5 +434,11 @@
   "hu_gu": "Tell a grown-up! They can get you something yummy to eat or drink.",
   "fe_br": "Let's breathe together. In... and out.",
   "fe_sc": "I'm right here. You're safe. Let's take a big breath, and tell a grown-up too."
+ },
+ "dress": {
+  "dr_cold": "Brr, it's cold! Let's sing: Hat, scarf, gloves!",
+  "dr_snow": "Snowy day! Hat, scarf, gloves before you go out!",
+  "dr_rain": "Splish splash, it's rainy! Boots and raincoat time!",
+  "dr_hot": "Whew, it's hot! Sunglasses, sun hat, and lots of water!"
  }
 }

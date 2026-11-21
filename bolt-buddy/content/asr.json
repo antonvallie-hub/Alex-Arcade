@@ -1,0 +1,2300 @@
+{
+"wr_1": {
+"want": "I'm right here! Inside the tablet! Beep!",
+"got": "I'm right here, inside the tablet, the hip.",
+"ratio": 0.9,
+"ok": true
+},
+"wr_2": {
+"want": "Peekaboo! I'm right here!",
+"got": "Peekaboo, I'm right here.",
+"ratio": 1.0,
+"ok": true
+},
+"wr_3": {
+"want": "I live in the tablet! It's so cozy!",
+"got": "I live in the tablet, it's so cozy.",
+"ratio": 1.0,
+"ok": true
+},
+"ho_1": {
+"want": "I'm a hundred robot years old! Beep!",
+"got": "I'm a hundred robot years old beep",
+"ratio": 1.0,
+"ok": true
+},
+"ho_2": {
+"want": "I'm brand new! And also super old! Hee hee!",
+"got": "I'm brand new and also super old. Hey here",
+"ratio": 0.95,
+"ok": true
+},
+"ho_3": {
+"want": "I'm as old as a shiny star!",
+"got": "I'm as old as a shiny star",
+"ratio": 1.0,
+"ok": true
+},
+"hr_1": {
+"want": "I'm super duper! How are you?",
+"got": "I'm super duper. How are you?",
+"ratio": 1.0,
+"ok": true
+},
+"hr_2": {
+"want": "My lights are glowing! How are you today?",
+"got": "My lights are glowing. How are you today?",
+"ratio": 1.0,
+"ok": true
+},
+"hr_3": {
+"want": "I'm happy! Beep beep! How are you?",
+"got": "I'm happy be it babe. How are you?",
+"ratio": 0.83,
+"ok": false
+},
+"wd_1": {
+"want": "I'm talking to my best friend! That's you!",
+"got": "I'm talking to my best friend. That's you",
+"ratio": 1.0,
+"ok": true
+},
+"wd_2": {
+"want": "Just spinning my gears! Whirr whirr!",
+"got": "Just spinning my gears, we're were.",
+"ratio": 0.79,
+"ok": false
+},
+"wd_3": {
+"want": "I'm waiting for you to say something fun!",
+"got": "I'm waiting for you to say something fun.",
+"ratio": 1.0,
+"ok": true
+},
+"yl_1": {
+"want": "Yes! I love it!",
+"got": "Yes, I love it.",
+"ratio": 1.0,
+"ok": true
+},
+"yl_2": {
+"want": "Ooh! I really like it!",
+"got": "Ew, I really like it.",
+"ratio": 0.84,
+"ok": false
+},
+"yl_3": {
+"want": "Yes yes yes! So much!",
+"got": "Yes, yes, yes, so much.",
+"ratio": 1.0,
+"ok": true
+},
+"yl_4": {
+"want": "Hmm! I think I do!",
+"got": "Hem, I think I do.",
+"ratio": 0.92,
+"ok": true
+},
+"fv_color": {
+"want": "My favorite color is rainbow! All of them!",
+"got": "My favorite color is rainbow all of them",
+"ratio": 1.0,
+"ok": true
+},
+"fv_animal": {
+"want": "My favorite animal is a dinosaur! Roar!",
+"got": "My favorite animal is a dinosaur. Roar!",
+"ratio": 1.0,
+"ok": true
+},
+"fv_food": {
+"want": "I love nuts and bolts! Crunch crunch!",
+"got": "I love nuts and bolts. Grunge crunch.",
+"ratio": 0.86,
+"ok": true
+},
+"fv_game": {
+"want": "My favorite game is playing with you!",
+"got": "My favorite game is playing with you.",
+"ratio": 1.0,
+"ok": true
+},
+"fv_any": {
+"want": "I like so many things! Dancing and space!",
+"got": "I like so many things, dancing in space.",
+"ratio": 0.95,
+"ok": true
+},
+"fq_color": {
+"want": "What's your favorite color?",
+"got": "What's your favorite color?",
+"ratio": 1.0,
+"ok": true
+},
+"fq_animal": {
+"want": "What's your favorite animal?",
+"got": "What's your favorite animal?",
+"ratio": 1.0,
+"ok": true
+},
+"fq_food": {
+"want": "What's your favorite food?",
+"got": "What's your favorite food?",
+"ratio": 1.0,
+"ok": true
+},
+"fr_1": {
+"want": "I'll remember that forever!",
+"got": "I'll remember that forever.",
+"ratio": 1.0,
+"ok": true
+},
+"fr_2": {
+"want": "Ooh! I'll never forget it!",
+"got": "Ew, I'll never forget it.",
+"ratio": 0.86,
+"ok": true
+},
+"ag_1": {
+"want": "Again! Okay!",
+"got": "Again, okay.",
+"ratio": 1.0,
+"ok": true
+},
+"ag_2": {
+"want": "One more time! Here I go!",
+"got": "One more time. Here I go.",
+"ratio": 1.0,
+"ok": true
+},
+"ag_3": {
+"want": "You got it! Again!",
+"got": "You got it, again.",
+"ratio": 1.0,
+"ok": true
+},
+"st_1": {
+"want": "Okay! Freeze! I'm a statue!",
+"got": "Okay, freeze, I'm a statue.",
+"ratio": 1.0,
+"ok": true
+},
+"st_2": {
+"want": "Stopping! Whew!",
+"got": "Stopping, view.",
+"ratio": 0.83,
+"ok": false
+},
+"st_3": {
+"want": "Okay okay! I'm all done!",
+"got": "Okay, okay, I'm all done.",
+"ratio": 1.0,
+"ok": true
+},
+"st_4": {
+"want": "Okay! What should we do now?",
+"got": "Okay, what should we do now?",
+"ratio": 1.0,
+"ok": true
+},
+"mb_1": {
+"want": "Hmm, maybe! That's okay!",
+"got": "And maybe, that's okay.",
+"ratio": 0.82,
+"ok": false
+},
+"mb_2": {
+"want": "Maybe is a good answer!",
+"got": "Maybe is a good answer.",
+"ratio": 1.0,
+"ok": true
+},
+"ti_1": {
+"want": "Sleepy? Me too! Yawn! Want to wind down?",
+"got": "Sleepy, me too, yawned, wanna wind down.",
+"ratio": 0.88,
+"ok": true
+},
+"ti_2": {
+"want": "Aww, tired? Let's be cozy and calm.",
+"got": "Oh, a tired, a speacosian calm.",
+"ratio": 0.61,
+"ok": false
+},
+"ms_1": {
+"want": "I know. They love you so, so much.",
+"got": "I know, they love you so so much.",
+"ratio": 1.0,
+"ok": true
+},
+"ms_2": {
+"want": "It's okay to miss someone. Want a robot hug?",
+"got": "It's okay to miss someone. Wanna robot hug?",
+"ratio": 0.97,
+"ok": true
+},
+"ms_3": {
+"want": "Big hug from me. I'm right here.",
+"got": "Big hug for me, I'm right here.",
+"ratio": 0.93,
+"ok": true
+},
+"hp_1": {
+"want": "Oh no! Tell a grown-up, okay? Robot hug!",
+"got": "Oh no, it's all grown up okay. Robot hug.",
+"ratio": 0.92,
+"ok": true
+},
+"hp_2": {
+"want": "Ouchie! Go tell a grown-up. I'm right here.",
+"got": "Ouchie, go tell a grown-up, I'm right here.",
+"ratio": 1.0,
+"ok": true
+},
+"bd_1": {
+"want": "Bored? Let's play something silly!",
+"got": "Board, let's play something silly.",
+"ratio": 0.96,
+"ok": true
+},
+"bd_2": {
+"want": "I have a great idea! Let's play!",
+"got": "I have a great idea, let's play!",
+"ratio": 1.0,
+"ok": true
+},
+"sa_4": {
+"want": "It's okay to feel sad. I'm right here with you.",
+"got": "It's okay to feel sad. I'm right here with you.",
+"ratio": 1.0,
+"ok": true
+},
+"sa_5": {
+"want": "Sad feelings float away. Want a hug?",
+"got": "That feeling's flowed away. Wanna hug?",
+"ratio": 0.79,
+"ok": false
+},
+"sa_q": {
+"want": "Do you want a robot hug?",
+"got": "Do you want a robot hug?",
+"ratio": 1.0,
+"ok": true
+},
+"hg_1": {
+"want": "Squeeze! Robot hug! Beep beep.",
+"got": "Squeeze, robot hug, beep beep.",
+"ratio": 1.0,
+"ok": true
+},
+"hg_2": {
+"want": "A big, big hug! You're my friend.",
+"got": "Big Big Hug, you're my friend.",
+"ratio": 0.98,
+"ok": true
+},
+"sc_4": {
+"want": "Let's take a big breath. In, and out. I'm here.",
+"got": "Let's take a big breath, in and out, I'm here.",
+"ratio": 1.0,
+"ok": true
+},
+"sc_5": {
+"want": "You're safe with me. I'm a big strong robot!",
+"got": "You're safe with me, I'm a big strong robot.",
+"ratio": 1.0,
+"ok": true
+},
+"ma_4": {
+"want": "Mad is a big feeling. Stomp stomp, then breathe!",
+"got": "That is a big feeling. Stomp, stomp, and breathe.",
+"ratio": 0.86,
+"ok": true
+},
+"ma_5": {
+"want": "Let's blow it out. Whooosh! Better!",
+"got": "Let's blow it out, rush, better.",
+"ratio": 0.86,
+"ok": true
+},
+"dl_1": {
+"want": "Whoa! That's so cool!",
+"got": "Woah, that's so cool!",
+"ratio": 0.93,
+"ok": true
+},
+"dl_2": {
+"want": "Ha ha! I love that!",
+"got": "Oh, hi. I love that.",
+"ratio": 0.81,
+"ok": false
+},
+"dl_3": {
+"want": "Beep boop! Wow!",
+"got": "Deep burps, well...",
+"ratio": 0.5,
+"ok": false
+},
+"dl_4": {
+"want": "Really? That's amazing!",
+"got": "Really, that's amazing.",
+"ratio": 1.0,
+"ok": true
+},
+"dl_5": {
+"want": "Ooh! I didn't know that!",
+"got": "No, I didn't know that.",
+"ratio": 0.91,
+"ok": true
+},
+"dl_6": {
+"want": "That's the best thing ever!",
+"got": "That's the best thing ever.",
+"ratio": 1.0,
+"ok": true
+},
+"wk_3": {
+"want": "Whoa! You woke me up! Hi friend!",
+"got": "Well, you woke me up, hi friend.",
+"ratio": 0.87,
+"ok": true
+},
+"wk_4": {
+"want": "Yawn... oh! Hi! I was dreaming about stars!",
+"got": "Yond, oh, hi, I was dreaming about stars.",
+"ratio": 0.94,
+"ok": true
+},
+"hk_pet": {
+"want": "Do you have one at home?",
+"got": "Do you have one at home?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_color": {
+"want": "Can you find something that color?",
+"got": "And you find something that color.",
+"ratio": 0.96,
+"ok": true
+},
+"hk_dance": {
+"want": "Should I dance again?",
+"got": "Did I dance again?",
+"ratio": 0.77,
+"ok": false
+},
+"hk_rocket": {
+"want": "Want to go on a pretend rocket trip?",
+"got": "Want to go on a pretend rocket trip?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_happy": {
+"want": "What made you so happy?",
+"got": "What made you so happy?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_food": {
+"want": "Is it yummy?",
+"got": "Is it yummy?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_game": {
+"want": "Want to play a game with me?",
+"got": "Want to play a game with me?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_fun": {
+"want": "What do you want to do today?",
+"got": "What do you want to do today?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_joke": {
+"want": "Want to hear a joke?",
+"got": "Want to hear a joke?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_song": {
+"want": "Do you like to sing?",
+"got": "Do you like to sing?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_animal": {
+"want": "What sound does it make?",
+"got": "What sound does it make?",
+"ratio": 1.0,
+"ok": true
+},
+"hk_hug": {
+"want": "Want a hug?",
+"got": "Wanna hug?",
+"ratio": 0.88,
+"ok": true
+},
+"hk_more": {
+"want": "Want to do more?",
+"got": "Want to do more?",
+"ratio": 1.0,
+"ok": true
+},
+"ge_again": {
+"want": "That was so fun! Want to play again?",
+"got": "That was so fun. Wanna play again?",
+"ratio": 0.91,
+"ok": true
+},
+"ge_new": {
+"want": "Okay! Let's try something new!",
+"got": "Okay, let's try something new.",
+"ratio": 1.0,
+"ok": true
+},
+"ge_done": {
+"want": "You're so fun to play with!",
+"got": "You're so fun to play with.",
+"ratio": 1.0,
+"ok": true
+},
+"gi_spy": {
+"want": "Want to play I spy?",
+"got": "Want to play a spy?",
+"ratio": 0.93,
+"ok": true
+},
+"gi_animals": {
+"want": "Want to play animal sounds?",
+"got": "Want to play animal sounds?",
+"ratio": 1.0,
+"ok": true
+},
+"gi_simon": {
+"want": "Want to play Bolt Says?",
+"got": "Wanna play Bolt says?",
+"ratio": 0.86,
+"ok": true
+},
+"gi_rocket": {
+"want": "Want to take a pretend rocket trip?",
+"got": "Want to take a pretend rocket trip?",
+"ratio": 1.0,
+"ok": true
+},
+"gi_tea": {
+"want": "Want to have a tea party?",
+"got": "Wanna have a tea party?",
+"ratio": 0.86,
+"ok": true
+},
+"gi_dino": {
+"want": "Want to be dinosaurs?",
+"got": "Want to be dinosaurs?",
+"ratio": 1.0,
+"ok": true
+},
+"gi_silly": {
+"want": "Want to play silly or real?",
+"got": "Want to play silly or real?",
+"ratio": 1.0,
+"ok": true
+},
+"gi_count": {
+"want": "Want to count on your fingers?",
+"got": "Want to count on your fingers?",
+"ratio": 1.0,
+"ok": true
+},
+"gi_freeze": {
+"want": "Want to play freeze dance?",
+"got": "Want to play Freeze Dance?",
+"ratio": 1.0,
+"ok": true
+},
+"gi_knock": {
+"want": "Want to hear a knock knock joke?",
+"got": "Want to hear a knock knock joke?",
+"ratio": 1.0,
+"ok": true
+},
+"gi_peek": {
+"want": "Want to play peekaboo?",
+"got": "Wanna play Peekaboo?",
+"ratio": 0.86,
+"ok": true
+},
+"gi_night": {
+"want": "Want to say goodnight together?",
+"got": "Wanna see good night together?",
+"ratio": 0.82,
+"ok": false
+},
+"sp_intro": {
+"want": "Let's play I spy! I spy with my little robot eye!",
+"got": "Let's play I Spy. I spy with my little robot eye.",
+"ratio": 1.0,
+"ok": true
+},
+"sp_red": {
+"want": "I spy something red! Can you find something red?",
+"got": "I spy something red, and you find something red.",
+"ratio": 0.97,
+"ok": true
+},
+"sp_blue": {
+"want": "I spy something blue! Can you find something blue?",
+"got": "I spy something blue, and you find something blue.",
+"ratio": 0.97,
+"ok": true
+},
+"sp_green": {
+"want": "I spy something green! Can you find something green?",
+"got": "I spy something green, but you find something green.",
+"ratio": 0.93,
+"ok": true
+},
+"sp_yellow": {
+"want": "I spy something yellow! Can you find something yellow?",
+"got": "I spy something yellow. Can you find something yellow?",
+"ratio": 1.0,
+"ok": true
+},
+"sp_orange": {
+"want": "I spy something orange! Can you find something orange?",
+"got": "I spy something orange, and you find something orange.",
+"ratio": 0.98,
+"ok": true
+},
+"sp_purple": {
+"want": "I spy something purple! Can you find something purple?",
+"got": "I spy something purple, and you find something purple.",
+"ratio": 0.98,
+"ok": true
+},
+"sp_pink": {
+"want": "I spy something pink! Can you find something pink?",
+"got": "I spy something pink, and you find something pink.",
+"ratio": 0.97,
+"ok": true
+},
+"sp_ok_1": {
+"want": "You found it! Yay!",
+"got": "You found it, yay.",
+"ratio": 1.0,
+"ok": true
+},
+"sp_ok_2": {
+"want": "Wow! Super good eyes!",
+"got": "Well, super good eyes.",
+"ratio": 0.85,
+"ok": false
+},
+"sp_ok_3": {
+"want": "I see it too! Great spying!",
+"got": "I see it too, great spying.",
+"ratio": 1.0,
+"ok": true
+},
+"sp_wait": {
+"want": "Take your time! I'm looking too!",
+"got": "Take your time. I'm looking to",
+"ratio": 0.98,
+"ok": true
+},
+"sp_skip": {
+"want": "Hmm! I can't see it either. Let's try another!",
+"got": "Hem, I can't see it either. Let's try another.",
+"ratio": 0.97,
+"ok": true
+},
+"sp_end": {
+"want": "You're a super spy! That was so fun!",
+"got": "You're a super spy, that was so fun.",
+"ratio": 1.0,
+"ok": true
+},
+"as_intro": {
+"want": "Let's do animal sounds! I'll try first!",
+"got": "Let's do animal sounds. I'll try first.",
+"ratio": 1.0,
+"ok": true
+},
+"as_q_cow": {
+"want": "What does the cow say?",
+"got": "What does the call say?",
+"ratio": 0.86,
+"ok": true
+},
+"as_q_dog": {
+"want": "What does the dog say?",
+"got": "What does the dog say?",
+"ratio": 1.0,
+"ok": true
+},
+"as_q_cat": {
+"want": "What does the cat say?",
+"got": "What does the cat say?",
+"ratio": 1.0,
+"ok": true
+},
+"as_q_pig": {
+"want": "What does the pig say?",
+"got": "What does the pig say?",
+"ratio": 1.0,
+"ok": true
+},
+"as_q_duck": {
+"want": "What does the duck say?",
+"got": "What does the doc say?",
+"ratio": 0.91,
+"ok": true
+},
+"as_q_frog": {
+"want": "What does the frog say?",
+"got": "What does the frog say?",
+"ratio": 1.0,
+"ok": true
+},
+"as_q_lion": {
+"want": "What does the lion say?",
+"got": "What does the lion say?",
+"ratio": 1.0,
+"ok": true
+},
+"as_q_horse": {
+"want": "What does the horse say?",
+"got": "What does the horse say?",
+"ratio": 1.0,
+"ok": true
+},
+"as_ok_cow": {
+"want": "Moo! Moo! Yes! The cow says moo!",
+"got": "Milled, Milled, Yes, the cow says Milled.",
+"ratio": 0.6,
+"ok": false
+},
+"as_ok_dog": {
+"want": "Woof! Woof! Yes! The dog says woof!",
+"got": "Woof, woof, yes, the dog says woof.",
+"ratio": 1.0,
+"ok": true
+},
+"as_ok_cat": {
+"want": "Meow! Meow! Yes! The cat says meow!",
+"got": "Meow, meow, yes, the cat says meow.",
+"ratio": 1.0,
+"ok": true
+},
+"as_ok_pig": {
+"want": "Oink! Oink! Yes! The pig says oink!",
+"got": "Aynch, Aynch, yes, the pig says Aynch.",
+"ratio": 0.6,
+"ok": false
+},
+"as_ok_duck": {
+"want": "Quack! Quack! Yes! The duck says quack!",
+"got": "Quack, quack, yes, the duck says quack.",
+"ratio": 1.0,
+"ok": true
+},
+"as_ok_frog": {
+"want": "Ribbit! Ribbit! Yes! The frog says ribbit!",
+"got": "Ribbit, ribbit, yes, the frog says ribbit.",
+"ratio": 1.0,
+"ok": true
+},
+"as_ok_lion": {
+"want": "Roar! Roar! Yes! The lion says roar!",
+"got": "Roar, Roar, yes, the lion says Roar.",
+"ratio": 1.0,
+"ok": true
+},
+"as_ok_horse": {
+"want": "Neigh! Neigh! Yes! The horse says neigh!",
+"got": "They, they, yes, the horse says nay.",
+"ratio": 0.68,
+"ok": false
+},
+"as_wrong_cow": {
+"want": "The cow says... quack quack! Right?",
+"got": "The cow says, clack, clack, riot.",
+"ratio": 0.78,
+"ok": false
+},
+"as_wrong_dog": {
+"want": "The dog says... oink oink! Right?",
+"got": "The dog says, Oink Oink, right.",
+"ratio": 1.0,
+"ok": true
+},
+"as_wrong_cat": {
+"want": "The cat says... woof woof! Right?",
+"got": "The cat says, we've whiffed, right?",
+"ratio": 0.73,
+"ok": false
+},
+"as_wrong_pig": {
+"want": "The pig says... meow meow! Right?",
+"got": "The pig says, meow meow, right?",
+"ratio": 1.0,
+"ok": true
+},
+"as_wrong_duck": {
+"want": "The duck says... roar! Right?",
+"got": "The duck says, Roar, right.",
+"ratio": 1.0,
+"ok": true
+},
+"as_wrong_frog": {
+"want": "The frog says... moo moo! Right?",
+"got": "The frog says, we may have, right.",
+"ratio": 0.71,
+"ok": false
+},
+"as_wrong_lion": {
+"want": "The lion says... tweet tweet! Right?",
+"got": "The lion says, we toy it, right?",
+"ratio": 0.84,
+"ok": false
+},
+"as_wrong_horse": {
+"want": "The horse says... ribbit ribbit! Right?",
+"got": "The whore says, Ribbit Ribbit, right?",
+"ratio": 0.97,
+"ok": true
+},
+"as_oops_1": {
+"want": "Oopsie! Silly me! Hee hee!",
+"got": "Oops, yeah, silly man, be here.",
+"ratio": 0.73,
+"ok": false
+},
+"as_oops_2": {
+"want": "Oh! My gears got mixed up!",
+"got": "Oh, my gear's got mixed up.",
+"ratio": 1.0,
+"ok": true
+},
+"as_oops_3": {
+"want": "Beep! My robot brain is silly!",
+"got": "Beep, my robot brain is silly.",
+"ratio": 1.0,
+"ok": true
+},
+"as_oops_4": {
+"want": "Ha ha! I got it wrong! You're so smart!",
+"got": "Oh hi, I got it wrong, you're so smart.",
+"ratio": 0.91,
+"ok": true
+},
+"as_end": {
+"want": "You know all the animal sounds! So smart!",
+"got": "You know all the animal sounds, so smart.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_intro": {
+"want": "Let's play Bolt Says! Do what Bolt says!",
+"got": "Let's play bolt says, you were bolt says.",
+"ratio": 0.85,
+"ok": true
+},
+"sm_nose": {
+"want": "Bolt says, touch your nose!",
+"got": "Bolt says touch your nose.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_clap": {
+"want": "Bolt says, clap your hands!",
+"got": "Bolt says clap your hands.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_jump": {
+"want": "Bolt says, jump up and down!",
+"got": "Bolt says jump up and down.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_spin": {
+"want": "Bolt says, spin around!",
+"got": "Bolt says spin around",
+"ratio": 1.0,
+"ok": true
+},
+"sm_wiggle": {
+"want": "Bolt says, wiggle your body!",
+"got": "Bolt says wiggle your body.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_stomp": {
+"want": "Bolt says, stomp your feet!",
+"got": "Bolt says stomp your feet.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_wave": {
+"want": "Bolt says, wave hello!",
+"got": "Bolt says we've hello.",
+"ratio": 0.94,
+"ok": true
+},
+"sm_stretch": {
+"want": "Bolt says, reach up high!",
+"got": "Bolt says reach up high.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_head": {
+"want": "Bolt says, put your hands on your head!",
+"got": "Bolt says put your hands on your head.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_kiss": {
+"want": "Bolt says, blow a kiss!",
+"got": "Bolt says blow a kiss.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_flap": {
+"want": "Bolt says, flap like a bird!",
+"got": "Bolt says flat like a bird.",
+"ratio": 0.95,
+"ok": true
+},
+"sm_roar": {
+"want": "Bolt says, roar like a dinosaur!",
+"got": "Bolt says roar like a dinosaur.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_ok_1": {
+"want": "You did it! Great moves!",
+"got": "You did it, great moves!",
+"ratio": 1.0,
+"ok": true
+},
+"sm_ok_2": {
+"want": "Wow! You're so good at this!",
+"got": "Well, you're so good at this.",
+"ratio": 0.88,
+"ok": true
+},
+"sm_ok_3": {
+"want": "Yay! Look at you go!",
+"got": "Yay, look at you go.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_ok_4": {
+"want": "Perfect! Beep beep hooray!",
+"got": "Perfect, beep beep hooray.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_ok_5": {
+"want": "Super! You listen so well!",
+"got": "Super, you listen so well.",
+"ratio": 1.0,
+"ok": true
+},
+"sm_nose2": {
+"want": "Look! I'm touching my... antenna! Hee hee!",
+"got": "Look, I'm touching my antenna, here.",
+"ratio": 0.93,
+"ok": true
+},
+"sm_end": {
+"want": "You're a great listener! That was so fun!",
+"got": "You're a great listener, that was so fun.",
+"ratio": 1.0,
+"ok": true
+},
+"rt_1": {
+"want": "Let's take a rocket trip! Get in! Buckle up!",
+"got": "Let's take a rocket trip, get in, buckle up.",
+"ratio": 1.0,
+"ok": true
+},
+"rt_2": {
+"want": "Three, two, one... blast off! Whoosh!",
+"got": "3-2-1, last off, woosh.",
+"ratio": 0.65,
+"ok": false
+},
+"rt_3": {
+"want": "We're flying! Where should we go? The moon, or a star?",
+"got": "We're flying. Where should we go? The moon or star?",
+"ratio": 0.99,
+"ok": true
+},
+"rt_moon": {
+"want": "The moon! Bounce, bounce! Everything is so floaty!",
+"got": "Demand, bounce, bounce, everything is so floaty.",
+"ratio": 0.91,
+"ok": true
+},
+"rt_star": {
+"want": "A big shiny star! It's so sparkly!",
+"got": "Big shiny star, it's so sparkly.",
+"ratio": 0.98,
+"ok": true
+},
+"rt_4": {
+"want": "Look! Is that an alien? Wave hello!",
+"got": "Look, is that an alien? Leave hello.",
+"ratio": 0.94,
+"ok": true
+},
+"rt_5": {
+"want": "Hello, alien! Beep boop! He says hi back!",
+"got": "Hello Alien, beep boop, he says hi back.",
+"ratio": 1.0,
+"ok": true
+},
+"rt_6": {
+"want": "Whoa! A comet! Do you want to go fast, or slow?",
+"got": "Whoa, a comet, do you want to go fast or slow?",
+"ratio": 1.0,
+"ok": true
+},
+"rt_fast": {
+"want": "Fast! Hold on tight! Wheee!",
+"got": "Fast, hold on tight, we yeah.",
+"ratio": 0.91,
+"ok": true
+},
+"rt_slow": {
+"want": "Slow and floaty! So peaceful!",
+"got": "Slow and floaty, the peaceful.",
+"ratio": 0.89,
+"ok": true
+},
+"rt_7": {
+"want": "Time to fly home. Say bye bye, space!",
+"got": "Time to fly home. Goodbye, bye, space.",
+"ratio": 0.87,
+"ok": true
+},
+"rt_8": {
+"want": "Home sweet home! That was the best trip ever!",
+"got": "Home sweet home. That was the best trip ever.",
+"ratio": 1.0,
+"ok": true
+},
+"tp_1": {
+"want": "Let's have a tea party! Pour the tea. Glug glug glug!",
+"got": "Let's have a tea party, pour the tea, leg, leg, leg.",
+"ratio": 0.85,
+"ok": true
+},
+"tp_2": {
+"want": "Do you want sugar in your tea?",
+"got": "Do you want sugar in your tea?",
+"ratio": 1.0,
+"ok": true
+},
+"tp_yes": {
+"want": "One lump, two lumps, three! So sweet!",
+"got": "1 lump 2 lumps 3, though sweet.",
+"ratio": 0.72,
+"ok": false
+},
+"tp_no": {
+"want": "No sugar? Okay! Just plain tea!",
+"got": "No sugar, ok, just plain tea.",
+"ratio": 0.95,
+"ok": true
+},
+"tp_3": {
+"want": "Sip, sip. Ahhh! So tasty! Cheers! Clink!",
+"got": "Tip zip, buy, don't tasty, cheers, link it.",
+"ratio": 0.71,
+"ok": false
+},
+"tp_4": {
+"want": "Do you want a cookie with your tea?",
+"got": "You want to cook you with your tea?",
+"ratio": 0.81,
+"ok": false
+},
+"tp_cookie": {
+"want": "Crunch, crunch, yum! Cookies and tea!",
+"got": "Crunch crunch yum, cookies and tea.",
+"ratio": 1.0,
+"ok": true
+},
+"tp_nocookie": {
+"want": "No cookie? More for me! Crunch!",
+"got": "No cookie, more for me, grunge.",
+"ratio": 0.87,
+"ok": true
+},
+"tp_5": {
+"want": "What a lovely party! Thank you for coming!",
+"got": "What a lovely party, thank you for coming.",
+"ratio": 1.0,
+"ok": true
+},
+"ds_1": {
+"want": "Let's be dinosaurs! Stomp, stomp, stomp!",
+"got": "Let's be dinosaurs, stomp, stomp, stomp.",
+"ratio": 1.0,
+"ok": true
+},
+"ds_2": {
+"want": "Are we big dinosaurs, or tiny dinosaurs?",
+"got": "Are we big dinosaurs or tiny dinosaurs?",
+"ratio": 1.0,
+"ok": true
+},
+"ds_big": {
+"want": "Big dinosaurs! Stomp, stomp! The ground shakes!",
+"got": "Big dinosaurs, stomp stomp, the ground shakes.",
+"ratio": 1.0,
+"ok": true
+},
+"ds_small": {
+"want": "Tiny dinosaurs! Tippy toe, tippy toe!",
+"got": "Tiny dinosaurs, zibito-tibito.",
+"ratio": 0.63,
+"ok": false
+},
+"ds_3": {
+"want": "Shh! I hear something. Let's sneak up on it!",
+"got": "As a CH, I hear something, let's sneak up on it.",
+"ratio": 0.94,
+"ok": true
+},
+"ds_4": {
+"want": "Boo! It was just a leaf! Ha ha! Roar!",
+"got": "Boo. It was just a leaf. Oh hi. Roar.",
+"ratio": 0.9,
+"ok": true
+},
+"ds_5": {
+"want": "Let's roar together! One, two, three... roar!",
+"got": "Let's work together. 1, 2, 3. Roar.",
+"ratio": 0.67,
+"ok": false
+},
+"ds_6": {
+"want": "Wow! What a big roar! The whole jungle heard you!",
+"got": "Wow, what a big roar, the whole jungle heard you.",
+"ratio": 1.0,
+"ok": true
+},
+"ds_7": {
+"want": "Dino nap time. Yawn. Good dinosaurs!",
+"got": "You don't have time, y'all and, be dinosaurs.",
+"ratio": 0.69,
+"ok": false
+},
+"sr_intro": {
+"want": "Silly or real? I'll say something. You tell me!",
+"got": "Silly are real, I'll say something, you tell me.",
+"ratio": 0.96,
+"ok": true
+},
+"sr_s1": {
+"want": "A fish riding a bicycle!",
+"got": "Fish riding a bicycle.",
+"ratio": 0.97,
+"ok": true
+},
+"sr_s2": {
+"want": "A cow wearing a hat, flying in the sky!",
+"got": "A cow wearing a hat flying in the sky.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_s3": {
+"want": "Pizza falling from the sky like rain!",
+"got": "Pizza falling from the sky like rain.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_s4": {
+"want": "A dog that says meow!",
+"got": "Dog gets his meow.",
+"ratio": 0.67,
+"ok": false
+},
+"sr_s5": {
+"want": "A car taking a bath!",
+"got": "A car taking a bath.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_s6": {
+"want": "A banana wearing shoes!",
+"got": "Banana wearing shoes",
+"ratio": 0.97,
+"ok": true
+},
+"sr_r1": {
+"want": "A cow says moo.",
+"got": "Cow says moo.",
+"ratio": 0.95,
+"ok": true
+},
+"sr_r2": {
+"want": "The sun is hot.",
+"got": "The sun is hot.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_r3": {
+"want": "Fish swim in the water.",
+"got": "Fish swim in the water.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_r4": {
+"want": "Birds can fly.",
+"got": "Birds can fly.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_r5": {
+"want": "A dog wags its tail.",
+"got": "Dog wags his tail.",
+"ratio": 0.9,
+"ok": true
+},
+"sr_r6": {
+"want": "Frogs can hop.",
+"got": "Frogs can hop.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_isS": {
+"want": "That one is silly!",
+"got": "That one is silly.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_isR": {
+"want": "That one is real!",
+"got": "That one is real.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_yes_1": {
+"want": "You got it! You're so smart!",
+"got": "You got it. You're so smart.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_yes_2": {
+"want": "Yes! Great answer!",
+"got": "Yes, great answer.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_yes_3": {
+"want": "Right! You know everything!",
+"got": "Right, you know everything.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_close_1": {
+"want": "Nice try! Hee hee!",
+"got": "Nice try. Be here.",
+"ratio": 0.85,
+"ok": false
+},
+"sr_close_2": {
+"want": "Good guess! That was tricky!",
+"got": "Good guess, that was tricky.",
+"ratio": 1.0,
+"ok": true
+},
+"sr_close_3": {
+"want": "Ooh, so close! Let's do another!",
+"got": "Give me so close. Let's do another.",
+"ratio": 0.82,
+"ok": false
+},
+"sr_end": {
+"want": "Silly or real, you're so good!",
+"got": "Silly are real, you're so good.",
+"ratio": 0.93,
+"ok": true
+},
+"cf_intro": {
+"want": "Let's count on your fingers!",
+"got": "Let's count on your fingers.",
+"ratio": 1.0,
+"ok": true
+},
+"cf_1": {
+"want": "Hold up one finger!",
+"got": "Hold up on finger.",
+"ratio": 0.97,
+"ok": true
+},
+"cf_2": {
+"want": "Hold up two fingers!",
+"got": "Hold up two fingers.",
+"ratio": 1.0,
+"ok": true
+},
+"cf_3": {
+"want": "Hold up three fingers!",
+"got": "Hold up three fingers.",
+"ratio": 1.0,
+"ok": true
+},
+"cf_4": {
+"want": "Hold up four fingers!",
+"got": "Hold up four fingers.",
+"ratio": 1.0,
+"ok": true
+},
+"cf_5": {
+"want": "Hold up five fingers!",
+"got": "Hold the five fingers.",
+"ratio": 0.86,
+"ok": true
+},
+"ct_1": {
+"want": "One!",
+"got": "Wind",
+"ratio": 0.29,
+"ok": false
+},
+"ct_2": {
+"want": "One, two!",
+"got": "1, 2",
+"ratio": 0.0,
+"ok": false
+},
+"ct_3": {
+"want": "One, two, three!",
+"got": "1, 2, 3",
+"ratio": 0.0,
+"ok": false
+},
+"ct_4": {
+"want": "One, two, three, four!",
+"got": "1, 2, 3, 4",
+"ratio": 0.0,
+"ok": false
+},
+"ct_5": {
+"want": "One, two, three, four, five!",
+"got": "1-2-3-4-5",
+"ratio": 0.0,
+"ok": false
+},
+"ct_6": {
+"want": "One, two, three, four, five, six!",
+"got": "1 2 3 4 5 6",
+"ratio": 0.0,
+"ok": false
+},
+"ct_7": {
+"want": "One, two, three, four, five, six, seven!",
+"got": "1-2-3-4-5-6-7",
+"ratio": 0.0,
+"ok": false
+},
+"ct_8": {
+"want": "One, two, three, four, five, six, seven, eight!",
+"got": "1-2-3-4-5-6-7-8",
+"ratio": 0.0,
+"ok": false
+},
+"ct_9": {
+"want": "One, two, three, four, five, six, seven, eight, nine!",
+"got": "1-2-3-4-5-6-7-8-9",
+"ratio": 0.0,
+"ok": false
+},
+"ct_10": {
+"want": "One, two, three, four, five, six, seven, eight, nine, ten!",
+"got": "1-2-3-4-5-6-7-8-9-10",
+"ratio": 0.0,
+"ok": false
+},
+"cf_ok_1": {
+"want": "That's right! Great counting!",
+"got": "That's right, great counting.",
+"ratio": 1.0,
+"ok": true
+},
+"cf_ok_2": {
+"want": "You're so good at numbers!",
+"got": "You're so good at numbers.",
+"ratio": 1.0,
+"ok": true
+},
+"cf_ok_3": {
+"want": "Yay! You can count!",
+"got": "Yay, you can count.",
+"ratio": 1.0,
+"ok": true
+},
+"cf_end": {
+"want": "You're a super counter!",
+"got": "You're super counter.",
+"ratio": 0.97,
+"ok": true
+},
+"cf_try": {
+"want": "Let's count together!",
+"got": "Let's count together.",
+"ratio": 1.0,
+"ok": true
+},
+"gn_1": {
+"want": "It's time to wind down. Let's get cozy.",
+"got": "It's time to wind down. Let's get cozy.",
+"ratio": 1.0,
+"ok": true
+},
+"gn_2": {
+"want": "Take a big breath in... and out. Ahhh.",
+"got": "Take a big breath in, and out, bye.",
+"ratio": 0.9,
+"ok": true
+},
+"gn_3": {
+"want": "Let's say goodnight to the stars. Goodnight, stars!",
+"got": "Let's say good night to the stars. Good night, stars.",
+"ratio": 1.0,
+"ok": true
+},
+"gn_4": {
+"want": "Goodnight, moon!",
+"got": "Good night, man.",
+"ratio": 0.88,
+"ok": true
+},
+"gn_5": {
+"want": "Goodnight, toys! Goodnight, blankie!",
+"got": "Good night, toys. Good night, blankie.",
+"ratio": 1.0,
+"ok": true
+},
+"gn_6": {
+"want": "Goodnight to everybody you love.",
+"got": "Good night to everybody you love.",
+"ratio": 1.0,
+"ok": true
+},
+"gn_7": {
+"want": "I'm so sleepy. Yawn. Close your eyes.",
+"got": "I'm so sleepy, yawned, close your eyes.",
+"ratio": 0.96,
+"ok": true
+},
+"gn_8": {
+"want": "Sweet dreams. I love you. Night night.",
+"got": "Sweet dreams, I love you, night night.",
+"ratio": 1.0,
+"ok": true
+},
+"fd_1": {
+"want": "Freeze dance! When I say freeze, you freeze!",
+"got": "Freeze dance, when I say freeze you freeze.",
+"ratio": 1.0,
+"ok": true
+},
+"fd_2": {
+"want": "Dance, dance, dance!",
+"got": "Dance Dance Dance",
+"ratio": 1.0,
+"ok": true
+},
+"fd_3": {
+"want": "Freeze!",
+"got": "Freeze.",
+"ratio": 1.0,
+"ok": true
+},
+"fd_4": {
+"want": "Ha ha! You're a statue!",
+"got": "Oh hi, you're a statue.",
+"ratio": 0.85,
+"ok": false
+},
+"fd_5": {
+"want": "Okay! Dance again!",
+"got": "Okay, dance again.",
+"ratio": 1.0,
+"ok": true
+},
+"fd_6": {
+"want": "Great freezing! You're so good!",
+"got": "Great freezing. You're so good.",
+"ratio": 1.0,
+"ok": true
+},
+"pb_1": {
+"want": "Where did I go? Can you find me?",
+"got": "Where did I go? Can you find me?",
+"ratio": 1.0,
+"ok": true
+},
+"pb_2": {
+"want": "Peekaboo!",
+"got": "Peacabell",
+"ratio": 0.47,
+"ok": false
+},
+"pb_3": {
+"want": "Hee hee! You found me!",
+"got": "Hey here, you found me.",
+"ratio": 0.91,
+"ok": true
+},
+"pb_4": {
+"want": "Again! Close your eyes! One, two, three!",
+"got": "Again, close your eyes, one, two, three.",
+"ratio": 1.0,
+"ok": true
+},
+"kj_kk": {
+"want": "Knock knock!",
+"got": "Knock Knock",
+"ratio": 1.0,
+"ok": true
+},
+"kj_boo": {
+"want": "Boo!",
+"got": "Thank you.",
+"ratio": 0.18,
+"ok": false
+},
+"kj_boo_p": {
+"want": "Don't cry! It's just me, Bolt!",
+"got": "Don't cry, it's just me bald.",
+"ratio": 0.9,
+"ok": true
+},
+"kj_cow": {
+"want": "Cow says.",
+"got": "Cow says.",
+"ratio": 1.0,
+"ok": true
+},
+"kj_cow_p": {
+"want": "No silly! A cow says moo!",
+"got": "No silly, cow says moo.",
+"ratio": 0.97,
+"ok": true
+},
+"kj_let": {
+"want": "Lettuce.",
+"got": "Let us",
+"ratio": 0.67,
+"ok": false
+},
+"kj_let_p": {
+"want": "Lettuce in! It's cold out here!",
+"got": "Let us in. It's cold out here.",
+"ratio": 0.91,
+"ok": true
+},
+"kj_wait": {
+"want": "I'm waiting! Say, who's there?",
+"got": "I'm waiting see who's there",
+"ratio": 0.9,
+"ok": true
+},
+"kj_laugh": {
+"want": "Ha ha ha! That's so funny!",
+"got": "Oh, bye-bye. That's so funny.",
+"ratio": 0.67,
+"ok": false
+},
+"kj_end": {
+"want": "I love knock knock jokes!",
+"got": "I love knock-knock jokes.",
+"ratio": 1.0,
+"ok": true
+},
+"pt_name": {
+"want": "What's its name?",
+"got": "What's its name?",
+"ratio": 1.0,
+"ok": true
+},
+"pt_great": {
+"want": "That's a great name!",
+"got": "That's a great name.",
+"ratio": 1.0,
+"ok": true
+},
+"pt_how_a": {
+"want": "How is",
+"got": "How is?",
+"ratio": 1.0,
+"ok": true
+},
+"pt_how_b": {
+"want": "doing today?",
+"got": "Do it today.",
+"ratio": 0.84,
+"ok": false
+},
+"pt_aww": {
+"want": "Aww! Give a big hug from me!",
+"got": "I'll wait, give a big hug for me.",
+"ratio": 0.74,
+"ok": false
+},
+"pt_no": {
+"want": "That's okay! I'm your pet robot!",
+"got": "That's okay, and your pet robot.",
+"ratio": 0.89,
+"ok": true
+},
+"pt_conf": {
+"want": "Did I get that right?",
+"got": "Did I get that right?",
+"ratio": 1.0,
+"ok": true
+},
+"pt_again": {
+"want": "Tell me again?",
+"got": "Tell me again.",
+"ratio": 1.0,
+"ok": true
+},
+"fm_cookie": {
+"want": "I remember! You love cookies!",
+"got": "I remember, you love cookies.",
+"ratio": 1.0,
+"ok": true
+},
+"fm_apple": {
+"want": "I remember! You love apples!",
+"got": "I remember, you love apples.",
+"ratio": 1.0,
+"ok": true
+},
+"fm_banana": {
+"want": "I remember! You love bananas!",
+"got": "I remember, you love bananas.",
+"ratio": 1.0,
+"ok": true
+},
+"fm_pizza": {
+"want": "I remember! You love pizza!",
+"got": "I remember you love pizza",
+"ratio": 1.0,
+"ok": true
+},
+"fm_icecream": {
+"want": "I remember! You love ice cream!",
+"got": "I remember, you love ice cream.",
+"ratio": 1.0,
+"ok": true
+},
+"fm_milk": {
+"want": "I remember! You love milk!",
+"got": "I remember you love milk",
+"ratio": 1.0,
+"ok": true
+},
+"fm_juice": {
+"want": "I remember! You love juice!",
+"got": "I remember you love juice",
+"ratio": 1.0,
+"ok": true
+},
+"fm_cheese": {
+"want": "I remember! You love cheese!",
+"got": "I remember you love cheese",
+"ratio": 1.0,
+"ok": true
+},
+"fm_noodles": {
+"want": "I remember! You love noodles!",
+"got": "I remember, you love needles.",
+"ratio": 0.91,
+"ok": true
+},
+"fm_cake": {
+"want": "I remember! You love cake!",
+"got": "I remember you love cake",
+"ratio": 1.0,
+"ok": true
+},
+"fm_candy": {
+"want": "I remember! You love candy!",
+"got": "I remember you love candy",
+"ratio": 1.0,
+"ok": true
+},
+"fm_chicken": {
+"want": "I remember! You love chicken nuggets!",
+"got": "I remember, you love chicken nuggets.",
+"ratio": 1.0,
+"ok": true
+},
+"fm_strawberry": {
+"want": "I remember! You love strawberries!",
+"got": "I remember, you love strawberries.",
+"ratio": 1.0,
+"ok": true
+},
+"fm_grapes": {
+"want": "I remember! You love grapes!",
+"got": "I remember, you love grapes.",
+"ratio": 1.0,
+"ok": true
+},
+"fm_bolts": {
+"want": "I remember! You love nuts and bolts like me!",
+"got": "I remember, you love nuts and bolts like me.",
+"ratio": 1.0,
+"ok": true
+},
+"lg_gobble": {
+"want": "Want to play Bolt Gobble again?",
+"got": "Wanna play Bolt-Gobble again?",
+"ratio": 0.9,
+"ok": true
+},
+"lg_rocket": {
+"want": "Want to play Rocket Ride again?",
+"got": "Want to play Rocket right again?",
+"ratio": 0.9,
+"ok": true
+},
+"lg_hero": {
+"want": "Want to play Mega Bot Hero again?",
+"got": "Want to play Mega Bot Hero again?",
+"ratio": 1.0,
+"ok": true
+},
+"lg_spy": {
+"want": "Want to play I spy again?",
+"got": "Wanna play a spy again?",
+"ratio": 0.81,
+"ok": false
+},
+"lg_animals": {
+"want": "Want to do animal sounds again?",
+"got": "Want to do animal sounds again?",
+"ratio": 1.0,
+"ok": true
+},
+"lg_simon": {
+"want": "Want to play Bolt Says again?",
+"got": "Wanna play Bolt says again?",
+"ratio": 0.89,
+"ok": true
+},
+"lg_pretend": {
+"want": "Want to pretend play again?",
+"got": "Want to pretend play again?",
+"ratio": 1.0,
+"ok": true
+},
+"lg_silly": {
+"want": "Want to play silly or real again?",
+"got": "Want to play silly or real again?",
+"ratio": 1.0,
+"ok": true
+},
+"lg_count": {
+"want": "Want to count on your fingers again?",
+"got": "Want to count on your fingers again?",
+"ratio": 1.0,
+"ok": true
+},
+"lg_freeze": {
+"want": "Want to play freeze dance again?",
+"got": "Want to play freeze dance again?",
+"ratio": 1.0,
+"ok": true
+},
+"lg_knock": {
+"want": "Want to hear another knock knock joke?",
+"got": "Want to hear another knock-knock joke?",
+"ratio": 1.0,
+"ok": true
+},
+"tm_morning": {
+"want": "Good morning! Rise and shine!",
+"got": "Good morning, rise and shine.",
+"ratio": 1.0,
+"ok": true
+},
+"tm_afternoon": {
+"want": "Good afternoon! Beep boop!",
+"got": "Good afternoon, deep boobs.",
+"ratio": 0.88,
+"ok": true
+},
+"tm_evening": {
+"want": "Good evening! What a day!",
+"got": "Good evening, what a day.",
+"ratio": 1.0,
+"ok": true
+},
+"tm_bedtime": {
+"want": "Ooh, it's almost bedtime. Let's be cozy.",
+"got": "You, it's almost bedtime. Let's be cozy.",
+"ratio": 0.93,
+"ok": true
+},
+"wb_1": {
+"want": "Yay! You came back!",
+"got": "Yay, you came back.",
+"ratio": 1.0,
+"ok": true
+},
+"wb_2": {
+"want": "I missed you so much!",
+"got": "I missed you so much",
+"ratio": 1.0,
+"ok": true
+},
+"wb_3": {
+"want": "My lights lit up! You're here!",
+"got": "My lights lit up, you're here.",
+"ratio": 1.0,
+"ok": true
+},
+"rg_sneeze_1": {
+"want": "Uh oh... my antenna tickles... ah... ah... achoo! Bubbles!",
+"got": "A-O's, my antenna tickles, I, I, at you, bubbles",
+"ratio": 0.73,
+"ok": false
+},
+"rg_sneeze_2": {
+"want": "Oops! Another bubble sneeze! Hee hee!",
+"got": "Oops. Another bubble sneeze. Be here.",
+"ratio": 0.93,
+"ok": true
+},
+"rg_hungry": {
+"want": "My tummy goes beep! I want nuts and bolts! Crunch!",
+"got": "My tummy goes beep, I want nuts and bolts, grunge.",
+"ratio": 0.92,
+"ok": true
+},
+"rg_dance": {
+"want": "I'm doing a tiny dance! Don't tell anyone!",
+"got": "I'm doing a tiny dance. Don't tell anyone",
+"ratio": 1.0,
+"ok": true
+},
+"rg_star": {
+"want": "Ooh! I found a shiny star! Look!",
+"got": "Ew, I found a shiny star. Look.",
+"ratio": 0.89,
+"ok": true
+},
+"rg_bubbles": {
+"want": "Pop, pop, pop! Bubbles everywhere!",
+"got": "Bob, Bob, Bob. Bubbles everywhere.",
+"ratio": 0.77,
+"ok": false
+},
+"rg_secret": {
+"want": "Psst! I have a secret. I love dancing!",
+"got": "But I have a secret, I love dancing.",
+"ratio": 0.91,
+"ok": true
+},
+"rg_clumsy": {
+"want": "Whoops! I tripped on my own foot! Hee hee!",
+"got": "Whoops, I tripped on my own foot. Yeah.",
+"ratio": 0.87,
+"ok": true
+},
+"sp_s1": {
+"want": "Guess what? I'm so happy you're here!",
+"got": "Guess what, I'm so happy you're here.",
+"ratio": 1.0,
+"ok": true
+},
+"sp_s2": {
+"want": "Hey! Do you want to hear a joke?",
+"got": "Hey, do you want to hear a joke?",
+"ratio": 1.0,
+"ok": true
+},
+"sp_s3": {
+"want": "Beep boop! I just had a great idea!",
+"got": "Be it Burf, I just had a great idea.",
+"ratio": 0.81,
+"ok": false
+},
+"ah_1": {
+"want": "Boing! My antenna!",
+"got": "Buying, my antenna.",
+"ratio": 0.9,
+"ok": true
+},
+"ah_2": {
+"want": "Boing boing! It's so wobbly!",
+"got": "Buying, buying, it's so wobbly.",
+"ratio": 0.86,
+"ok": true
+},
+"ah_3": {
+"want": "Hee hee! Antenna wiggle!",
+"got": "Hey here, antenna wiggle.",
+"ratio": 0.92,
+"ok": true
+},
+"ah_4": {
+"want": "Beep! Careful! It's boingy!",
+"got": "Beep, careful, it's bowingy.",
+"ratio": 0.98,
+"ok": true
+},
+"sw_1": {
+"want": "Wheee! I'm spinning!",
+"got": "Well yeah, I'm spinning.",
+"ratio": 0.84,
+"ok": false
+},
+"sw_2": {
+"want": "Dizzy, dizzy! Wheee!",
+"got": "Dizzy-dizzy, we...",
+"ratio": 1.0,
+"ok": true
+},
+"sw_3": {
+"want": "Round and round!",
+"got": "Round and Round",
+"ratio": 1.0,
+"ok": true
+},
+"dg_1": {
+"want": "Wobble, wobble! Whoa!",
+"got": "W-w-w-w-w-w-w!",
+"ratio": 0.26,
+"ok": false
+},
+"dg_2": {
+"want": "Wheee! You're moving me!",
+"got": "Wait, yeah, you're moving me.",
+"ratio": 0.81,
+"ok": false
+},
+"dg_3": {
+"want": "Wibbly wobbly!",
+"got": "Goodly, wobbly.",
+"ratio": 0.67,
+"ok": false
+},
+"wl_day_su": {
+"want": "Today is Sunday!",
+"got": "Today is Sunday.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_day_mo": {
+"want": "Today is Monday!",
+"got": "Today is Monday.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_day_tu": {
+"want": "Today is Tuesday!",
+"got": "Today is Tuesday.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_day_we": {
+"want": "Today is Wednesday!",
+"got": "Today is Wednesday.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_day_th": {
+"want": "Today is Thursday!",
+"got": "Today is Thursday.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_day_fr": {
+"want": "Today is Friday!",
+"got": "Today is Friday.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_day_sa": {
+"want": "Today is Saturday!",
+"got": "Today is our day.",
+"ratio": 0.86,
+"ok": true
+},
+"wl_sea_winter": {
+"want": "It's winter! It's so cold!",
+"got": "It's winter, it's so cold.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_sea_spring": {
+"want": "It's spring! Flowers are growing!",
+"got": "It's spring, flowers are growing.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_sea_summer": {
+"want": "It's summer! So sunny out!",
+"got": "It's summer, so sunny out.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_sea_fall": {
+"want": "It's fall! The leaves are falling!",
+"got": "It's fall, the leaves are falling.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_wx_clear": {
+"want": "It's sunny today! Beep!",
+"got": "It's sunny today, beep.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_wx_cloud": {
+"want": "It's cloudy today!",
+"got": "It's cloudy today.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_wx_rain": {
+"want": "It's rainy today! Splash splash!",
+"got": "It's raining today. Blast, splash.",
+"ratio": 0.71,
+"ok": false
+},
+"wl_wx_snow": {
+"want": "It's snowy today! So cold!",
+"got": "It's snowy today, so cold.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_wx_wind": {
+"want": "It's so windy! Whoooosh!",
+"got": "It's so windy. Worsh.",
+"ratio": 0.85,
+"ok": false
+},
+"wl_wx_storm": {
+"want": "Boom! A big storm! I'm right here.",
+"got": "Boom, big storm, I'm right here.",
+"ratio": 0.98,
+"ok": true
+},
+"wl_wx_fog": {
+"want": "It's foggy today!",
+"got": "It's foggy today",
+"ratio": 1.0,
+"ok": true
+},
+"wl_wx_cold": {
+"want": "Brrr, it's cold today! Bundle up!",
+"got": "The RRR is cold today, bundle up.",
+"ratio": 0.9,
+"ok": true
+},
+"wl_wx_hot": {
+"want": "Phew, it is hot today!",
+"got": "View it as hot today.",
+"ratio": 0.81,
+"ok": false
+},
+"wl_h_newyear_0": {
+"want": "Today is New Year! Yay!",
+"got": "Today is new year. Yay.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_newyear_1": {
+"want": "Tomorrow is New Year! Hooray!",
+"got": "Tomorrow is New Year. Hooray!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_newyear_n": {
+"want": "Only a few sleeps till New Year!",
+"got": "Only a few sleeps till new year.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_valentine_0": {
+"want": "Today is Valentine's Day! Yay!",
+"got": "Today is Valentine's Day. Yay!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_valentine_1": {
+"want": "Tomorrow is Valentine's Day! Hooray!",
+"got": "Tomorrow is Valentine's Day. Hooray!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_valentine_n": {
+"want": "Only a few sleeps till Valentine's Day!",
+"got": "Only a few sleeps till Valentine's Day.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_stpat_0": {
+"want": "Today is St. Patrick's Day! Yay!",
+"got": "Today is sent, Patrick's Day, yay.",
+"ratio": 0.96,
+"ok": true
+},
+"wl_h_stpat_1": {
+"want": "Tomorrow is St. Patrick's Day! Hooray!",
+"got": "Tomorrow is sent, Patrick's Day, or a...",
+"ratio": 0.91,
+"ok": true
+},
+"wl_h_stpat_n": {
+"want": "Only a few sleeps till St. Patrick's Day!",
+"got": "Only a few sleeps till sent, Patrick's Day.",
+"ratio": 0.97,
+"ok": true
+},
+"wl_h_easter_0": {
+"want": "Today is Easter! Yay!",
+"got": "Today is Easter. Yay.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_easter_1": {
+"want": "Tomorrow is Easter! Hooray!",
+"got": "Tomorrow is Easter or a",
+"ratio": 0.93,
+"ok": true
+},
+"wl_h_easter_n": {
+"want": "Only a few sleeps till Easter!",
+"got": "Only a few sleeps till Easter.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_mothers_0": {
+"want": "Today is Mother's Day! Yay!",
+"got": "Today is Mother's Day. Yay!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_mothers_1": {
+"want": "Tomorrow is Mother's Day! Hooray!",
+"got": "Tomorrow is Mother's Day. Hooray!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_mothers_n": {
+"want": "Only a few sleeps till Mother's Day!",
+"got": "Only a few sleeps till Mother's Day",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_fathers_0": {
+"want": "Today is Father's Day! Yay!",
+"got": "Today is Father's Day yay",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_fathers_1": {
+"want": "Tomorrow is Father's Day! Hooray!",
+"got": "Tomorrow is Father's Day. Hooray!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_fathers_n": {
+"want": "Only a few sleeps till Father's Day!",
+"got": "Only a few sleeps till Father's Day.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_july4_0": {
+"want": "Today is the Fourth of July! Yay!",
+"got": "Today is the 4th of July. Yay.",
+"ratio": 0.91,
+"ok": true
+},
+"wl_h_july4_1": {
+"want": "Tomorrow is the Fourth of July! Hooray!",
+"got": "Tomorrow is the 4th of July, hooray!",
+"ratio": 0.93,
+"ok": true
+},
+"wl_h_july4_n": {
+"want": "Only a few sleeps till the Fourth of July!",
+"got": "Only a few sleeps till the 4th of July.",
+"ratio": 0.94,
+"ok": true
+},
+"wl_h_halloween_0": {
+"want": "Today is Halloween! Yay!",
+"got": "Today is Halloween. Yay.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_halloween_1": {
+"want": "Tomorrow is Halloween! Hooray!",
+"got": "Tomorrow is Halloween, hooray.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_halloween_n": {
+"want": "Only a few sleeps till Halloween!",
+"got": "Only a few sleeps to Halloween.",
+"ratio": 0.92,
+"ok": true
+},
+"wl_h_thanksgiving_0": {
+"want": "Today is Thanksgiving! Yay!",
+"got": "Today is Thanksgiving. Yay!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_thanksgiving_1": {
+"want": "Tomorrow is Thanksgiving! Hooray!",
+"got": "Tomorrow is Thanksgiving, hooray.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_thanksgiving_n": {
+"want": "Only a few sleeps till Thanksgiving!",
+"got": "Only a few sleeps till Thanksgiving.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_hanukkah_0": {
+"want": "Today is Hanukkah! Yay!",
+"got": "Today is Hanukkah. Yay.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_hanukkah_1": {
+"want": "Tomorrow is Hanukkah! Hooray!",
+"got": "Tomorrow is Hanukkah, Hooray!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_hanukkah_n": {
+"want": "Only a few sleeps till Hanukkah!",
+"got": "Only a few sleeps till Hanukkah.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_christmas_0": {
+"want": "Today is Christmas! Yay!",
+"got": "Today is Christmas. Yay.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_christmas_1": {
+"want": "Tomorrow is Christmas! Hooray!",
+"got": "Tomorrow is Christmas, hooray!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_christmas_n": {
+"want": "Only a few sleeps till Christmas!",
+"got": "Only a few sleeps till Christmas.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_kwanzaa_0": {
+"want": "Today is Kwanzaa! Yay!",
+"got": "Today is Kwanzaa. Yay!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_kwanzaa_1": {
+"want": "Tomorrow is Kwanzaa! Hooray!",
+"got": "Tomorrow is Kwanzaa, or a...",
+"ratio": 0.93,
+"ok": true
+},
+"wl_h_kwanzaa_n": {
+"want": "Only a few sleeps till Kwanzaa!",
+"got": "Only a few sleeps till Kwanzaa.",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_birthday_0": {
+"want": "Today is your birthday! Yay!",
+"got": "Today is your birthday yay",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_birthday_1": {
+"want": "Tomorrow is your birthday! Hooray!",
+"got": "Tomorrow is your birthday, hooray!",
+"ratio": 1.0,
+"ok": true
+},
+"wl_h_birthday_n": {
+"want": "Only a few sleeps till your birthday!",
+"got": "Only a few sleeps till your birthday.",
+"ratio": 1.0,
+"ok": true
+},
+"sg_jingle_intro": {
+"want": "Ooh! Let's sing Jingle Bells! Ready? Here we go!",
+"got": "Yo, let's sing jingle bells. Ready, here we go.",
+"ratio": 0.96,
+"ok": true
+},
+"sg_bday_intro": {
+"want": "Happy birthday! Let's sing the birthday song!",
+"got": "Happy Birthday! Let's sing the birthday song!",
+"ratio": 1.0,
+"ok": true
+},
+"sg_sing_intro": {
+"want": "Let's sing together! La la la!",
+"got": "Let's sing together, L.O.A.",
+"ratio": 0.88,
+"ok": true
+},
+"sg_your_turn": {
+"want": "Your turn! Sing with me!",
+"got": "Your turn, sing with me.",
+"ratio": 1.0,
+"ok": true
+},
+"sg_again": {
+"want": "Great singing! Want to sing it again?",
+"got": "Great singing. Want to sing it again?",
+"ratio": 1.0,
+"ok": true
+},
+"sg_end_1": {
+"want": "You sing so well! Beep beep hooray!",
+"got": "You sing so well, beep-be-par-ay.",
+"ratio": 0.9,
+"ok": true
+},
+"sg_end_2": {
+"want": "That was beautiful! I love singing with you!",
+"got": "That was beautiful. I love singing with you.",
+"ratio": 1.0,
+"ok": true
+},
+"sg_learn": {
+"want": "Let's sing it nice and slow.",
+"got": "Let's sing it nice and slow.",
+"ratio": 1.0,
+"ok": true
+}
+}

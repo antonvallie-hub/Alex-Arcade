@@ -5,7 +5,7 @@
 //   tier: 'exact' | 'key' (toddler-normalised spelling) | 'fuzzy' (one sound off) ; ctx: { kid, bot, expect }
 (function (root) {
   const D = (typeof module !== 'undefined' && module.exports) ? require('./intents.js') : root;
-  const { INTENTS, COLOR, ANIMAL, FOOD, THING, GAME, NEAR, NOGRAM } = D;
+  const { INTENTS, COLOR, ANIMAL, FOOD, THING, GAME, NEAR, NOGRAM, NUMBER, FAVCAT } = D;
   const SLOT_P = { color: 6, animal: 6, food: 5.2, thing: 4.2, game: 1.5 }; // game words only matter when Bolt just offered games (expect boost)
   const FUNC = new Set(['a', 'an', 'the', 'i', 'you', 'me', 'my', 'is', 'it', 'to', 'and', 'uh', 'um', 'oh', 'so', 'do', 'of', 'he', 'she', 'we', 'can', 'be', 'are', 'am', 'with', 'in', 'on', 'at', 'for', 'your', 'its', 'im', 'up', 'go', 'see', 'there', 'have', 'has', 'was', 'will', 'get', 'got']);
   const STOP = new Set([...FUNC, 'want', 'wanna', 'like', 'that', 'this', 'too', 'some']);
@@ -82,7 +82,7 @@
     const out = { intent: null, slot: null, score: 0, tier: null, phrase: '', words, text: T.join(' '), all: [] };
     if (!T.length) return out;
     const hasKid = !!kid && T.some((w, i) => w === kid || (K[i] === tkey(kid)));
-    const ex = ctx.expect || null;
+    const ex = ctx.expect || null; let bestGame = null;
     for (const e of L) {
       for (let i = 0; i + e.toks.length <= T.length; i++) {
         const mt = matchAt(e, T, K, i); if (!mt) continue; const tier = mt[0];
@@ -95,12 +95,34 @@
         }
         out.all.push([e.intent + (e.slot ? ':' + e.slot : ''), +sc.toFixed(2), tier]);
         if (sc > out.score) { out.score = sc; out.intent = e.intent; out.slot = e.slot; out.tier = tier; out.phrase = e.phrase; }
+        if (e.intent === 'game' && tier !== 'fuzzy' && (!bestGame || sc > bestGame.sc)) bestGame = { sc, slot: e.slot, tier, phrase: e.phrase };
       }
     }
+    if (out.intent === 'play' && bestGame) { out.intent = 'game'; out.slot = bestGame.slot; out.tier = bestGame.tier; out.phrase = bestGame.phrase; }   // "let's play I spy" = the game, not a bare invitation
     if (out.intent === 'my_name' || (out.intent === 'kid' && /\b(my name|i am|im)\b/.test(out.text))) out.intent = 'my_name';
     out.all.sort((a, b) => b[1] - a[1]); out.all = out.all.slice(0, 5);
+    annotate(out, T);
     return out;
   }
-  const exp = { classify, tkey, normText, grammarPhrases, buildLex, lev };
+  // ---- markers: what the sentence is DOING with the thing it names ("do you like dogs?", "what does a cow say?", "my favorite color is blue",
+  // "what's your favorite food?"). The best intent/slot is unchanged; the markers tell talk.js how to answer it. Also: the number said, the category asked about.
+  const NUMW = {}; for (const n in NUMBER) for (const w of NUMBER[n]) NUMW[w] = +n;
+  function annotate(out, T) {
+    const txt = ' ' + T.join(' ') + ' ', m = out.marks = {};
+    if (/ (do you|you|does bolt|do bolt) (like|love|want) /.test(txt) && !/ (me|us) $/.test(txt)) m.likeq = true;
+    if (/ (your|you) (favorite|favourite) /.test(txt) || / what (do )?you like /.test(txt) || / (whats|what is) (the )?favorite /.test(txt)) m.favq = true;
+    if (/ my (favorite|favourite) /.test(txt) || / (i|we) (like|love) /.test(txt) || / i want /.test(txt)) m.myfav = true;
+    if (/ says? /.test(txt) && out.intent === 'animal') m.says = true;
+    if (/ (what|which) /.test(txt) && / (is|are) (that|this) /.test(txt)) m.whatq = true;
+    if ((out.intent === 'colors' || out.intent === 'animals') && !out.slot) {   // "my favorite color is blue": the named color/animal is the point
+      const SL = out.intent === 'colors' ? COLOR : ANIMAL, ty = out.intent === 'colors' ? 'color' : 'animal';
+      for (const w of T) { const hit = Object.keys(SL).find(k => SL[k].includes(w)); if (hit) { out.intent = ty; out.slot = hit; break; } }
+    }
+    for (const w of T) if (NUMW[w]) out.num = Math.max(out.num || 0, NUMW[w]);   // "one two three" -> 3
+    for (const c in FAVCAT) if (T.some(w => FAVCAT[c].includes(w))) { out.cat = c; break; }
+    if (out.intent === 'numbers' && out.num) out.slot = String(out.num);
+    return out;
+  }
+  const exp = { classify, annotate, tkey, normText, grammarPhrases, buildLex, lev };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else root.BRAIN = exp;
 })(typeof window !== 'undefined' ? window : globalThis);

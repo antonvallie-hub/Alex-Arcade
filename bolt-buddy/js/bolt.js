@@ -189,15 +189,16 @@ function drawHead(P, o, p, T) {
   const ag = cx.createRadialGradient(-4, -48, 2, 0, -44, 15); ag.addColorStop(0, '#e9fbff'); ag.addColorStop(.5, P.light); ag.addColorStop(1, P.base); circ(0, -44, 14, ag);
   if (o.ear) glow(0, -44, 30, 'rgba(120,255,250,1)', o.ear);
   cx.restore();
-  // ears
+  // ears: two small angular lightning bolts, one each side; they zig-zag jiggle when Bolt is excited, still when calm
+  const exc = ['joy', 'yes', 'love', 'star', 'surprised', 'sing', 'listen', 'wink', 'whistle'].includes(o.face) || (o.ear || 0) > 0 || o.excited;
   for (const sd of [-1, 1]) {
-    const ex = sd * 104, ey = -290;
-    const g = cx.createRadialGradient(ex - 6, ey - 8, 2, ex, ey, 32); g.addColorStop(0, P.light); g.addColorStop(.5, P.base); g.addColorStop(1, P.dark);
-    circ(ex, ey, 30, g);
-    const ea = o.ear || 0;
-    circ(ex, ey, 18, ea > 0 ? 'rgb(' + (90 + 100 * ea | 0) + ',' + (200 + 55 * ea | 0) + ',250)' : P.dark);
-    circ(ex, ey, 10, ea > 0 ? '#e8ffff' : shade(P.base, .2));
-    if (ea > 0) glow(ex, ey, 60 + 20 * ea, 'rgba(120,255,250,1)', ea);
+    const ea = o.ear || 0, wig = exc ? Math.sin(T * 38 + (sd > 0 ? 1.7 : 0)) * (.1 + .08 * ea) : 0;
+    cx.save(); cx.translate(sd * 112, -292); cx.scale(sd, 1); cx.rotate(wig + .12);
+    const bolt = () => { cx.beginPath(); cx.moveTo(-4, -34); cx.lineTo(16, -34); cx.lineTo(5, -8); cx.lineTo(19, -8); cx.lineTo(-10, 36); cx.lineTo(-2, 4); cx.lineTo(-16, 4); cx.closePath(); };
+    if (ea > 0) glow(2, 0, 46 + 18 * ea, 'rgba(120,255,250,1)', ea);
+    const g = cx.createLinearGradient(0, -34, 0, 36); g.addColorStop(0, ea > 0 ? '#e8ffff' : '#fff3a0'); g.addColorStop(.5, ea > 0 ? '#7ff6ff' : '#ffc61a'); g.addColorStop(1, ea > 0 ? '#3fc8f0' : '#c98a00');
+    bolt(); cx.fillStyle = g; cx.fill(); cx.lineJoin = 'round'; cx.lineWidth = 3; cx.strokeStyle = P.dark; cx.stroke();
+    cx.restore();
   }
   // helmet
   const g = cx.createRadialGradient(-44, -350, 10, 0, -292, 130); g.addColorStop(0, '#ffffff'); g.addColorStop(.18, P.light); g.addColorStop(.55, P.base); g.addColorStop(1, P.dark);

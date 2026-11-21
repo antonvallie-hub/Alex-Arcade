@@ -42,6 +42,10 @@ canvas{display:block;touch-action:none;position:absolute;left:0;top:0}
 <label for="pWait">How long Bolt waits after your child stops talking</label><select id="pWait" style="font-size:18px;padding:8px;border-radius:10px;width:100%"><option value="short">Short (snappy, may cut in)</option><option value="normal">Normal</option><option value="long">Long (for slow talkers)</option></select>
 <div id="pMusL" style="display:block;font-weight:700;margin:12px 0 4px">Music volume <span style="font-weight:400;font-size:14px;color:#554c8a">(quieter music helps Bolt hear your child)</span></div>
 <div id="pMus" role="radiogroup" aria-labelledby="pMusL"><button type="button" role="radio" data-v="off" onclick="setMusic('off')"><span class="bars"><i style="height:5px"></i><i style="height:10px"></i><i style="height:16px"></i></span>Off</button><button type="button" role="radio" data-v="low" onclick="setMusic('low')"><span class="bars"><i class="f" style="height:5px"></i><i style="height:10px"></i><i style="height:16px"></i></span>Low</button><button type="button" role="radio" data-v="medium" onclick="setMusic('medium')"><span class="bars"><i class="f" style="height:5px"></i><i class="f" style="height:10px"></i><i style="height:16px"></i></span>Medium</button></div>
+<label for="pTown">Weather town or ZIP (optional)</label><input id="pTown" type="text" maxlength="40" autocomplete="off" placeholder="Leave empty = Bolt never checks the weather">
+<p>Bolt checks the weather for your town; nothing about your child is sent. Only the town name and a rounded map spot go to open-meteo.com, no accounts, no cookies. No internet = Bolt just skips the weather.</p>
+<label>Child's birthday (Bolt sings Happy Birthday)</label><div style="display:flex;gap:8px"><select id="pBm" style="font-size:18px;padding:8px;border-radius:10px;flex:2"></select><select id="pBd" style="font-size:18px;padding:8px;border-radius:10px;flex:1"></select></div>
+<label>Holidays your family celebrates (Bolt counts the sleeps)</label><div id="pHol" style="display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:15px"></div>
 <label><input id="pDbg" type="checkbox"> Show talk debug (what Bolt heard, intent, timings)</label>
 <p id="pStats"></p><p id="pMic"></p>
 <p>Privacy: in hands-free mode the microphone turns on when your child taps Bolt and turns off when Bolt falls asleep (about 20 seconds of quiet), when you leave the talk screen or the app goes to the background. Bolt ignores the microphone while he is talking. In hold-to-talk mode it is on only while the button is held. Speech is matched on this tablet against Bolt's word list; nothing is recorded, saved or sent anywhere. No ads, no links, no purchases. Progress and the name are saved on this device only.</p>
@@ -61,6 +65,10 @@ canvas{display:block;touch-action:none;position:absolute;left:0;top:0}
 <script src="js/intents.js"></script>
 <script src="js/brain.js"></script>
 <script src="js/turn.js"></script>
+<script src="js/world.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/singer.js"></script>
+<script src="js/dialog.js"></script>
 <script src="js/talk.js"></script>
 <script src="js/gobble.js"></script>
 <script src="js/rocket.js"></script>

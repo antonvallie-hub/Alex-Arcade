@@ -52,7 +52,7 @@ function cover(img, x, y, w, h, fx, fy) { // draw image covering the rect (focus
 // save of the private edition) get missing fields from DEF. Settings/progress live here; what Bolt remembers about the child lives in mem.js.
 const SAVE_KEY = EDITION.saveKey;
 const SAVE_VER = 2;
-const DEF = { v: SAVE_VER, kid: EDITION.presetName || '', nameAsks: 0, noAsk: !EDITION.askName, bot: 'Bolt', color: 0, hat: 0, bolts: 0, fills: 0, total: 0, unlock: { c: 3, h: 4 }, all: false, plays: { gobble: 0, rocket: 0, hero: 0 }, stars: 0, talkMode: 'conv', talkWait: 'normal', debug: false, music: 'low' };
+const DEF = { v: SAVE_VER, kid: EDITION.presetName || '', nameAsks: 0, noAsk: !EDITION.askName, bot: 'Bolt', color: 0, hat: 0, bolts: 0, fills: 0, total: 0, unlock: { c: 3, h: 4 }, all: false, plays: { gobble: 0, rocket: 0, hero: 0 }, stars: 0, talkMode: 'conv', talkWait: 'normal', debug: false, music: 'low', bday: null, holi: {} };
 let SV = JSON.parse(JSON.stringify(DEF)), SAVE_RO = false;
 function loadSave() {
   try {

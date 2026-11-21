@@ -122,7 +122,7 @@ function engEvent(n, d) {
     setTimeout(() => { if (TK.turn !== T || T.answered) return; const pc = T.partial ? classifyNow(T.partial) : null; if (pc && pc.intent && !GUARD.has(pc.intent)) answer(pc, 'partial'); }, 140);
     setTimeout(() => { if (TK.turn === T && !T.answered) answer(classifyNow(T.texts.join(' ') || T.partial), 'timeout'); }, 320);
   } else if (n === 'cancel') { if (TK.turn && !TK.turn.answered) TK.turn = null; MIC.feeding = false; try { VOSK.rec && VOSK.rec.retrieveFinalResult(); } catch (e) {} TK.discard = true; }
-  else if (n === 'prompt') { if (NAMEF.active) { if (scr === 'talk' && !R.asleep && !TK.choice) nameReprompt(); } else if (!R.asleep && !TK.choice && scr === 'talk') { if (Math.random() < .7) askQuestion(); else { say(pick(kidName() ? ['@N:ip_2', '@N:ip_1', 'ip_1', 'ip_2'].concat(edClips('ip')) : ['ip_1', 'ip_2']), { interrupt: true }); rigAct(R, 'smallWave', 1.3, 'curious'); } } }
+  else if (n === 'prompt') { if (NAMEF.active) { if (scr === 'talk' && !R.asleep && !DIR.exp) nameReprompt(); } else if (!R.asleep && !DIR.exp && scr === 'talk') { const q = DIR.quiet(); if (q) playReply(q); else { say(pick(kidName() ? ['@N:ip_2', '@N:ip_1', 'ip_1', 'ip_2'].concat(edClips('ip')) : ['ip_1', 'ip_2']), { interrupt: true }); rigAct(R, 'smallWave', 1.3, 'curious'); } } }
   else if (n === 'sleep') { if (scr === 'talk') goSleep(); }
 }
 function onPartial(text) {
@@ -142,7 +142,7 @@ function onResult(res) {
   else if (T.answered && T.log) { T.log.final = T.texts.join(' '); T.log.finalMs = Math.round(T.finalT - T.end); dbgDirty = true; }
 }
 function confOf(T) { const w = T.words.filter(x => x.word !== '[unk]'); return w.length ? w.reduce((a, x) => a + x.conf, 0) / w.length : (T.texts.length ? .5 : 0); }
-function classifyNow(text) { return BRAIN.classify(text || '', { kid: SV.kid, bot: SV.bot, expect: TK.choice ? { choices: TK.choice.ch.map(c => ({ intent: c[0], slot: c[1] })), yn: TK.choice.yn } : null }); }
+function classifyNow(text) { return BRAIN.classify(text || '', { kid: SV.kid, bot: SV.bot, expect: DIR.exp ? DIR.expectCtx() : null }); }
 function answer(c, how) {
   const T = TK.turn; if (!T || T.answered) return; T.answered = true;
   if (NAMEF.active) { ENG.answered(now()); nameHeard(T.texts.join(' ') || T.partial, c); if (MIC.hold) TK.turn = null; return; }   // first-run name flow takes this turn
@@ -158,156 +158,47 @@ function answer(c, how) {
   if (MIC.hold) { TK.turn = null; }
 }
 // ---------------- what Bolt says and does ----------------
-// pools: id lists. '@N:<clip>' = the child's name (browser voice) + a pre-recorded clip - only offered once a name is known;
-// lines that say Bolt's own name are listed in BOLT_ONLY.
-const BOLT_ONLY = new Set(['b_name_bolt', 'b_name_bolt2', 'nq_3']);
-const NAMED_ONLY = id => id[0] === '@';
-const POOLS = {
-  greet: ['b_hi_1', 'b_hi_2', 'b_hi_3', 'g_hi_4', 'g_hi_5', 'g_hi_6', '@N:b_hi_1', '@N:g_hi_4', '@N:g_hi_5', '@N:g_hi_4'],
-  name_q: ['b_name_bolt', 'b_name_bolt2', 'nq_3', 'b_name_gen', 'nq_gen2'],
-  kid: ['b_friend_1', 'k_gen_2', '@N:b_friend_1', '@N:k_gen_2', '@N:b_hero', '@N:b_sogood', '@N:k_gen_2'],
-  bolt: ['b_bolt_1', 'b_bolt_2', 'b_bolt_3', 'bo_4'],
-  play: ['p_1', 'p_2', 'p_3', '@N:p_1', '@N:p_3'],
-  affection: ['af_1', 'af_2', 'af_3', 'af_4', 'af_5', 'af_6', 'af_7', 'af_8', '@N:af_1', '@N:af_2', '@N:af_8', '@N:af_1'],
-  dance: ['b_dance_1', 'b_dance_2', 'b_dance_3', 'd_4', 'd_5', 'd_6'], sing: ['b_sing_1', 'b_sing_2', 'b_sing_3', 'si_4', 'si_5'],
-  jump: ['b_jump_1', 'b_jump_2', 'b_jump_3', 'j_4', 'j_5'], rocket: ['b_rocket_1', 'b_rocket_2', 'b_rocket_3', 'r_4', 'r_5'],
-  funny: ['b_funny_1', 'b_funny_2', 'b_funny_3', 'f_4', 'f_5', 'f_6', 'f_7'],
-  happy: ['ha_1', 'ha_2', 'ha_3'], sad: ['sa_1', 'sa_2', 'sa_3'], mad: ['ma_1', 'ma_2', 'ma_3'], scared: ['sc_1', 'sc_2', 'sc_3'],
-  hungry: ['hu_1', 'hu_2', 'hu_3', 'b_yum'], numbers: ['nu_1', 'nu_2'], colors: ['b_color_1', 'b_color_2', 'b_color_3'], animals: ['b_animal_1', 'b_animal_2', 'b_animal_3'],
-  yes: ['y_1', 'y_2', 'y_3', 'y_4'], no: ['no_1', 'no_2', 'no_3', 'no_4'], bye: ['by_1', 'by_2', 'by_3'], sleep: ['b_sleep_1', 'b_sleep_2', 's_3'],
-  what: ['w_1', 'w_2', 'w_3', 'w_4'], praise: ['pr_1', 'pr_2', 'pr_3', 'pr_4', '@N:pr_2', '@N:pr_3'], thanks: ['t_1', 't_2', 't_3'], sorry: ['so_1', 'so_2', 'so_3'], help: ['h_1', 'h_2'],
-  fallback: ['fb_1', 'fb_2', 'fb_3', 'fb_4', 'fb_5', 'fb_6', 'fb_7', 'fb_8', 'fb_9', 'fb_10'],
-  tickle: ['b_tickle', 'b_boop', 'tk_3', 'tk_4', 'tk_5'], start: ['l_start_1', 'l_start_2', 'l_start_3', '@N:l_start_1', '@N:l_start_2'], wake: ['b_awake', '@N:b_awake', 'wk_1', 'wk_2', '@N:wk_1'],
-};
-const DLG = { last: {}, next: {}, lastClip: '', mem: { color: null, animal: null, food: null }, turns: 0, sinceQ: 9, said: [] };
-function okClip(id) { if (NAMED_ONLY(id)) return !!kidName() && !!CLIPS[id.slice(3)]; if (!CLIPS[id]) return false; if (BOLT_ONLY.has(id) && !isBolt()) return false; return true; }
-function choose(key) {
-  const L = POOLS[key].concat(edClips(key)).filter(okClip); if (!L.length) return null;
-  let c = DLG.next[key];
-  if (!c || !L.includes(c) || c === DLG.last[key] || c === DLG.lastClip) { const C = L.filter(x => x !== DLG.last[key] && x !== DLG.lastClip); c = pick(C.length ? C : L); }
-  DLG.last[key] = c;
-  const C2 = L.filter(x => x !== c); DLG.next[key] = C2.length ? pick(C2) : c; vGetAny(DLG.next[key]);  // pre-decode the next line
-  return c;
-}
-function primePools() { for (const k in POOLS) { const L = POOLS[k].concat(edClips(k)).filter(okClip); if (L.length) { DLG.next[k] = pick(L); vGetAny(DLG.next[k]); } } }
-const vGetAny = id => vGet(NAMED_ONLY(id) ? id.slice(3) : id).catch(() => {});
-const ANIM_MOVE = { dog: 'puppy', cat: 'tickle', dinosaur: 'roar', lion: 'roar', tiger: 'roar', bear: 'stomp', cow: 'puppy', pig: 'laugh', duck: 'flap', horse: 'bunny', monkey: 'dance', elephant: 'stomp', shark: 'chomp', bunny: 'bunny', bird: 'flap', fish: 'sway', frog: 'hop', snake: 'sway', unicorn: 'spinHappy', dragon: 'roar', owl: 'flap', bee: 'flap' };
-const THING_MOVE = { truck: 'stomp', car: 'dance', train: 'robot', ball: 'hop', bubbles: 'spinHappy', boat: 'sway', airplane: 'hover', bus: 'robot', tractor: 'stomp', book: 'nod', blocks: 'flex', mommy: 'hug', daddy: 'hug', baby: 'hug', bath: 'laugh', outside: 'dance', slide: 'spinHappy', sun: 'stretch', star: 'hover', superhero: 'flex', brother: 'cheer', sister: 'cheer', toy: 'hop', snow: 'brave', rain: 'sway', potty: 'cheer' };
-const COLOR_PAL = { red: 1, blue: 0, green: 2, purple: 3, orange: 4, pink: 5,
-  yellow: { name: 'Yellow', base: '#ffd23f', light: '#fff4c2', dark: '#c49a06' }, black: { name: 'Black', base: '#3a3f5c', light: '#9aa3c9', dark: '#141728' },
-  white: { name: 'White', base: '#e9eefc', light: '#ffffff', dark: '#9aa4c4' }, gold: { name: 'Gold', base: '#ffc61a', light: '#fff3a0', dark: '#a87400' }, rainbow: 'rainbow' };
-const R_ = (clip, move, dur, face, fx, then) => ({ clip, move, dur, face, fx, then });
-function reply(c, how) {
-  const R = TK.rig, k = c.intent; DLG.turns++; DLG.sinceQ++;
-  const ch = TK.choice; TK.choice = null;
-  // an answer to Bolt's two-choice question
-  if (ch) {
-    let hit = ch.ch.find(x => x[0] === k && (!x[1] || x[1] === c.slot)) || ch.ch.find(x => x[0] === 'game' && ((x[1] === 'rocket' && k === 'rocket') || (x[1] === 'dance' && k === 'dance') || (x[1] === 'hero' && c.slot === 'superhero') || (x[1] === 'gobble' && k === 'hungry')));
-    if (!hit && ch.yn) hit = k === 'yes' ? ch.ch[0] : k === 'no' ? ch.ch[1] : null;
-    if (!hit && (k === 'yes' || k === 'play')) hit = ch.ch[0];
-    if (hit) { DLG.sinceQ = 0; return replyTo(hit[0], hit[1], true); }
-  }
-  if (!k) return fallback(c);
-  return replyTo(k, c.slot, false);
-}
-function replyTo(k, slot, answered) {
-  const R = TK.rig, M = DLG.mem;
-  switch (k) {
-    case 'greet': { const r = R_(choose('greet'), pick(['wave', 'hop', 'spinHappy']), 1.6, pick(['joy', 'star', 'love'])); if (Math.random() < .35) r.then = () => bringBack() || maybeAsk(.6); return r; }
-    case 'name_q': return R_(choose('name_q'), pick(['flex', 'wave']), 2, 'joy', 'sparkle');
-    case 'my_name': case 'kid': return R_(choose('kid'), 'cheer', 2, 'love', 'hearts');
-    case 'bolt': return R_(choose('bolt'), pick(['wave', 'hop']), 1.4, pick(['joy', 'star']));
-    case 'play': return R_(choose('play'), 'spinHappy', 1.3, 'star', 'sparkle', () => askQuestion('game'));
-    case 'affection': return R_(choose('affection'), 'hug', 1.9, 'love', 'love', () => { rigAct(TK.rig, 'spinHappy', 1.2, 'love'); burst(TK.bolt.x, TK.bolt.y - 300, 16, { k: 'star', cols: ['#ff7ac6', '#ffd23f', '#fff'] }); });
-    case 'dance': return R_(choose('dance'), 'dance', 3.6, pick(['star', 'cool', 'joy']), 'disco');
-    case 'sing': return R_(choose('sing'), pick(['sing', 'sing', 'robot']), 2.8, pick(['sing', 'whistle']), 'notes');
-    case 'jump': return R_(choose('jump'), pick(['hop', 'backflip', 'hop']), 1.2, pick(['joy', 'star']), 'boing');
-    case 'rocket': return R_(choose('rocket'), pick(['hover', 'rocket']), 2.4, pick(['star', 'determined']), 'jet');
-    case 'funny': return R_(choose('funny'), pick(['laugh', 'tickle', 'backflip']), 2, pick(['joy', 'wink', 'dizzy']), 'giggle');
-    case 'happy': return R_(choose('happy'), pick(['spinHappy', 'dance']), 1.6, 'joy', 'stars');
-    case 'sad': return R_(choose('sad'), 'hug', 2.2, 'love', 'love');
-    case 'mad': return R_(choose('mad'), 'stomp', 1.8, 'determined', null, () => rigAct(TK.rig, 'stretch', 1.4, 'happy'));
-    case 'scared': return R_(choose('scared'), 'brave', 2, 'determined', 'sparkle');
-    case 'hungry': return R_(choose('hungry'), 'chomp', 1.6, 'joy', 'chomp');
-    case 'numbers': return R_(choose('numbers'), 'cheer', 1.6, 'star', 'stars');   // never counts aloud
-    case 'colors': return R_(choose('colors'), 'colors', 2.4, 'star', 'rainbow', () => maybeAsk(.7, 'color'));
-    case 'animals': return R_(choose('animals'), 'puppy', 2.2, 'joy', 'woof', () => maybeAsk(.7, 'animal'));
-    case 'color': {
-      const again = M.color === slot && !answered; if (!M.color || answered) M.color = slot;
-      TK.tint = { pal: COLOR_PAL[slot], until: now() + 9000 };
-      return R_(again && CLIPS['cm_' + slot] ? 'cm_' + slot : 'c_' + slot, 'spinHappy', 1.4, again ? 'love' : 'star', 'rainbow2');
-    }
-    case 'animal': {
-      const again = M.animal === slot && !answered; if (!M.animal || answered) M.animal = slot;
-      return R_(again && CLIPS['am_' + slot] ? 'am_' + slot : 'a_' + slot, ANIM_MOVE[slot] || 'hop', 2, again ? 'love' : pick(['joy', 'star']), /dog|cow/.test(slot) ? 'woof' : /dinosaur|lion|tiger|dragon/.test(slot) ? 'roar' : 'stars');
-    }
-    case 'food': { if (answered || !M.food) M.food = slot; return R_('fo_' + slot, 'chomp', 1.6, 'joy', 'chomp'); }
-    case 'thing': return R_(EDITION.slotClips['thing:' + slot] || 'th_' + slot, THING_MOVE[slot] || 'hop', 1.8, pick(['joy', 'star']), slot === 'airplane' ? 'jet' : 'stars');
-    case 'game': {
-      if (slot === 'dance') return replyTo('dance');
-      const r = R_('go_' + slot, 'spinHappy', 1.3, 'star', 'sparkle'); r.launch = slot; return r;
-    }
-    case 'yes': return R_(choose('yes'), 'hop', 1, 'joy', 'stars');
-    case 'no': { const r = R_(choose('no'), 'nod', 1.2, 'happy'); if (r.clip === 'no_3') r.then = () => askQuestion(); return r; }
-    case 'bye': return R_(choose('bye'), 'wave', 2, 'joy', null, () => goSleep(true));
-    case 'sleep': return R_(choose('sleep'), 'yawn', 1.6, 'sleepy', null, () => goSleep(true));
-    case 'what': return R_(choose('what'), pick(['lookL', 'lookR']), 1.4, 'curious', 'sparkle');
-    case 'praise': return R_(choose('praise'), pick(['cheer', 'spinHappy']), 1.6, 'star', 'stars');
-    case 'thanks': return R_(choose('thanks'), 'nod', 1.2, 'happy', 'sparkle');
-    case 'sorry': return R_(choose('sorry'), 'hug', 1.6, 'happy');
-    case 'help': return R_(choose('help'), 'flex', 1.6, 'determined', 'sparkle');
-  }
-  return fallback({});
-}
-function fallback(c) {
-  // ALWAYS an answer: warm, engaged, sometimes a callback to something he remembers or a simple two-choice question
-  const r = R_(choose('fallback'), pick(['hop', 'lookL', 'smallWave', 'sway', 'nod']), 1.3, pick(['curious', 'joy', 'surprised', 'star']), 'q');
-  const roll = Math.random();
-  if (roll < .3) r.then = () => bringBack() || maybeAsk(1); else if (roll < .65) r.then = () => maybeAsk(1);
-  return r;
-}
-function bringBack() {
-  const M = DLG.mem, opts = []; if (M.color && CLIPS['cm_' + M.color]) opts.push(['cm_' + M.color, 'rainbow2']); if (M.animal && CLIPS['am_' + M.animal]) opts.push(['am_' + M.animal, 'stars']);
-  if (!opts.length) return false; const o = pick(opts);
-  if (o[0].startsWith('cm_')) TK.tint = { pal: COLOR_PAL[M.color], until: now() + 7000 };
-  playReply(R_(o[0], 'cheer', 1.6, 'love', o[1])); return true;
-}
-// ---------------- two-choice questions with picture buttons ----------------
-const QS2 = [
-  { clip: 'q_c1', ch: [['color', 'red'], ['color', 'blue']], kind: 'color' }, { clip: 'q_c2', ch: [['color', 'green'], ['color', 'yellow']], kind: 'color' }, { clip: 'q_c3', ch: [['color', 'purple'], ['color', 'orange']], kind: 'color' },
-  { clip: 'q_a1', ch: [['animal', 'dog'], ['animal', 'cat']], kind: 'animal' }, { clip: 'q_a2', ch: [['animal', 'dinosaur'], ['animal', 'lion']], kind: 'animal' }, { clip: 'q_a3', ch: [['animal', 'duck'], ['animal', 'cow']], kind: 'animal' },
-  { clip: 'q_m1', ch: [['dance'], ['jump']], kind: 'move' }, { clip: 'q_m2', ch: [['rocket'], ['sing']], kind: 'move' }, { clip: 'q_f1', ch: [['food', 'cookie'], ['food', 'apple']], kind: 'food' },
-  { clip: 'q_feel', ch: [['happy'], ['sad']], yn: true, kind: 'feel' },
-];
-const GAME_PAIRS = { gr: ['gobble', 'rocket'], gh: ['gobble', 'hero'], rh: ['rocket', 'hero'], rd: ['rocket', 'dance'], gd: ['gobble', 'dance'], hd: ['hero', 'dance'] };
-const qRot = rotor(QS2.map((q, i) => i)), gRot = rotor(Object.keys(GAME_PAIRS));
-function maybeAsk(p, kind) { if (DLG.sinceQ < 2 || Math.random() > p) return false; askQuestion(kind); return true; }
-function askQuestion(kind) {
-  let q;
-  if (kind === 'game') { const g = gRot(); q = { clip: 'pk_' + g, ch: GAME_PAIRS[g].map(x => ['game', x]), kind: 'game' }; }
-  else { const L = QS2.filter(x => !kind || x.kind === kind); q = kind ? pick(L) : QS2[qRot()]; }
-  DLG.sinceQ = 0;
-  say(q.clip, { interrupt: true, who: 'b', onStart: () => {} });
-  rigAct(TK.rig, pick(['lookL', 'lookR']), 1.2, 'curious');
-  TK.choice = { ...q, t0: now(), until: now() + 14000 }; TK.choiceT = 0;
-}
-function choiceTap(i) {
-  const ch = TK.choice; if (!ch) return; const c = ch.ch[i]; TK.choice = null; DLG.sinceQ = 0;
-  if (NAMEF.active && NAMEF.step === 'confirm') { sfx('pop'); if (TK.turn) TK.turn.answered = true; if (i === 0) nameYes(); else nameNo(); return; }
-  sfx('pop'); const r = replyTo(c[0], c[1], true); playReply(r);
-  if (TK.turn) TK.turn.answered = true;
-}
+// Everything Bolt decides lives in dialog.js (pure logic, tested in node with simulated children): free chat, feelings, games, memory,
+// time of day. talk.js only plays what the director returns: a voice line (clips / the child's name), a move + face, effects, a picture
+// question (DIR.exp.buttons), and a follow-up (then).
+const DIR = Dialog({ rng: Math.random, now, mem: MEM, kid: kidName, isBolt, clips: CLIPS, edClips, ttsReady, ed: EDITION, busy: () => voiceBusy(), date: () => Date.now(),
+  world: () => { try { return window.WORLD ? WORLD.describe(() => Date.now(), { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, prefs: SV.holi, bday: SV.bday, weather: (window.WXN && WXN.get && WXN.get()) || null }) : null; } catch (e) { return null; } },
+  hasSong: id => !!(window.SONGS && SONGS.SONGS[id] && window.SING),
+  hour: () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; } });
+const DLG = { said: [] };   // test-hook compat
+const COLOR_PAL = DIALOG.COLOR_PAL;
+DIR.env_play = r => playReply(r);
+DIR.env_do = o => { rigAct(TK.rig, o.move, o.dur, o.face); if (o.burst) burst(TK.bolt.x, TK.bolt.y - 300, 16, { k: 'star', cols: o.burst }); };
+// pre-decode a likely next line of the busiest pools so the first answer is instant
+function primePools() { for (const k of ['greet', 'yes', 'no', 'fallback', 'delight', 'affection', 'praise', 'tickle', 'start', 'funny', 'dance', 'happy']) { const c = DIR.peekNext(k); if (c) vGetAny(c); } }
+const vGetAny = id => vGet(id[0] === '@' ? id.slice(3) : id).catch(() => {});
+const clipKey = c => [].concat(c).map(x => typeof x === 'string' ? x : x.say).join('+');
+function reply(c, how, heard) { return DIR.onHeard(c, heard); }
+// a picture-menu button / a touch: the same answers, no microphone needed
+function respond(k, src) { playReply(DIR.onTapKey(k)); }
+function choiceTap(i) { if (!DIR.exp) return; sfx('pop'); const r = DIR.onTap(i); if (r) playReply(r); if (TK.turn) TK.turn.answered = true; }
+const R_ = (clip, move, dur, face, fx, then) => ({ clip, move, dur, face, fx, then });   // tiny reply builder for talk.js's own lines
 // ---------------- playing a reply: voice + move + effects (+ follow-up after the line) ----------------
 function playReply(r, onStart) {
   if (!r || !r.clip) return; const R = TK.rig; lastInput = now();
   if (R.asleep) { R.asleep = false; R.move = null; }
-  DLG.lastClip = r.clip; DLG.said.push(r.clip); (window.__resp = window.__resp || []).push((TK.turn && TK.turn.log ? TK.turn.log.intent : '') + ':' + r.clip);
+  if (r.petName) r.clip = [{ say: r.petName, name: true }].concat(r.clip);
+  const okp = p => typeof p !== 'string' ? ttsReady() : CLIPS[p[0] === '@' ? p.slice(3) : p];
+  if (![].concat(r.clip).some(okp)) r = Object.assign({}, r, { clip: DIR.choose('fallback') || 'fb_1' });   // a line with no playable part never goes silent
+  const key = clipKey(r.clip); DLG.said.push(key); if (DLG.said.length > 60) DLG.said.shift(); (window.__resp = window.__resp || []).push((TK.turn && TK.turn.log ? TK.turn.log.intent : '') + ':' + key);
   clearVoiceQ();
   say(r.clip, { interrupt: true, who: 'b', onStart, onEnd: () => {
+    DIR.lineEnded();
+    if (r.song) { setTimeout(() => { if (scr === 'talk') startSong(r.song, { callResponse: false }); }, 200); return; }
     if (r.launch) { const g = r.launch; setTimeout(() => { if (scr === 'talk') { micClose(); TK.conv = false; go(g); } }, 250); return; }
-    if (r.then) setTimeout(() => { if (scr === 'talk' && !TK.rig.asleep) r.then(); }, 150);
+    if (r.sleep) { setTimeout(() => { if (scr === 'talk') goSleep(true); }, 300); return; }
+    if (r.askPetName) { setTimeout(() => { if (scr === 'talk') startPetFlow(r.askPetName); }, 150); return; }
+    if (r.then) setTimeout(() => { if (scr === 'talk' && !TK.rig.asleep) { r.then(); setTimeout(() => DIR.lineEnded(), 120); } }, 150 + (r.wait || 0));
   } });
-  if (r.move) rigAct(R, r.move, r.dur, r.face, null);
+  if (r.move) rigAct(R, r.move, r.dur, r.face, null); else if (r.face) rigFace(R, r.face, (r.dur || 1.4) * 1000);
+  if (r.tint) TK.tint = { pal: COLOR_PAL[r.tint], until: now() + 9000 };
+  if (r.dim != null) TK.dimTarget = r.dim;
+  if (r.fingers != null) TK.fingers = { n: r.fingers, t0: now() }; else if (!DIR.exp || !DIR.exp.fingers) TK.fingers = null;
   TK.fxMode = r.fx || null; TK.fxT = 0; TK.lastKey = r.key || null;
   const b = TK.bolt, hx = b.x, hy = b.y - 330 * b.s;
   switch (r.fx) {
@@ -322,28 +213,37 @@ function playReply(r, onStart) {
     case 'chomp': for (let i = 0; i < 3; i++) setTimeout(() => sfx('chomp', i), 300 + i * 220); break;
     case 'hearts': case 'love': sfx('heart'); for (let i = 0; i < (RM ? 8 : 18); i++) fx({ k: 'heart', x: hx + rnd(-140, 140), y: hy + rnd(40, 160), vy: rnd(-180, -60), vx: rnd(-50, 50), life: rnd(1.3, 2.2), s: rnd(14, 28), c: pick(['#ff5a8a', '#ff7ac6', '#ff3b6b', '#ffb3d6']) }); break;
     case 'stars': sfx('star'); burst(hx, hy, 24, { k: 'star' }); break;
+    case 'starshower': sfx('star'); for (let i = 0; i < 4; i++) setTimeout(() => { sfx('sparkle'); burst(TK.bolt.x + rnd(-260, 260), 40, 8, { k: 'star', g: 260 }); }, i * 350); break;
+    case 'bubbles': setTimeout(() => { sfx('pop'); for (let i = 0; i < (RM ? 6 : 16); i++) fx({ k: 'ring', x: hx + rnd(-30, 90), y: hy + 60 + rnd(-10, 30), vx: rnd(60, 220), vy: rnd(-200, -40), life: rnd(1.2, 2.2), c: 'rgba(190,240,255,.9)', w: 4, r0: 4, r1: rnd(14, 30), g: -20 }); }, 2000); break;
     case 'q': sfx('chirp'); break;
     case 'disco': sfx('yay'); break;
   }
 }
-// ---------------- first run: Bolt asks the child's name ----------------
+// ---------------- first run: Bolt asks the child's name (and later, a pet's name) ----------------
 // Bolt says hello and asks (browser voice, since no clip of the question exists), listens with a recognizer limited to common first
 // names (names.js), repeats it back ("Is your name Mia?") and the child answers yes/no by voice or with the two big picture buttons.
 // Two failed rounds -> he stops asking this visit and a grown-up types the name in the parent corner. At most 3 asks in total (SV.nameAsks).
-const NAMEF = { active: false, step: '', tries: 0, cand: '', hintUntil: 0, done: false };
-const nameFlowDue = () => !kidName() && !SV.noAsk && (SV.nameAsks | 0) < 3 && !NAMEF.done;
+// The same flow names a pet ("What's its name?" ... "Is it Max?") once the child says yes to "Do you have one at home?"; that name is
+// remembered in mem.js, never sent anywhere, and a pet name Bolt cannot catch just ends kindly (no grown-up needed).
+const NAMEF = { active: false, step: '', tries: 0, cand: '', hintUntil: 0, done: false, kind: 'kid', pet: '' };
+const nameFlowDue = () => !kidName() && !SV.noAsk && EDITION.askName !== false && (SV.nameAsks | 0) < 3 && !NAMEF.done;
 const NAME_Q = { say: "What's your name?" };
 function nameSay(parts, text) { sayLine(parts, { interrupt: true, text }); rigAct(TK.rig, pick(['wave', 'lookL', 'smallWave']), 1.2, 'curious'); }
+function nameEnd() { NAMEF.active = false; NAMEF.step = ''; NAMEF.kind = 'kid'; DIR.close(); deferRec(); }
 function startNameFlow() {
-  NAMEF.active = true; NAMEF.step = 'ask'; NAMEF.tries = 0; NAMEF.cand = ''; SV.nameAsks = (SV.nameAsks | 0) + 1; save();
+  NAMEF.active = true; NAMEF.kind = 'kid'; NAMEF.step = 'ask'; NAMEF.tries = 0; NAMEF.cand = ''; SV.nameAsks = (SV.nameAsks | 0) + 1; save();
   recEnsure(); nameSay(['b_hi_1', NAME_Q]);
+}
+function startPetFlow(kind) {
+  if (!ttsReady() || !VOSK.rec && VOSK.state !== 'ready') { DIR.close(); return; }
+  NAMEF.active = true; NAMEF.kind = 'pet'; NAMEF.pet = kind; NAMEF.step = 'ask'; NAMEF.tries = 0; NAMEF.cand = ''; recEnsure();   // 'pt_name' ("What's its name?") was just said
 }
 // swapping recognizers is deferred a tick: these run inside the recognizer's own result callback
 const deferRec = () => setTimeout(recEnsure, 0);
-function nameReprompt() { if (NAMEF.step === 'confirm') nameConfirmAsk(); else nameSay([NAME_Q]); }
+function nameReprompt() { if (NAMEF.step === 'confirm') nameConfirmAsk(); else if (NAMEF.kind === 'pet') nameSay(['pt_again']); else nameSay([NAME_Q]); }
 function nameConfirmAsk() {
-  const q = 'Is your name ' + NAMEF.cand + '?';
-  TK.choice = { clip: null, ch: [['yes'], ['no']], yn: true, kind: 'namecfm', t0: now(), until: now() + 25000 }; TK.choiceT = 0;
+  const q = (NAMEF.kind === 'pet' ? 'Is it ' : 'Is your name ') + NAMEF.cand + '?';
+  DIR.open('yn', 25000, DIR.YN, { yes: () => nameYes(), no: () => nameNo(), timeout: () => { if (NAMEF.active && scr === 'talk') nameReprompt(); return null; } });
   sayLine([{ say: q }], { interrupt: true, text: q }); sfx('chirp'); rigAct(TK.rig, 'lookL', 1.2, 'curious');
 }
 function nameHeard(heard, c) {
@@ -353,25 +253,27 @@ function nameHeard(heard, c) {
     if (nm) { NAMEF.cand = nm; NAMEF.step = 'confirm'; NAMEF.tries = 0; deferRec(); nameConfirmAsk(); return; }
     if (!heard) return;                                  // silence/noise: keep listening
     if (++NAMEF.tries >= 2) { nameGiveUp(); return; }
-    nameSay(['b_huh_1', NAME_Q]);
+    nameSay(['b_huh_1', NAMEF.kind === 'pet' ? 'pt_name' : NAME_Q]);
   } else if (NAMEF.step === 'confirm') {
-    if (c && c.intent === 'yes') { nameYes(); return; }
-    if (c && c.intent === 'no') { nameNo(); return; }
+    if (c && c.intent === 'yes') { DIR.close(); const r = nameYes(); if (r) playReply(r); return; }
+    if (c && c.intent === 'no') { DIR.close(); nameNo(); return; }
     if (heard && ++NAMEF.tries >= 2) { nameGiveUp(); return; }
     nameConfirmAsk();
   }
 }
+// both return a reply (or null): used by the picture buttons (DIR.onTap) and by the voice path above
 function nameYes() {
-  SV.kid = cleanName(NAMEF.cand); save(); NAMEF.active = false; NAMEF.step = ''; TK.choice = null; deferRec(); primePools();
-  playReply(R_('@N:k_gen_2', 'cheer', 2, 'love', 'hearts'));
+  if (NAMEF.kind === 'pet') { const r = DIR.petNamed(NAMEF.pet, NAMEF.cand); nameEnd(); return r; }
+  SV.kid = cleanName(NAMEF.cand); save(); nameEnd(); primePools();
+  return R_('@N:k_gen_2', 'cheer', 2, 'love', 'hearts');
 }
 function nameNo() {
-  TK.choice = null; if (++NAMEF.tries >= 2) { nameGiveUp(); return; }
-  NAMEF.step = 'ask'; NAMEF.cand = ''; deferRec(); nameSay(['b_huh_2', NAME_Q]);
+  if (++NAMEF.tries >= 2) { nameGiveUp(); return null; }
+  NAMEF.step = 'ask'; NAMEF.cand = ''; deferRec(); nameSay(['b_huh_2', NAMEF.kind === 'pet' ? 'pt_name' : NAME_Q]); return null;
 }
 function nameGiveUp() {
-  NAMEF.active = false; NAMEF.step = ''; NAMEF.done = true; NAMEF.hintUntil = now() + 15000; TK.choice = null; deferRec();
-  sayLine(['y_2'], { interrupt: true, text: "Okay! A grown-up can type your name in the corner." }); rigAct(TK.rig, 'nod', 1.2, 'happy');
+  const pet = NAMEF.kind === 'pet'; NAMEF.done = !pet || NAMEF.done; if (!pet) NAMEF.hintUntil = now() + 15000; nameEnd();
+  sayLine(['y_2'], { interrupt: true, text: pet ? 'Okay! Tell me more later!' : "Okay! A grown-up can type your name in the corner." }); rigAct(TK.rig, 'nod', 1.2, 'happy');
 }
 // ---------------- conversation mode on / off ----------------
 async function startConv(byTap) {
@@ -383,10 +285,10 @@ async function startConv(byTap) {
   if (!ok) { say('b_pictures', { interrupt: true }); rigAct(R, 'shake', .8, 'curious'); return; }
   recEnsure(); TK.conv = true;
   if (nameFlowDue() && SV.talkMode !== 'hold') { startNameFlow(); return; }
-  const c = choose('start'); playReply(R_(c, 'spinHappy', 1.2, 'joy', 'sparkle'));
+  if (!DIR.session || !DIR.session.greeted) DIR.startSession(Date.now()); playReply(DIR.greet());
 }
 function goSleep(said) {
-  const R = TK.rig; ENG.sleep(); TK.choice = null;
+  const R = TK.rig; ENG.sleep(); TK.choice = null; DIR.stop();
   const fin = () => { micClose(); TK.conv = false; if (NAMEF.active) { NAMEF.active = false; NAMEF.step = ''; TK.choice = null; } R.asleep = true; rigAct(R, 'sleep', 999, 'asleep'); R.asleep = true; R.sleepSnore = now(); };
   if (said) { setTimeout(fin, 300); return; }
   say(pick(['zz_1', 'zz_2']), { interrupt: true, onEnd: fin }); rigAct(R, 'yawn', 1.8, 'sleepy');
@@ -400,7 +302,6 @@ function wake(silent) {
   if (!silent) { sfx('chirp'); say(kidName() ? pick(['@N:b_awake'].concat(edClips('wake'))) : 'b_awake', { interrupt: true }); }
   rigAct(R, 'hop', 1.1, 'surprised'); rigAct(HUB.rig, 'hop', 1.1, 'surprised');
 }
-function respond(k, src) { const r = replyTo(k, null, false); playReply(r); }
 // ---------------- hold-to-talk (parent option) ----------------
 async function micDown() {
   initAudio(); lastInput = now();
@@ -433,7 +334,7 @@ function enterTalk() {
   const first = !TK.seen; TK.seen = true;
   setTimeout(() => { if (scr !== 'talk') return; if (VOSK.state === 'failed') say('b_pictures'); else say(SV.talkMode === 'hold' ? 'b_holdtalk' : pick(['l_tapme', 'l_tapme2'])); }, first ? 500 : 300);
 }
-function leaveTalk() { micClose(); TK.conv = false; if (NAMEF.active) { NAMEF.active = false; NAMEF.step = ''; TK.choice = null; } }
+function leaveTalk() { DIR.stop(); DIR.session = null; micClose(); TK.conv = false; if (NAMEF.active) { NAMEF.active = false; NAMEF.step = ''; TK.choice = null; } }
 function drawIcon(k, x, y, s) {
   cx.save(); cx.translate(x, y); cx.scale(s, s);
   if (k === 'music') { cx.fillStyle = '#fff'; cx.strokeStyle = 'rgba(120,70,0,.5)'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(-14, 14, 11, 8, -.4, 0, TAU); cx.fill(); cx.stroke(); cx.beginPath(); cx.ellipse(16, 8, 11, 8, -.4, 0, TAU); cx.fill(); cx.stroke(); cx.fillRect(-5, -22, 6, 36); cx.fillRect(25, -28, 6, 36); cx.beginPath(); cx.moveTo(-5, -22); cx.lineTo(31, -28); cx.lineTo(31, -18); cx.lineTo(-5, -12); cx.fill(); }
@@ -514,7 +415,11 @@ function updateTalk(dt) {
   R.talking = voiceBusy() && bubble && bubble.who === 'b' ? voiceLevel() : 0;
   if (turnLive) R.ear = Math.max(R.ear, .6 + MIC.level * 2);
   if (TK.tint && now() > TK.tint.until) TK.tint = null;
-  if (TK.choice && now() > TK.choice.until) TK.choice = null;
+  { const e = DIR.exp;   // the director's open question -> picture buttons + timeout
+    if (e && e.until != null && now() > e.until) { const r = DIR.timeout(); if (r) playReply(r); }
+    const e2 = DIR.exp, bt = e2 && e2.buttons && e2.buttons.length ? e2.buttons : null;
+    if (!bt) TK.choice = null; else if (!TK.choice || TK.choice.id !== e2.id) TK.choice = { id: e2.id, t0: now(), bt };
+  }
   if (TK.hadChoice && !TK.choice) TK.choiceEnd = now(); TK.hadChoice = !!TK.choice;
   if (TK.napUntil && now() > TK.napUntil) { TK.napUntil = 0; R.asleep = false; R.move = null; rigAct(R, 'yawn', 1.4, 'sleepy', () => rigAct(R, 'hop', .8, 'joy')); }
   if (R.asleep && Math.random() < dt * 1.2) fx({ k: 'z', x: TK.bolt.x + 90 * TK.bolt.s, y: TK.bolt.y - 380 * TK.bolt.s, vx: 30, vy: -50, life: 2, s: 12, c: '#bff' });
@@ -554,7 +459,7 @@ function drawTalk(dt) {
   drawBolt({ x: bx, y: by, s: bs, color: SV.color, pal, hat: SV.hat, face, pose: p, ear: Math.max(R.ear, R.listening > .5 ? .7 + .3 * Math.sin(T * 10) : 0), cape: level() >= 2, core: SV.bolts / CORE_CAP });
   drawFx();
   // Bolt is a big button: tap to start talking / tickle him
-  BTN.push({ id: 'bolt', x: bx + (p.bx || 0) * bs, y: by - 230 * bs + (p.bob || 0) * bs, w: 260 * bs, h: 440 * bs, cb: () => tapBolt() });
+  BTN.push({ id: 'bolt', x: bx + (p.bx || 0) * bs, y: by - 230 * bs + (p.bob || 0) * bs, w: 260 * bs, h: 440 * bs, cb: p => tapBolt(p && p.y < by - 230 * bs - 110 * bs ? 'antenna' : '') });
   backBtn(() => { leaveTalk(); go('hub'); });
   // picture buttons
   const pk = TK.choice ? Math.max(0, 1 - (now() - TK.choice.t0) / 220) : Math.min(1, (now() - (TK.choiceEnd || 0)) / 300);   // pictures make room for a question
@@ -565,19 +470,64 @@ function drawTalk(dt) {
     BTN.push({ id: pc.id, x, y, r: 58, cb: () => { sfx('pop'); burst(x, y, 10, { g: 300, sp1: 260 }); respond(pc.key, 'pic'); } });
   });
   drawChoice(bx, T);
-  drawTalkButton(T);
+  drawTalkButton(T); drawWorldBadge(); drawSongCue();
   // hidden parent lock (same as the hub): hold 3 s on the faint dot top-right
   const f = holdFrac('plock'); BTN.push({ id: 'plock', x: VW - 24, y: 24, r: 18, cb: () => openParent(), hold: 3000 });
   circ(VW - 24, 24, 12, 'rgba(255,255,255,' + (.12 + f * .5) + ')'); if (f > 0) { cx.strokeStyle = '#ffd23f'; cx.lineWidth = 4; cx.beginPath(); cx.arc(VW - 24, 24, 17, -PI / 2, -PI / 2 + f * TAU); cx.stroke(); }
   if (NAMEF.active && !ttsReady() || now() < NAMEF.hintUntil) txt('Grown-up: hold the dot (top right) to type my friend\'s name', VW / 2, VH - 22, 18, '#fff', { lw: 5 });
   drawBubble(bx + 150, by - 470 * bs);
 }
-function tapBolt() {
+function tapBolt(zone) {
   const R = TK.rig; lastInput = now();
   if (SV.talkMode !== 'hold' && (!TK.conv || R.asleep || !MIC.on)) { startConv(true); return; }
   if (voiceBusy()) { R.antV += 14; rigFace(R, 'surprised', 500); return; }
-  playReply(R_(choose('tickle'), pick(['tickle', 'laugh', 'spinHappy']), 1.5, pick(['joy', 'wink', 'dizzy']), 'giggle'));
+  playReply(DIR.touch(zone === 'antenna' ? 'antenna' : 'tickle'));
 }
+// calendar/weather badge: big pictures + the day name, no reading needed (top left, under the back button)
+let wbC = null, wbAt = 0;
+function drawWorldBadge() {
+  if (!window.WORLD || SV.noBadge) return;
+  if (now() - wbAt > 60000) { wbAt = now(); try { wbC = WORLD.describe(() => Date.now(), { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, prefs: SV.holi, bday: SV.bday, weather: (window.WXN && WXN.get()) || null }); } catch (e) { wbC = null; } }
+  if (!wbC) return;
+  const wx = wbC.weather, SEA = { winter: '❄️', spring: '🌸', summer: '☀️', fall: '🍂' };
+  const WE = wx ? ({ sun: '☀️', cloud: '☁️', fog: '🌫️', rain: '🌧️', snow: '🌨️', storm: '⛈️' }[wx.kind] || '') : '';
+  const hol = wbC.next && wbC.next.days <= 1 ? ({ halloween: '🎃', christmas: '🎄', valentine: '💝', thanksgiving: '🦃', hanukkah: '🕎', july4: '🎆', easter: '🐣', newyear: '🎉', birthday: '🎂', kwanzaa: '🕯️', mothers: '💐', fathers: '👔', stpat: '🍀' }[wbC.next.id] || '') : '';
+  const x = 24, y = 112, w = 188, h = 64;
+  cx.save(); cx.globalAlpha = .85; cx.fillStyle = 'rgba(20,12,70,.55)'; cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, 20) : cx.rect(x, y, w, h); cx.fill(); cx.globalAlpha = 1;
+  txt(wbC.day.slice(0, 3), x + 48, y + h / 2 + 2, 30, '#fff', { lw: 5 });
+  cx.font = '34px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(hol || WE || SEA[wbC.season] || '', x + 108, y + h / 2 + 3);
+  if (wx && !hol) txt(wx.temp + '°', x + 158, y + h / 2 + 2, 26, '#ffd23f', { lw: 4 }); else cx.fillText(WE ? SEA[wbC.season] : '', x + 156, y + h / 2 + 3);
+  cx.restore();
+}
+// sing-along: Bolt plays/sings a song plan; lyric line shows in the bubble, he bounces on every note. callResponse = he sings a line, then "your turn".
+function startSong(id, opt) {
+  opt = opt || {}; const song = SONGS.SONGS[id]; if (!song || !window.SING) return false; const R = TK.rig;
+  micClose(); TK.conv = false; clearVoiceQ(); R.asleep = false; R.move = null;
+  const plan = SONGS.plan(song, { learn: !!opt.learn, callResponse: !!opt.callResponse });
+  TK.song = { id, plan, song };
+  SING.play(plan, { song, learn: !!opt.learn,
+    onStep: st => { TK.song && (TK.song.step = st); bubble = { text: (st.who === 'bolt' ? '' : '\u{1F3A4} ') + st.text, who: 'b', t0: now(), until: now() + (st.to - st.from) * 1000 + 300, tok: ++lineTok }; rigFace(R, st.who === 'bolt' ? 'sing' : 'listen', (st.to - st.from) * 1000); },
+    onNote: e => { R.antV += 5; R.sqV -= 1.5; if (TK.song) TK.song.pulse = now(); },
+    onEnd: () => { TK.song = null; if (scr === 'talk') { rigAct(R, 'cheer', 1.6, 'joy'); sfx('heart'); const e = ['sg_end_1', 'sg_end_2'].filter(c => CLIPS[c]); if (e.length) setTimeout(() => { if (scr === 'talk') say(e[Math.random() * e.length | 0], { interrupt: true, who: 'b' }); }, 500); } } });
+  rigAct(R, 'sing', 3, 'sing'); return true;
+}
+function stopSong() { if (window.SING) SING.stop(); TK.song = null; }
+window.startSong = startSong;
+// big picture cue for the current song line: bounces on every note
+const SONG_PIC = { bell: '🔔', sleigh: '🛷', cake: '🎂', balloon: '🎈', snow: '⛄', star: '⭐', tree: '🎄' };
+function drawSongCue() {
+  const s = TK.song; if (!s || !s.step) return; const e = SONG_PIC[s.step.pic]; if (!e) return;
+  const k = Math.max(0, 1 - (now() - (s.pulse || 0)) / 220), r = 70 * (1 + .25 * k);
+  cx.save(); cx.font = Math.round(r) + 'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.globalAlpha = s.step.who === 'child' ? .55 : 1; cx.fillText(e, VW - 150, VH * .42 - 30 * k); cx.restore();
+}
+function tapBoltGesture(kind) {
+  const R = TK.rig; lastInput = now();
+  if (R.asleep || voiceBusy()) { R.antV += 14; return; }
+  playReply(DIR.touch(kind));
+}
+window.tapBoltGesture = tapBoltGesture;
 // two big picture answers float either side of Bolt's head
 function choiceIcon(c, x, y, r) {
   const [kind, slot] = c;
@@ -597,16 +547,15 @@ function choiceIcon(c, x, y, r) {
 }
 function drawChoice(bx, T) {
   const ch = TK.choice; if (!ch) return;
-  const k = clamp((now() - ch.t0) / 350, 0, 1), s = easeBack(k);
-  ch.ch.forEach((c, i) => {
-    const x = 150 + Math.sin(T * 2.2 + i * 2) * 6, y = (i ? 445 : 205) + Math.sin(T * 3 + i * 2) * 8, r = 92 * s * (pressed('ch' + i) ? .92 : 1);
+  const k = clamp((now() - ch.t0) / 350, 0, 1), s = easeBack(k), n = ch.bt.length, cols = ['#5ad1ff', '#ffb347', '#9be564', '#ff7ac6'];
+  ch.bt.forEach((b, i) => {
+    const x = 150 + Math.sin(T * 2.2 + i * 2) * 6, y = (n === 2 ? (i ? 445 : 205) : 120 + i * (440 / Math.max(1, n - 1)) * (n > 4 ? .8 : 1)) + Math.sin(T * 3 + i * 2) * 8, r = (n > 3 ? 70 : 92) * s * (pressed('ch' + i) ? .92 : 1);
     if (r < 2) return;
-    glow(x, y, r * 1.9, i ? 'rgba(255,200,90,1)' : 'rgba(120,255,250,1)', .45 + .15 * Math.sin(T * 5 + i * 3));
-    glossBall(x, y, r, i ? '#ffb347' : '#5ad1ff', { rim: 'rgba(255,255,255,.95)' });
-    choiceIcon(c, x, y, r * .78);
+    glow(x, y, r * 1.9, i % 2 ? 'rgba(255,200,90,1)' : 'rgba(120,255,250,1)', .45 + .15 * Math.sin(T * 5 + i * 3));
+    glossBall(x, y, r, cols[i % 4], { rim: 'rgba(255,255,255,.95)' });
+    if (b.e) { cx.save(); cx.font = Math.round(r * .8) + 'px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(b.e, x, y + r * .05); cx.restore(); }
     BTN.push({ id: 'ch' + i, x, y, r: r + 12, cb: () => choiceTap(i) });
   });
-  txt('or', 150, 325, 34 * s, '#fff', { lw: 7 });
 }
 // the big round button on the right: hands-free = start talking / shows he is listening; hold mode = hold to talk
 function drawTalkButton(T) {
@@ -643,7 +592,7 @@ function dbgTick() {
   const rows = L.slice(-6).reverse().map(x => `<tr><td>${esc(x.heard || '∅')}</td><td>${esc(x.intent)}</td><td>${x.conf}</td><td>${x.react ?? '-'}</td><td>${x.endToVoice ?? '-'}</td><td>${x.how}</td></tr>`).join('');
   el.innerHTML = `<b>Bolt talk debug</b> · mode ${SV.talkMode || 'conv'} · engine <b>${ENG.state}</b> · mic ${MIC.on ? 'ON' : 'off'} · vosk ${VOSK.state}${botBusy() ? ' · <i>Bolt speaking: mic ignored</i>' : ''}<br>
   level ${ENG.db.toFixed(0)} dB ${bar((ENG.db + 70) / 3)}<br>floor ${ENG.floor.toFixed(0)} · on ${ENG.thrOn.toFixed(0)} · off ${ENG.thrOff.toFixed(0)} · wait ${ENG.o.hang}/${ENG.o.fastHang} ms<br>
-  hearing: <b>${esc(T && !T.answered ? T.partial || '…' : '')}</b> ${TK.choice ? '· waiting for: ' + TK.choice.ch.map(c => c.join(':')).join(' / ') : ''}<br>
+  hearing: <b>${esc(T && !T.answered ? T.partial || '…' : '')}</b> ${TK.choice ? '· waiting for: ' + TK.choice.bt.map(b => b.e).join(' / ') : ''}<br>
   avg react ${avg('react')} ms · avg reply ${avg('endToVoice')} ms (after the child stops)
   <table><tr><th>heard</th><th>intent</th><th>conf</th><th>react</th><th>reply</th><th>via</th></tr>${rows}</table>`;
 }

@@ -11,7 +11,7 @@ const SOON = [{ name: 'Dance Party', icon: 'music', col: '#ff7ac6' }, { name: 'T
 let WIN = null;
 function go(s, arg) {
   if (scr === 'talk' && s !== 'talk') leaveTalk(); else if (MIC.on) micClose();
-  scr = s; scrT = 0; BTN = []; FX.length = 0; CAM.slow = 1; CAM.slowT = 0; CAM.flash = 0; clearVoiceQ(); lastInput = now();
+  if (window.SING) SING.stop(); scr = s; scrT = 0; BTN = []; FX.length = 0; CAM.slow = 1; CAM.slowT = 0; CAM.flash = 0; clearVoiceQ(); lastInput = now();
   if (s === 'hub') enterHub();
   else if (s === 'talk') enterTalk();
   else if (s === 'custom') { music('space'); HUB.crig = BotRig(); rigAct(HUB.crig, 'wave', 1.5, 'joy'); say('n_pickcolor', { interrupt: true }); say('n_pickhat'); }
@@ -246,12 +246,33 @@ function drawWin(dt) {
   }
 }
 // ---------------- parent area (DOM, behind the hidden 3-second hold) ----------------
+// world settings in the parent corner (weather town, birthday, holiday list); WXN = the one opt-in network feature (Open-Meteo)
+const WXN = (() => { try { return WORLD.Weather(localStorage, EDITION.memKey.replace(/mem$/, 'wx'), window.fetch ? window.fetch.bind(window) : null, () => Date.now()); } catch (e) { return null; } })();
+window.WXN = WXN; setTimeout(() => { if (WXN && navigator.onLine !== false) WXN.refresh().catch(() => {}); }, 4000);
+function worldRefresh() { if (WXN && navigator.onLine !== false) WXN.refresh().catch(() => {}); }
+function worldUI() {
+  const bm = document.getElementById('pBm'), bd = document.getElementById('pBd'), hl = document.getElementById('pHol');
+  if (!bm.options.length) {
+    bm.add(new Option('Month', 0)); WORLD.MONTHS.forEach((m, i) => bm.add(new Option(m, i + 1)));
+    bd.add(new Option('Day', 0)); for (let d = 1; d <= 31; d++) bd.add(new Option(d, d));
+    for (const h of WORLD.HOL) { if (h.id === 'birthday') continue; const l = document.createElement('label'); l.style.cssText = 'font-weight:400;margin:2px 0';
+      l.innerHTML = '<input type="checkbox" data-h="' + h.id + '"> ' + h.name.replace(/^the /, ''); hl.appendChild(l); }
+  }
+  bm.value = SV.bday ? SV.bday[0] : 0; bd.value = SV.bday ? SV.bday[1] : 0;
+  hl.querySelectorAll('input').forEach(i => { const id = i.dataset.h, h = WORLD.HOL.find(x => x.id === id); i.checked = id in (SV.holi || {}) ? !!SV.holi[id] : !!h.on; });
+  let q = ''; try { q = JSON.parse(localStorage.getItem(EDITION.memKey.replace(/mem$/, 'wx')) || 'null'); q = q && q.q || ''; } catch (e) {} document.getElementById('pTown').value = q;
+}
+function worldSave() {
+  const m = +document.getElementById('pBm').value, d = +document.getElementById('pBd').value; SV.bday = m && d ? [m, d] : null;
+  SV.holi = {}; document.querySelectorAll('#pHol input').forEach(i => { SV.holi[i.dataset.h] = i.checked; });
+  if (WXN) { const q = document.getElementById('pTown').value; if (WXN.setPlace(q) || !q) worldRefresh(); }
+}
 function openParent() {
   const el = document.getElementById('parent'); el.style.display = 'flex';
   document.getElementById('pKid').value = SV.kid; document.getElementById('pNoAsk').checked = !!SV.noAsk; document.getElementById('pBot').value = SV.bot; document.getElementById('pAll').checked = !!SV.all;
   document.getElementById('pStats').textContent = 'Games played: ' + (SV.plays.gobble + SV.plays.rocket + SV.plays.hero) + ' · Power Core fills: ' + SV.fills + ' · Level: ' + LEVEL_NAMES[level()];
   document.getElementById('pMode').value = SV.talkMode || 'conv'; document.getElementById('pWait').value = SV.talkWait || 'normal'; document.getElementById('pDbg').checked = !!SV.debug;
-  musSeg();
+  musSeg(); worldUI();
   document.getElementById('pMic').textContent = 'Speech engine: ' + ({ idle: 'not loaded yet', loading: 'downloading (' + Math.round(VOSK.prog * 100) + '%)', ready: 'ready, works offline', failed: 'unavailable (' + VOSK.err + '); picture buttons still work' })[VOSK.state];
 }
 // parent corner "Music volume": custom segmented pills (no native controls); applies right away so a parent can hear it
@@ -263,7 +284,7 @@ function closeParent() {
   if (k && NAMEF.active) { NAMEF.active = false; NAMEF.step = ''; TK.choice = null; }
   SV.noAsk = document.getElementById('pNoAsk').checked; SV.kid = k; SV.bot = b || 'Bolt'; SV.all = document.getElementById('pAll').checked;
   const mode = document.getElementById('pMode').value; if (mode !== SV.talkMode && MIC.on) { micClose(); TK.conv = false; }
-  SV.talkMode = mode; SV.talkWait = document.getElementById('pWait').value; SV.debug = document.getElementById('pDbg').checked; save(); engCfg(); dbgShow(SV.debug); recEnsure();
+  worldSave(); SV.talkMode = mode; SV.talkWait = document.getElementById('pWait').value; SV.debug = document.getElementById('pDbg').checked; save(); engCfg(); dbgShow(SV.debug); recEnsure();
   document.getElementById('parent').style.display = 'none';
 }
 function forgetName() { SV.kid = ''; SV.nameAsks = 0; NAMEF.done = false; save(); document.getElementById('pKid').value = ''; recEnsure(); }
@@ -290,16 +311,21 @@ cv.addEventListener('pointerdown', e => {
   // a sleeping Bolt wakes on any tap (the mic button handles its own wake)
   if (scr === 'hub' && HUB.rig.asleep) { wake(); return; }
   if (scr === 'talk') rigLook(TK.rig, p.x - TK.bolt.x, p.y - (TK.bolt.y - 290 * TK.bolt.s), 1400);   // his eyes follow the child's finger
-  for (let k = BTN.length - 1; k >= 0; k--) { const b = BTN[k]; if (btnHit(b, p)) { ptr.set(e.pointerId, { b, t0: now(), done: false }); if (b.down) b.down(); return; } }
+  for (let k = BTN.length - 1; k >= 0; k--) { const b = BTN[k]; if (btnHit(b, p)) { ptr.set(e.pointerId, { b, t0: now(), done: false, p0: p, path: 0, last: p }); if (b.down) b.down(); return; } }
   if (GAME_INPUT[scr]) { ptr.set(e.pointerId, 'game'); GAME_INPUT[scr]('down', p); return; }
   if (scr === 'title') { sfx('pop'); go('hub'); }
 });
-cv.addEventListener('pointermove', e => { const v = ptr.get(e.pointerId); if (v === 'game' && GAME_INPUT[scr]) GAME_INPUT[scr]('move', vpt(e)); });
+cv.addEventListener('pointermove', e => { const v = ptr.get(e.pointerId); if (v && v.b && v.b.id === 'bolt') { const q = vpt(e); v.path += hyp(q.x - v.last.x, q.y - v.last.y); v.last = q; } if (v === 'game' && GAME_INPUT[scr]) GAME_INPUT[scr]('move', vpt(e)); });
 function pup(e) {
   const v = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (!v) return; const p = vpt(e);
   if (v === 'game') { if (GAME_INPUT[scr] && ![...ptr.values()].includes('game')) GAME_INPUT[scr]('up', p); return; }
   if (v.b.up) { v.b.up(); return; }
-  if (!v.b.hold && btnHit(v.b, p)) v.b.cb();
+  if (v.b.id === 'bolt' && scr === 'talk' && window.tapBoltGesture) {   // swipe = quick flick across him, drag = held and moved about
+    const dt = now() - v.t0, d = hyp(p.x - v.p0.x, p.y - v.p0.y);
+    if (d > 110 && dt < 450) { window.tapBoltGesture('swipe'); return; }
+    if (v.path > 90 && dt >= 450) { window.tapBoltGesture('drag'); return; }
+  }
+  if (!v.b.hold && btnHit(v.b, p)) v.b.cb(p);
 }
 cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
 for (const ev of ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'wheel']) document.addEventListener(ev, e => { if (e.target === cv && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -369,8 +395,8 @@ window.__bb = {
     hb: scr === 'hero' ? { state: HB.state, hp: HB.j.hp, t: +HB.t.toFixed(1) } : null,
     win: scr === 'win' ? { game: WIN.game, phase: WIN.phase, given: WIN.given, lvl: !!WIN.levelUp } : null }),
   go: (s, a) => { initAudio(); go(s, a); }, respond: k => respond(k, 'test'), simMic, startConv: () => startConv(true), micOff: () => { micClose(); TK.conv = false; },
-  talk: () => ({ cap: MIC.kind, eng: ENG.state, floor: ENG.floor, mic: MIC.on, conv: TK.conv, asleep: TK.rig.asleep, lat: TK.lat.slice(), heard: TK.heard.slice(), resp: (window.__resp || []).slice(), choice: TK.choice ? TK.choice.ch : null, mem: DLG.mem, busy: botBusy(), ignored: ENG.ignored, turn: TK.turn ? { partial: TK.turn.partial, answered: TK.turn.answered } : null, said: DLG.said.slice() }),
-  choiceTap, ask: k => askQuestion(k), dbg: on => dbgShow(on), tapBolt, rig: () => ({ move: TK.rig.move, listening: TK.rig.listening, face: TK.rig.face }), view: () => ({ ox, oy, sc, VW, VH }),
+  talk: () => ({ cap: MIC.kind, eng: ENG.state, floor: ENG.floor, mic: MIC.on, conv: TK.conv, asleep: TK.rig.asleep, lat: TK.lat.slice(), heard: TK.heard.slice(), resp: (window.__resp || []).slice(), choice: TK.choice ? TK.choice.bt : null, mem: MEM.data, busy: botBusy(), ignored: ENG.ignored, turn: TK.turn ? { partial: TK.turn.partial, answered: TK.turn.answered } : null, said: DLG.said.slice() }),
+  choiceTap, ask: k => playReply(DIR.gameInvite()), dbg: on => dbgShow(on), tapBolt, rig: () => ({ move: TK.rig.move, listening: TK.rig.listening, face: TK.rig.face }), view: () => ({ ox, oy, sc, VW, VH }),
   reset: () => { SV = JSON.parse(JSON.stringify(DEF)); save(); }, openParent, closeParent, music: () => musicInfo(), setMusic, ls: () => LS.lastText,
 };
 // ---------------- boot ----------------

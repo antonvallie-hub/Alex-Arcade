@@ -6,7 +6,7 @@ let ok = 0; const bad = [];
 for (const [t, exp] of P) {
   const r = B.classify(t, { kid: 'sam', bot: 'bolt' });
   const got = r.intent ? r.intent + (r.slot ? ':' + r.slot : '') : 'none';
-  const pass = got === exp || (exp === 'kid' && got === 'my_name') || (exp === 'my_name' && got === 'kid');
+  const pass = got === exp || (exp === 'numbers' && got.startsWith('numbers:')) || (exp === 'kid' && got === 'my_name') || (exp === 'my_name' && got === 'kid');
   if (pass) ok++; else bad.push([t, exp, got, r.tier]);
 }
 const rate = ok / P.length;

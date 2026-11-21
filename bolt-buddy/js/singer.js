@@ -4,7 +4,7 @@
 const SING = (() => {
   let cur = null;
   // instrument palette: [osc1 type, osc2 type, osc2 ratio, osc2 level, attack, decay seconds, sustain keep (0..1), vibrato Hz/depth]
-  const INST = { glock: ['sine', 'sine', 4, .4, .004, .5, .1], toypiano: ['square', 'triangle', 3, .15, .004, .35, .1], musicbox: ['sine', 'sine', 5.04, .3, .003, .7, .05], uke: ['triangle', 'sawtooth', 2, .12, .004, .3, .15],
+  const INST = { sub: ['sine', 'sine', 2, .04, .012, 1, .85], glock: ['sine', 'sine', 4, .4, .004, .5, .1], toypiano: ['square', 'triangle', 3, .15, .004, .35, .1], musicbox: ['sine', 'sine', 5.04, .3, .003, .7, .05], uke: ['triangle', 'sawtooth', 2, .12, .004, .3, .15],
     steel: ['sine', 'triangle', 2.76, .5, .006, .45, .2], banjo: ['sawtooth', 'square', 2, .1, .002, .22, .05], whistle: ['sine', 'sine', 2, .06, .05, 1, .9, 5, .012], kazoo: ['sawtooth', 'square', 2, .3, .02, 1, .8, 6, .02],
     bells: ['sine', 'sine', 3.5, .45, .003, .8, .2], marimba: ['sine', 'sine', 4, .2, .003, .28, .05], pad: ['triangle', 'sine', 2, .2, .15, 1, .8], pluck: ['triangle', 'sine', 2, .1, .003, .25, .1], chime: ['sine', 'sine', 2.4, .3, .004, .9, .1], synth: ['square', 'sawtooth', 1.005, .3, .02, .6, .5] };
   function note(out, t, dur, f, vol, inst) {
@@ -64,18 +64,52 @@ const SING = (() => {
       }
     }
   }
+  // modern kid-pop layer for every non-hip-hop song: layered kick+clap, sub, sidechain-pumped power-chord pad, off-beat hats, bright pluck arp, chop blips, fills + risers into sections
+  function pop(out, t0, spb, beats, nBars, C, rootHz, pad, mix) {
+    const sx = spb / 4, f0 = rootHz, ch = [1, 1.5, 2, 3], lofi = mix === 'lofi';
+    const pan = (x) => { if (!AC.createStereoPanner) return out; const p = AC.createStereoPanner(); p.pan.value = x; p.connect(out); return p; };
+    const L = pan(-.35), R = pan(.35);
+    const duck = (t, depth) => { pad.gain.setValueAtTime(depth, t); pad.gain.linearRampToValueAtTime(1, t + spb * .55); };
+    for (let bar = 0; bar < nBars; bar++) {
+      const tb = t0 + bar * beats * spb, last = bar % 4 === 3, first = bar % 4 === 0 && bar > 0, ci = Math.floor(bar / 2) % 2;
+      const root = ci ? f0 * 1.335 : f0; // alternate I - IV
+      if (bar % 2 === 0 || bar === 0) ch.forEach((m, j) => { const o = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter(); o.type = lofi ? 'triangle' : 'sawtooth'; o.frequency.value = root * m * 2 * (j % 2 ? 1.004 : .996); fl.type = 'lowpass'; fl.frequency.value = lofi ? 700 : 1500; g.gain.setValueAtTime(0, tb); g.gain.linearRampToValueAtTime(lofi ? .05 : .035, tb + .06); g.gain.linearRampToValueAtTime(0, tb + beats * spb * 2); o.connect(fl); fl.connect(g); g.connect(pad); o.start(tb); o.stop(tb + beats * spb * 2 + .05); });
+      if (lofi) { // soft rim on 2 + brushed hat + vinyl crackle, no kick
+        const t2 = tb + spb; snare(out, t2, .05, true); for (let i = 0; i < beats * 2; i++) hat(out, tb + i * spb / 2 + (i % 2 ? sx * .4 : 0), .018, false);
+        for (let i = 0; i < 9; i++) shaker(out, tb + Math.random() * beats * spb, .012);
+        continue;
+      }
+      if (first) { hat(out, tb, .22, true); snare(out, tb, .12, true); } // crash into the new section
+      if (last) riser(out, tb, beats * spb, .1);
+      for (let s = 0; s < beats * 4; s += 1) {
+        const t = tb + s * sx + (s % 2 && /swing|bounce/.test(C.feel) ? sx * .3 : 0), d = s % 4 === 0 ? s / 4 : -1, k = beats === 4 ? (s === 0 || s === 8 || (bar % 2 && s === 6) || (s === 10 && bar % 2 === 0)) : (s === 0 || (bar % 2 && s === 7));
+        const cl = beats === 4 ? (s === 4 || s === 12) : (s === 4 || (beats === 3 && s === 8 && !(last)));
+        if (k) { kick(out, t, .5); kick(out, t, .18); e808(out, t, spb * .5, f0 * 2 > 100 ? f0 : f0 * 2, .3); duck(t, .25); }
+        if (cl && !(last && s >= beats * 4 - 4)) { snare(out, t, .2, true); snare(out, t + .004, .1, false); }
+        if (s % 2 === 0) hat(out, t + (s % 4 === 2 ? 0 : 0), s % 4 === 2 ? .06 : .03, s === beats * 4 - 2 && bar % 2 === 1);
+        if (s % 2 === 0) { const arp = [2, 3, 4, 3][(s / 2 | 0) % 4] * root * 2, pn = ((s / 2 | 0) % 2) ? R : L; note(pn, t, spb * .22, arp, .045, 'pluck'); }
+        if (last && s >= beats * 4 - 6 && s % 2 === 0) snare(out, t, .06 + (s - (beats * 4 - 6)) * .03, false); // snare-roll fill
+        if (beats === 4 && bar % 2 === 1 && s === 13) note(R, t, .09, root * 8, .05, 'chime'), note(L, t + sx * .5, .07, root * 12, .035, 'chime'); // vocal-chop style blips
+      }
+      note(out, tb, spb * (beats * .9), f0, .2, 'sub'); if (beats === 4 && bar % 2) note(out, tb + spb * 2.5, spb * .4, f0 * 1.5, .14, 'sub');
+    }
+  }
   function play(plan, o) {
     o = o || {}; if (!AC || !sfxG) { o.onEnd && o.onEnd(); return { stop() {} }; }
-    SING.stop(); const out = AC.createGain(); out.gain.value = 1.7; const lim = AC.createDynamicsCompressor(); lim.threshold.value = -16; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = .003; lim.release.value = .15; out.connect(lim); lim.connect(sfxG);
+    SING.stop(); const out = AC.createGain(); out.gain.value = .7; const glue = AC.createDynamicsCompressor(); glue.threshold.value = -24; glue.knee.value = 12; glue.ratio.value = 3; glue.attack.value = .012; glue.release.value = .14; const lim = AC.createDynamicsCompressor(); lim.threshold.value = -16; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = .003; lim.release.value = .15; const trim = AC.createGain(); trim.gain.value = .65; out.connect(glue); glue.connect(lim); lim.connect(trim); trim.connect(sfxG);
+    let rev = null; try { const n = Math.floor(AC.sampleRate * 1.1), ib = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); } rev = AC.createConvolver(); rev.buffer = ib; const rg = AC.createGain(); rg.gain.value = .22; rev.connect(rg); rg.connect(glue); } catch (e) { rev = null; }
+    const pad = AC.createGain(); pad.gain.value = 1; pad.connect(out); if (rev) pad.connect(rev);
+    const lead = AC.createGain(); lead.gain.value = 1; lead.connect(out); if (rev) lead.connect(rev); try { const dl = AC.createDelay(1), fb = AC.createGain(), dp = AC.createStereoPanner(); dl.delayTime.value = 60 / (o.song ? o.song.bpm : 100) * .75; fb.gain.value = .28; dp.pan.value = .55; lead.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dp); dp.connect(out); } catch (e) {}
     const t0 = AC.currentTime + .25, song = o.song, spb = 60 / song.bpm * (o.learn ? 1.6 : 1), timers = [];
     const root = song.phrases[0].notes[0][0], C = song.card || { inst: ['bells', 'pluck', 'shaker'], feel: 'straight', meter: '4/4', shift: 0 }, k = Math.pow(2, (C.shift || 0) / 12);
     for (const st of plan.steps) {
-      if (st.who === 'bolt') for (const e of st.events) if (e.hz) note(out, t0 + e.t, e.dur, e.hz, .22, C.inst[0]);
+      if (st.who === 'bolt') for (const e of st.events) if (e.hz) note(lead, t0 + e.t, e.dur, e.hz, .22, C.inst[0]);
       timers.push([st.from, () => o.onStep && o.onStep(st)]);
       for (const e of st.events) timers.push([e.t, () => o.onNote && o.onNote(e, st)]);
     }
     const perc = C.inst[2], sw = /swing|bounce/.test(C.feel) ? .3 * .5 * spb : 0, rootHz = SONGS.hz(root.replace(/\d/, '2')) * k;
     if (C.hip) hiphop(out, t0, spb, song.beats, Math.floor(plan.total / spb / song.beats), C, rootHz);
+    else if (C.modern !== false) pop(out, t0, spb, song.beats, Math.floor(plan.total / spb / song.beats), C, rootHz, pad, song.id === 'breathe' ? 'lofi' : 'pop');
     else for (let b = 0, n = Math.floor(plan.total / spb); b < n; b++) {
       const bar = b % song.beats === 0, tt = t0 + b * spb;
       if (perc !== 'none') { // percussion by instrument; march = snare on the beat, shaker/drip on the off-beat

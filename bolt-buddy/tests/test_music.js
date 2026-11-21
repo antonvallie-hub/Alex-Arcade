@@ -22,6 +22,17 @@ ok('mini-games lowered moderately (3-8 dB)', db(low.game / OLD.base) <= -3 && db
 ok('Off is silent everywhere', Object.values(LV.off).every(v => v === 0));
 ok('Medium louder than Low but still under v2.0', med.talk > low.talk && med.game > low.game && med.talk < OLD.talkConv && med.game <= OLD.base);
 
+// --- Anton 02:09: no background music; only while singing/dancing ---
+{
+  const calls = []; const M = { play: n => calls.push(n), stop: () => calls.push('stop') };
+  const body = src.match(/function music\(name, o\) \{[^\n]*\}/)[0];
+  const f = new Function('M', 'calls', body.replace(/^function music/, 'let wantMusic; return function music') + '');
+  const music = f(M, calls);
+  music('space'); music('gobble'); music('boss');
+  ok('talk/game/menu music() calls never play a track', calls.every(c => c === 'stop'), JSON.stringify(calls));
+  calls.length = 0; music('bolt-dance', { dance: true }); music('x', { song: true });
+  ok('music plays only when asked for a song or dance', calls.length === 2 && calls[0] === 'bolt-dance', JSON.stringify(calls));
+}
 // --- VAD with music leaking into the mic ---
 // gainAt(t): music bus gain over time; returns onsets/endpoints from the real TurnEngine
 function sim(ms, gainAt, extra) {

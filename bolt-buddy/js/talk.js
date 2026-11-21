@@ -515,7 +515,7 @@ function startSong(id, opt) {
 function stopSong() { if (window.SING) SING.stop(); TK.song = null; }
 window.startSong = startSong;
 // big picture cue for the current song line: bounces on every note
-const SONG_PIC = { bell: '🔔', sleigh: '🛷', cake: '🎂', balloon: '🎈', snow: '⛄', star: '⭐', tree: '🎄' };
+const SONG_PIC = { bell: '🔔', sleigh: '🛷', cake: '🎂', balloon: '🎈', snow: '⛄', star: '⭐', tree: '🎄', tooth: '🦷', sparkle: '✨', toy: '🧸', heart: '💖', flower: '🌸', candle: '🕯️' };
 function drawSongCue() {
   const s = TK.song; if (!s || !s.step) return; const e = SONG_PIC[s.step.pic]; if (!e) return;
   const k = Math.max(0, 1 - (now() - (s.pulse || 0)) / 220), r = 70 * (1 + .25 * k);

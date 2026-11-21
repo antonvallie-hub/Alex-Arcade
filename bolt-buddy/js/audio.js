@@ -48,7 +48,8 @@ function musicTick(duck) {
   }
 }
 function musicInfo() { return { setting: musSetting(), scene: MZ.scene, duck: MZ.duck, target: +(MZ.lv * MZ.dk).toFixed(4), targetDb: toDb(MZ.lv * MZ.dk), scene_gain: musG ? +musG.gain.value.toFixed(4) : null, duck_gain: musDuckG ? +musDuckG.gain.value.toFixed(4) : null, now_gain: musG ? +(musG.gain.value * musDuckG.gain.value).toFixed(4) : null, now_db: musG ? toDb(musG.gain.value * musDuckG.gain.value) : null, log: MZ.log.slice(-20) }; }
-function music(name) { wantMusic = name; if (M) { if (name) M.play(name, { fade: 1.2 }); else M.stop(1); } }
+// Anton 02:09: NO background music. Music plays ONLY while Bolt sings or dances: music(name, {song:true}) (dance party). Every other call is ignored.
+function music(name, o) { if (name && !(o && (o.song || o.dance))) name = null; wantMusic = name; if (M) { if (name) M.play(name, { fade: 1.2 }); else M.stop(1); } }
 let NB = null;
 function noiseBuf() { if (NB) return NB; const b = AC.createBuffer(1, AC.sampleRate * 1.5, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return NB = b; }
 function tone(type, f0, f1, dur, vol, t0, dest) {

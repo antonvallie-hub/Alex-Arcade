@@ -113,7 +113,7 @@
     const isNo = c => c && c.intent === 'no';
     const WANTS_OUT = new Set(['stop', 'bye', 'sleep', 'tired']);
     const FEEL = new Set(['happy', 'sad', 'mad', 'scared', 'hungry', 'tired']);
-    const ACTION = new Set(['dance', 'sing', 'song_jingle', 'song_birthday', 'jump', 'rocket', 'game', 'whereru', 'name_q', 'howold', 'knock', 'affection']);
+    const ACTION = new Set(['dance', 'sing', 'song_jingle', 'song_birthday', 'song_teeth', 'song_cleanup', 'song_nice', 'song_breathe', 'song_snowbot', 'song_santa', 'jump', 'rocket', 'game', 'whereru', 'name_q', 'howold', 'knock', 'affection']);
     // ---------------- main entry ----------------
     D.onHeard = (c, raw) => {
       c = c || { intent: null }; D.turns++; D.sinceQ++;
@@ -255,7 +255,7 @@
           if (env.hasSong && env.hasSong(sid)) return Object.assign(R(okClip(sid === 'jingle' ? 'sg_jingle_intro' : 'sg_bday_intro') ? (sid === 'jingle' ? 'sg_jingle_intro' : 'sg_bday_intro') : choose('sing'), { move: 'sing', dur: 2.8, face: 'sing', fx: 'notes' }), { song: sid });
           return R(choose('sing'), { move: 'sing', dur: 2.8, face: 'sing', fx: 'notes' }); }
         case 'sing': { const w = env.world && env.world(); let sid = (w && w.sing && w.sing.sing) || null;     // in season (or on the birthday) Bolt sings a real song
-          if (sid && env.hasSong && env.hasSong(sid)) { if (sid === 'jingle' && env.hasSong('deck') && rng() < .4) sid = 'deck'; return Object.assign(R(okClip('sg_sing_intro') ? 'sg_sing_intro' : choose('sing'), { move: 'sing', dur: 2.8, face: 'sing', fx: 'notes' }), { song: sid }); } }
+          if (sid && env.hasSong && env.hasSong(sid)) { if (sid === 'jingle') { const a = ['deck', 'santa', 'jingle'].filter(x => env.hasSong(x)); if (rng() < .4 && a.length) sid = a[Math.floor(rng() * a.length)]; } return Object.assign(R(okClip('sg_sing_intro') ? 'sg_sing_intro' : choose('sing'), { move: 'sing', dur: 2.8, face: 'sing', fx: 'notes' }), { song: sid }); } }
         // falls through to the plain sing reply
         case 'sing_plain': return withHook(R(choose('sing'), { move: pick(['sing', 'sing', 'robot']), dur: 2.8, face: pick(['sing', 'whistle']), fx: 'notes' }), 'sing', .4);
         case 'jump': return R(choose('jump'), { move: pick(['hop', 'backflip', 'hop']), dur: 1.2, face: pick(['joy', 'star']), fx: 'boing' });
@@ -263,8 +263,10 @@
         case 'funny': return funnyReply();
         case 'knock': return startGame('knock');
         case 'happy': return withHook(R(choose('happy'), { move: pick(['spinHappy', 'dance']), dur: 1.6, face: 'joy', fx: 'stars' }), 'happy', .5);
-        case 'sad': return sadReply();
-        case 'mad': return R(choose('mad'), { move: 'stomp', dur: 1.8, face: 'determined', then: () => D.env_do && D.env_do({ move: 'stretch', dur: 1.4, face: 'happy' }) });
+        case 'song_teeth': case 'song_cleanup': case 'song_nice': case 'song_breathe': case 'song_snowbot': case 'song_santa': { const sid = { song_teeth: 'teeth', song_cleanup: 'cleanup', song_nice: 'nice', song_breathe: 'breathe', song_snowbot: 'snowbot', song_santa: 'santa' }[k];
+          return Object.assign(R(okClip('sg_sing_intro') ? 'sg_sing_intro' : choose('sing'), { move: sid === 'breathe' ? 'nod' : 'sing', dur: 2.4, face: sid === 'breathe' ? 'love' : 'sing', fx: 'notes' }), env.hasSong && env.hasSong(sid) ? { song: sid } : {}); }
+        case 'sad': { const r = sadReply(); if (r && env.hasSong && env.hasSong('breathe') && !r.song && rng() < .5) r.song = 'breathe'; return r; }
+        case 'mad': { const r = R(choose('mad'), { move: 'stomp', dur: 1.8, face: 'determined', then: () => D.env_do && D.env_do({ move: 'stretch', dur: 1.4, face: 'happy' }) }); if (env.hasSong && env.hasSong('breathe')) { r.song = 'breathe'; r.then = null; } return r; }
         case 'scared': return R(choose('scared'), { move: 'brave', dur: 2, face: 'determined', fx: 'sparkle' });
         case 'hurt': return R(choose('hurt'), { move: 'hug', dur: 2.2, face: 'love', fx: 'love' });
         case 'miss': return R(choose('miss'), { move: 'hug', dur: 2.4, face: 'love', fx: 'love' });

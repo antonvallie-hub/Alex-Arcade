@@ -140,11 +140,17 @@ for (const g of Dialog({ rng: Math.random, clips: CL, isBolt: () => true, kid: (
   E.world = null; D2 = Dialog(E); ok('worldClip null without world', D2.worldClip() === null);
   for (const k of Object.keys(CL)) delete CL[k]; Object.assign(CL, saved);
 }
+{ // helper songs (release 1)
+  const E = { rng: mulberry(3), now: () => 1, mem: MEMORY.create(store(), 'k:h'), kid: () => 'Mia', isBolt: () => true, clips: CL, edClips: () => [], ttsReady: () => true, hour: () => 10, ed: ED, date: () => 1,
+    world: () => ({ next: null, season: 'summer', dow: 1, weather: null, sing: null }), hasSong: id => true };
+  const H = Dialog(E); H.startSession(1);
+  for (const [t, id] of [['song_teeth', 'teeth'], ['song_cleanup', 'cleanup'], ['song_nice', 'nice'], ['song_breathe', 'breathe'], ['song_snowbot', 'snowbot'], ['song_santa', 'santa'], ['mad', 'breathe']]) { const r = H.reply(t); ok('helper song ' + t, r && r.song === id, JSON.stringify(r && Object.keys(r))); }
+}
 { // in season, 'sing' launches a real song
   const E = { rng: mulberry(7), now: () => 1, mem: MEMORY.create(store(), 'k:s'), kid: () => 'Mia', isBolt: () => true, clips: CL, edClips: () => [], ttsReady: () => true, hour: () => 10, ed: ED, date: () => 1,
     world: () => ({ next: null, season: 'winter', dow: 1, weather: null, sing: { id: 'christmas', sing: 'jingle' } }), hasSong: id => id === 'jingle' || id === 'deck' };
   const D3 = Dialog(E); D3.startSession(1); const r = D3.reply('sing');
-  ok('in-season sing starts the song', r && ['jingle', 'deck'].includes(r.song), JSON.stringify(r && Object.keys(r)));
+  ok('in-season sing starts the song', r && ['jingle', 'deck', 'santa'].includes(r.song), JSON.stringify(r && Object.keys(r)));
   E.world = () => ({ next: null, season: 'summer', dow: 1, weather: null, sing: null }); const D4 = Dialog(E); D4.startSession(1);
   const r2 = D4.reply('sing'); ok('out of season sing = plain', r2 && !r2.song);
 }

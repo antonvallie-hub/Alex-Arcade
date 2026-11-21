@@ -507,10 +507,10 @@ function startSong(id, opt) {
   const plan = SONGS.plan(song, { learn: !!opt.learn, callResponse: !!opt.callResponse });
   TK.song = { id, plan, song };
   SING.play(plan, { song, learn: !!opt.learn,
-    onStep: st => { TK.song && (TK.song.step = st); bubble = { text: (st.who === 'bolt' ? '' : '\u{1F3A4} ') + st.text, who: 'b', t0: now(), until: now() + (st.to - st.from) * 1000 + 300, tok: ++lineTok }; rigFace(R, st.who === 'bolt' ? 'sing' : 'listen', (st.to - st.from) * 1000); },
-    onNote: e => { R.antV += 5; R.sqV -= 1.5; if (TK.song) TK.song.pulse = now(); },
+    onStep: st => { TK.song && (TK.song.step = st); bubble = { text: (st.who === 'bolt' ? '' : '\u{1F3A4} ') + st.text, who: 'b', t0: now(), until: now() + (st.to - st.from) * 1000 + 300, tok: ++lineTok }; rigFace(R, st.who !== 'bolt' ? 'listen' : id === 'breathe' ? 'love' : 'sing', (st.to - st.from) * 1000); },
+    onNote: e => { if (id === 'breathe') { R.sqV -= .5; R.antV += 1.5; } else { R.antV += 5; R.sqV -= 1.5; } if (TK.song) TK.song.pulse = now(); },
     onEnd: () => { TK.song = null; if (scr === 'talk') { rigAct(R, 'cheer', 1.6, 'joy'); sfx('heart'); const e = ['sg_end_1', 'sg_end_2'].filter(c => CLIPS[c]); if (e.length) setTimeout(() => { if (scr === 'talk') say(e[Math.random() * e.length | 0], { interrupt: true, who: 'b' }); }, 500); } } });
-  rigAct(R, 'sing', 3, 'sing'); return true;
+  rigAct(R, id === 'breathe' ? 'nod' : 'sing', 3, id === 'breathe' ? 'love' : 'sing'); return true;
 }
 function stopSong() { if (window.SING) SING.stop(); TK.song = null; }
 window.startSong = startSong;

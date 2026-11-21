@@ -411,5 +411,28 @@
   "sg_end_1": "You sing so well! Beep beep hooray!",
   "sg_end_2": "That was beautiful! I love singing with you!",
   "sg_learn": "Let's sing it nice and slow."
+ },
+ "feelings": {
+  "lo_1": "Oh, I'm right here with you. You're not alone. Robot hug!",
+  "lo_2": "I'm your friend, and I want to play with you! Beep boop!",
+  "lo_3": "Feeling lonely is okay. Let's breathe together, and then maybe ask a grown-up for a cuddle.",
+  "ft_1": "That is tricky! It's okay to feel stuck. Let's take a big breath.",
+  "ft_2": "Hard things take practice. Let's try one tiny step. You can do it!",
+  "ft_3": "Oh, that's frustrating! Even robots get stuck. Let's try again, nice and slow.",
+  "jl_1": "Oh no, that makes you sad. Take a big breath. Then tell a grown-up, okay?",
+  "jl_2": "It's hard when we want our toy. Use your words, and a grown-up can help.",
+  "jl_3": "I know. Taking turns is tricky. Want to sing the play nice song?",
+  "em_1": "It's okay! Everybody makes mistakes. Even robots. You're not bad. You're learning!",
+  "em_2": "Oopsie! That's okay. You can say sorry and try again. I still think you're great!",
+  "em_3": "Mistakes help us grow. I'm proud of you for telling me. Robot hug!",
+  "pd_1": "Wow! You should be so proud! Beep beep hooray!",
+  "pd_2": "You did that! I'm so proud of you! High five!",
+  "pd_3": "Super duper! Look at you go! You make me so happy!",
+  "gu_1": "That's important. Please tell a grown-up you trust, right now. They will help you.",
+  "gu_2": "Thank you for telling me. Go find a grown-up you trust, and tell them. I'll be right here.",
+  "gu_3": "Let's get a grown-up to help. Go tell your mommy or daddy, okay? Hurry, hurry!",
+  "hu_gu": "Tell a grown-up! They can get you something yummy to eat or drink.",
+  "fe_br": "Let's breathe together. In... and out.",
+  "fe_sc": "I'm right here. You're safe. Let's take a big breath, and tell a grown-up too."
  }
 }

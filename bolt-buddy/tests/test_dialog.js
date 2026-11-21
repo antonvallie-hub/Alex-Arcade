@@ -146,6 +146,29 @@ for (const g of Dialog({ rng: Math.random, clips: CL, isBolt: () => true, kid: (
   const H = Dialog(E); H.startSession(1);
   for (const [t, id] of [['song_teeth', 'teeth'], ['song_cleanup', 'cleanup'], ['song_nice', 'nice'], ['song_breathe', 'breathe'], ['song_snowbot', 'snowbot'], ['song_santa', 'santa'], ['mad', 'breathe']]) { const r = H.reply(t); ok('helper song ' + t, r && r.song === id, JSON.stringify(r && Object.keys(r))); }
 }
+{ // tough moments: every phrasing is classified AND gets a short, warm answer from the right pool; hurt/hit/secret -> tell a grown-up
+  const PH = { mad: ['i hate this', 'im so angry', 'no fair'], sad: ['im upset', 'i want to cry', 'im crying'], scared: ['theres a monster', 'im afraid', 'im scared'],
+    hurt: ['i got hurt', 'ow', 'it hurts'], lonely: ['im lonely', 'nobody plays with me', 'i have no friends'], frustrated: ['i cant do it', 'its too hard', 'its not working'],
+    tired: ['im sleepy', 'i need a nap', 'i dont wanna'], bored: ['im bored', 'nothing to do', 'so bored'], jealous: ['he took my toy', 'thats mine', 'give it back'],
+    embarrassed: ['i messed up', 'im bad', 'oops i broke it'], grownup: ['she hit me', 'tell a secret', 'he hit me'], hungry: ['im hungry', 'im thirsty', 'i want water'],
+    proud: ['im proud', 'look what i made', 'i did it myself'], happy: ['im happy', 'im so excited', 'yay'] };
+  const POOLK = { grownup: 'grownup', hurt: 'hurt' };
+  for (const k in PH) for (const t of PH[k]) {
+    const E = { rng: mulberry(11), now: () => 1, mem: MEMORY.create(store(), 'k:f' + k), kid: () => 'Mia', isBolt: () => true, clips: CL, edClips: () => [], ttsReady: () => true, hour: () => 10, ed: ED, date: () => 1,
+      world: () => ({ next: null, season: 'summer', dow: 1, weather: null, sing: null }), hasSong: id => true };
+    const H = Dialog(E); H.startSession(1);
+    const c = B.classify(t); ok('feel intent ' + t + ' -> ' + k, c.intent === k, c.intent);
+    const r = H.reply(c.intent, c.slot, false, c);
+    ok('feel reply ' + t, r && (r.clip || r.say || r.clips || r.parts), r && Object.keys(r).join(','));
+    if (k === 'mad') ok('mad -> breathe song', r.song === 'breathe');
+  }
+  for (const t of ['she hit me', 'tell a secret', 'it hurts', 'i got hurt']) {   // the answer tells a grown-up (gu_/hp_ lines)
+    const E = { rng: mulberry(5), now: () => 1, mem: MEMORY.create(store(), 'k:g'), kid: () => 'Mia', isBolt: () => true, clips: CL, edClips: () => [], ttsReady: () => true, hour: () => 10, ed: ED, date: () => 1, world: () => ({}), hasSong: () => true };
+    const H = Dialog(E); H.startSession(1); const c = B.classify(t); const r = H.reply(c.intent, c.slot, false, c);
+    const id = r && (r.clip || r.say || (r.clips && r.clips[0])); const txt = id && CL[id] && CL[id][0] || '';
+    ok('grown-up line for ' + t, /grown-up/i.test(txt), id + ' ' + txt);
+  }
+}
 { // in season, 'sing' launches a real song
   const E = { rng: mulberry(7), now: () => 1, mem: MEMORY.create(store(), 'k:s'), kid: () => 'Mia', isBolt: () => true, clips: CL, edClips: () => [], ttsReady: () => true, hour: () => 10, ed: ED, date: () => 1,
     world: () => ({ next: null, season: 'winter', dow: 1, weather: null, sing: { id: 'christmas', sing: 'jingle' } }), hasSong: id => id === 'jingle' || id === 'deck' };

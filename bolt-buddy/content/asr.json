@@ -2296,5 +2296,131 @@
 "got": "Let's sing it nice and slow.",
 "ratio": 1.0,
 "ok": true
+},
+"lo_1": {
+"want": "Oh, I'm right here with you. You're not alone. Robot hug!",
+"got": "Oh, I'm right here with you. You're not alone robot hug",
+"ratio": 1.0,
+"ok": true
+},
+"lo_2": {
+"want": "I'm your friend, and I want to play with you! Beep boop!",
+"got": "I'm your friend and I want to play with you. Be a boop.",
+"ratio": 0.96,
+"ok": true
+},
+"lo_3": {
+"want": "Feeling lonely is okay. Let's breathe together, and then maybe ask a grown-up for a cuddle.",
+"got": "Feeling lonely is okay. Let's breathe together and then maybe ask a grown-up for a cuddle.",
+"ratio": 1.0,
+"ok": true
+},
+"ft_1": {
+"want": "That is tricky! It's okay to feel stuck. Let's take a big breath.",
+"got": "That is tricky. It's okay to feel stuck. Let's take a big breath.",
+"ratio": 1.0,
+"ok": true
+},
+"ft_2": {
+"want": "Hard things take practice. Let's try one tiny step. You can do it!",
+"got": "Our things take practice. Let's try one tiny step. You can do it.",
+"ratio": 0.95,
+"ok": true
+},
+"ft_3": {
+"want": "Oh, that's frustrating! Even robots get stuck. Let's try again, nice and slow.",
+"got": "Oh, that's frustrating. Even robots get stuck. Let's try again nice and slow.",
+"ratio": 1.0,
+"ok": true
+},
+"jl_1": {
+"want": "Oh no, that makes you sad. Take a big breath. Then tell a grown-up, okay?",
+"got": "Oh no that makes you sad, take a big breath, then tell a grown up okay.",
+"ratio": 1.0,
+"ok": true
+},
+"jl_2": {
+"want": "It's hard when we want our toy. Use your words, and a grown-up can help.",
+"got": "It's hard when we want our tie. Use your words and a grown-up can help.",
+"ratio": 0.96,
+"ok": true
+},
+"jl_3": {
+"want": "I know. Taking turns is tricky. Want to sing the play nice song?",
+"got": "I know, taking turns is tricky, wanna see the play nice song.",
+"ratio": 0.9,
+"ok": true
+},
+"em_1": {
+"want": "It's okay! Everybody makes mistakes. Even robots. You're not bad. You're learning!",
+"got": "It's okay, everybody makes mistakes, even robots, you're not bad, you're learning.",
+"ratio": 1.0,
+"ok": true
+},
+"em_2": {
+"want": "Oopsie! That's okay. You can say sorry and try again. I still think you're great!",
+"got": "Oopsie, that's okay. You can say sorry and try again. I still think you're great.",
+"ratio": 1.0,
+"ok": true
+},
+"em_3": {
+"want": "Mistakes help us grow. I'm proud of you for telling me. Robot hug!",
+"got": "Mistakes help us grow. I'm proud of you for telling me. Robot hug.",
+"ratio": 1.0,
+"ok": true
+},
+"pd_1": {
+"want": "Wow! You should be so proud! Beep beep hooray!",
+"got": "Wow, you should be so proud, be-be-par-ay.",
+"ratio": 0.86,
+"ok": true
+},
+"pd_2": {
+"want": "You did that! I'm so proud of you! High five!",
+"got": "He did that, I'm so proud of you, high five.",
+"ratio": 0.92,
+"ok": true
+},
+"pd_3": {
+"want": "Super duper! Look at you go! You make me so happy!",
+"got": "Super duper. Look at you go. You make me so happy.",
+"ratio": 1.0,
+"ok": true
+},
+"gu_1": {
+"want": "That's important. Please tell a grown-up you trust, right now. They will help you.",
+"got": "That's important. Please tell a grown-up you trust right now. It will help you.",
+"ratio": 0.97,
+"ok": true
+},
+"gu_2": {
+"want": "Thank you for telling me. Go find a grown-up you trust, and tell them. I'll be right here.",
+"got": "Thank you for telling me. Go find a grown-up you trust and tell them. I'll be right here.",
+"ratio": 1.0,
+"ok": true
+},
+"gu_3": {
+"want": "Let's get a grown-up to help. Go tell your mommy or daddy, okay? Hurry, hurry!",
+"got": "Let's get a grown up to help. Go tell your mommy or daddy okay. Hurry, hurry.",
+"ratio": 1.0,
+"ok": true
+},
+"hu_gu": {
+"want": "Tell a grown-up! They can get you something yummy to eat or drink.",
+"got": "Tell a grown-up, they can get you something yummy to eat or drink.",
+"ratio": 1.0,
+"ok": true
+},
+"fe_br": {
+"want": "Let's breathe together. In... and out.",
+"got": "Let's breathe together, in and out.",
+"ratio": 1.0,
+"ok": true
+},
+"fe_sc": {
+"want": "I'm right here. You're safe. Let's take a big breath, and tell a grown-up too.",
+"got": "I'm right here. You're safe. Let's take a big breath and tell a grown-up to you",
+"ratio": 0.98,
+"ok": true
 }
 }

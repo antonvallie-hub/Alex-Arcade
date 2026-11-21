@@ -76,6 +76,7 @@
       tickle: ['b_tickle', 'b_boop', 'tk_3', 'tk_4', 'tk_5'], start: ['l_start_1', 'l_start_2', 'l_start_3', '@N:l_start_1', '@N:l_start_2'], wake: ['b_awake', '@N:b_awake', 'wk_1', 'wk_2', 'wk_3', 'wk_4', '@N:wk_1'],
       whereru: ['wr_1', 'wr_2', 'wr_3'], howold: ['ho_1', 'ho_2', 'ho_3'], howru: ['hr_1', 'hr_2', 'hr_3'], whatdoing: ['wd_1', 'wd_2', 'wd_3'], likeyes: ['yl_1', 'yl_2', 'yl_3'],
       again: ['ag_1', 'ag_2', 'ag_3'], stop: ['st_1', 'st_2', 'st_3'], maybe: ['mb_1', 'mb_2'], tired: ['ti_1', 'ti_2'], miss: ['ms_1', 'ms_2', 'ms_3'], hurt: ['hp_1', 'hp_2'], bored: ['bd_1', 'bd_2'],
+      lonely: ['lo_1', 'lo_2', 'lo_3'], frustrated: ['ft_1', 'ft_2', 'ft_3'], jealous: ['jl_1', 'jl_2', 'jl_3'], embarrassed: ['em_1', 'em_2', 'em_3'], proud: ['pd_1', 'pd_2', 'pd_3'], grownup: ['gu_1', 'gu_2', 'gu_3'],
       hug: ['hg_1', 'hg_2'], remember: ['fr_1', 'fr_2'], antenna: ['ah_1', 'ah_2', 'ah_3', 'ah_4'], swipe: ['sw_1', 'sw_2', 'sw_3'], drag: ['dg_1', 'dg_2', 'dg_3'], nudge: ['ip_1', 'ip_2'],
       surprise: ['sp_s1', 'sp_s2', 'sp_s3', 'rg_secret', 'rg_dance', 'rg_clumsy', 'rg_star', 'rg_bubbles'],
       tm_morning: ['@N:tm_morning', 'tm_morning'], tm_afternoon: ['@N:tm_afternoon', 'tm_afternoon'], tm_evening: ['@N:tm_evening', 'tm_evening'], tm_bedtime: ['@N:tm_bedtime', 'tm_bedtime'], welcome: ['wb_1', 'wb_2', 'wb_3'],
@@ -112,7 +113,7 @@
     const isYes = c => c && (c.intent === 'yes' || c.intent === 'play' || c.intent === 'again' || c.intent === 'maybe' || c.intent === 'done');
     const isNo = c => c && c.intent === 'no';
     const WANTS_OUT = new Set(['stop', 'bye', 'sleep', 'tired']);
-    const FEEL = new Set(['happy', 'sad', 'mad', 'scared', 'hungry', 'tired']);
+    const FEEL = new Set(['happy', 'sad', 'mad', 'scared', 'hungry', 'tired', 'lonely', 'frustrated', 'jealous', 'embarrassed', 'proud']);
     const ACTION = new Set(['dance', 'sing', 'song_jingle', 'song_birthday', 'song_teeth', 'song_cleanup', 'song_nice', 'song_breathe', 'song_snowbot', 'song_santa', 'jump', 'rocket', 'game', 'whereru', 'name_q', 'howold', 'knock', 'affection']);
     // ---------------- main entry ----------------
     D.onHeard = (c, raw) => {
@@ -267,12 +268,18 @@
           return Object.assign(R(okClip('sg_sing_intro') ? 'sg_sing_intro' : choose('sing'), { move: sid === 'breathe' ? 'nod' : 'sing', dur: 2.4, face: sid === 'breathe' ? 'love' : 'sing', fx: 'notes' }), env.hasSong && env.hasSong(sid) ? { song: sid } : {}); }
         case 'sad': { const r = sadReply(); if (r && env.hasSong && env.hasSong('breathe') && !r.song && rng() < .5) r.song = 'breathe'; return r; }
         case 'mad': { const r = R(choose('mad'), { move: 'stomp', dur: 1.8, face: 'determined', then: () => D.env_do && D.env_do({ move: 'stretch', dur: 1.4, face: 'happy' }) }); if (env.hasSong && env.hasSong('breathe')) { r.song = 'breathe'; r.then = null; } return r; }
-        case 'scared': return R(choose('scared'), { move: 'brave', dur: 2, face: 'determined', fx: 'sparkle' });
-        case 'hurt': return R(choose('hurt'), { move: 'hug', dur: 2.2, face: 'love', fx: 'love' });
+        case 'scared': { const r = R(choose('scared'), { move: 'brave', dur: 2, face: 'determined', fx: 'sparkle' }); if (env.hasSong && env.hasSong('breathe') && rng() < .4) { r.song = 'breathe'; } return r; }
+        case 'hurt': return R(choose('hurt') || choose('grownup'), { move: 'hug', dur: 2.2, face: 'love', fx: 'love' });       // never medical advice: just "tell a grown-up"
+        case 'grownup': return R(choose('grownup') || choose('hurt'), { move: 'hug', dur: 2.4, face: 'love', fx: 'love' });
+        case 'lonely': return R(choose('lonely') || choose('miss'), { move: 'hug', dur: 2.4, face: 'love', fx: 'hearts' });
+        case 'frustrated': { const r = R(choose('frustrated') || choose('sad'), { move: 'nod', dur: 2, face: 'determined', fx: 'sparkle' }); if (env.hasSong && env.hasSong('breathe') && rng() < .5) r.song = 'breathe'; return r; }
+        case 'jealous': { const r = R(choose('jealous') || choose('sad'), { move: 'hug', dur: 2.2, face: 'love', fx: 'love' }); if (env.hasSong && env.hasSong('nice') && rng() < .35) r.song = 'nice'; return r; }
+        case 'embarrassed': return R(choose('embarrassed') || choose('sorry'), { move: 'hug', dur: 2.2, face: 'love', fx: 'hearts' });
+        case 'proud': return R(choose('proud') || choose('praise'), { move: pick(['spinHappy', 'dance', 'hop']), dur: 1.8, face: 'joy', fx: 'stars' });
         case 'miss': return R(choose('miss'), { move: 'hug', dur: 2.4, face: 'love', fx: 'love' });
         case 'tired': return tiredReply();
         case 'bored': { const r = R(choose('bored'), { move: 'hop', dur: 1.2, face: 'star', fx: 'sparkle' }); r.then = () => D.env_play(playPicker(true)); return r; }
-        case 'hungry': return withHook(R(choose('hungry'), { move: 'chomp', dur: 1.6, face: 'joy', fx: 'chomp' }), 'food', .5);
+        case 'hungry': { const r = R(choose('hungry'), { move: 'chomp', dur: 1.6, face: 'joy', fx: 'chomp' }); if (okClip('hu_gu')) r.then = () => D.env_play(R('hu_gu', { move: 'nod', dur: 2, face: 'love' })); else withHook(r, 'food', .5); return r; }
         case 'numbers': return countReply(c.num || (slot && +slot) || 0);
         case 'colors': return R(choose('colors'), { move: 'colors', dur: 2.4, face: 'star', fx: 'rainbow', then: () => maybeHook('color', .7) });
         case 'animals': return R(choose('animals'), { move: 'puppy', dur: 2.2, face: 'joy', fx: 'woof', then: () => maybeHook('animal', .7) });

@@ -19,9 +19,54 @@ const SING = (() => {
     const s = AC.createBufferSource(); s.buffer = noiseBuf(); const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6000; const g = AC.createGain();
     g.gain.setValueAtTime(v || .05, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + .09);
   }
+  // ---- hip-hop kit (all synthesized): 808 sub (sine + pitch glide + soft saturation), boom-bap kick, snare/clap (noise + body), swung hats + rolls, riser/drop
+  let SAT = null; const sat = () => SAT || (SAT = (() => { const c = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; c[i] = Math.tanh(x * 2.2) / Math.tanh(2.2); } return c; })());
+  function e808(out, t, dur, f, vol) {
+    const o = AC.createOscillator(), g = AC.createGain(), ws = AC.createWaveShaper(); ws.curve = sat(); o.type = 'sine';
+    o.frequency.setValueAtTime(f * 2.2, t); o.frequency.exponentialRampToValueAtTime(f, t + .07); o.frequency.exponentialRampToValueAtTime(f * .94, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(vol * .5, t + dur * .6); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(ws); ws.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .02);
+  }
+  function kick(out, t, vol) {
+    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(48, t + .09);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .26); o.connect(g); g.connect(out); o.start(t); o.stop(t + .28);
+    const c = AC.createOscillator(), cg = AC.createGain(); c.type = 'square'; c.frequency.value = 900; cg.gain.setValueAtTime(vol * .12, t); cg.gain.exponentialRampToValueAtTime(.001, t + .012); c.connect(cg); cg.connect(out); c.start(t); c.stop(t + .02);
+  }
+  function snare(out, t, vol, clap) {
+    const s = AC.createBufferSource(); s.buffer = noiseBuf(); const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = clap ? 1500 : 2600; f.Q.value = .8; const g = AC.createGain();
+    if (clap) { [0, .011, .022].forEach(d => g.gain.setValueAtTime(vol, t + d)); g.gain.setValueAtTime(vol, t + .03); } else g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + (clap ? .16 : .18)); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + .2);
+    if (!clap) { const o = AC.createOscillator(), og = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(150, t + .08); og.gain.setValueAtTime(vol * .6, t); og.gain.exponentialRampToValueAtTime(.001, t + .1); o.connect(og); og.connect(out); o.start(t); o.stop(t + .12); }
+  }
+  function hat(out, t, v, open) {
+    const s = AC.createBufferSource(); s.buffer = noiseBuf(); const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7500; const g = AC.createGain();
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + (open ? .16 : .035)); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + (open ? .18 : .05));
+  }
+  function riser(out, t, dur, vol) {
+    const s = AC.createBufferSource(); s.buffer = noiseBuf(); const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(7000, t + dur); const g = AC.createGain();
+    g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * .95); g.gain.linearRampToValueAtTime(0, t + dur); s.connect(f); f.connect(g); g.connect(out); s.start(t, 0); s.stop(t + dur + .02);
+    const o = AC.createOscillator(), og = AC.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(1600, t + dur); og.gain.setValueAtTime(.001, t); og.gain.exponentialRampToValueAtTime(vol * .25, t + dur * .95); og.gain.linearRampToValueAtTime(0, t + dur); o.connect(og); og.connect(out); o.start(t); o.stop(t + dur + .02);
+  }
+  // groove for one song: boom-bap (kick 1 & the "and" of 3, snare/clap on 2 & 4), swung 16th hats, hat roll fills, optional drop (riser bar, silent last beat, big 808 + crash)
+  function hiphop(out, t0, spb, beats, nBars, C, rootHz) {
+    const sx = spb / 4, hh = C.hip === 'hybrid' ? .6 : 1, dropBar = C.drop ? Math.max(2, Math.round(nBars * .5)) : -1; let f0 = rootHz; while (f0 > 100) f0 /= 2; while (f0 < 45) f0 *= 2;
+    for (let bar = 0; bar < nBars; bar++) {
+      const tb = t0 + bar * beats * spb, pre = bar === dropBar - 1, silent = (s) => pre && s >= (beats - 1) * 4;
+      if (pre) riser(out, tb, beats * spb, .22);
+      if (bar === dropBar) { e808(out, tb, spb * 2, f0, .75); kick(out, tb, .9); snare(out, tb, .35, true); hat(out, tb, .2, true); }
+      for (let s = 0; s < beats * 4; s++) {
+        if (silent(s)) continue; const sw = (s % 2 ? sx * .32 * (C.feel === 'swing' || C.hip === 'hybrid' ? 1.4 : 1) : 0), t = tb + s * sx + sw, strong = s % 4 === 0;
+        const kk = s === 0 || (beats === 4 ? s === 10 || (bar % 2 && s === 7) : s === 7), sn = beats === 4 ? s === 4 || s === 12 : s === 4;
+        if (kk && bar !== dropBar) { kick(out, t, .55 * hh + .25); e808(out, t, kk && s === 0 ? spb * 1.6 : spb * .9, s === 10 || s === 7 ? f0 * 1.5 : f0, .5); }
+        if (sn) { snare(out, t, .32, (bar % 2) === 0 && C.hip !== 'hybrid'); if (bar % 2) snare(out, t, .16, true); }
+        hat(out, t, strong ? .09 : .045, s === beats * 4 - 2 && bar % 4 === 3);
+        if (s >= beats * 4 - 4 && s % 1 === 0 && bar % 4 === 3 && !pre) { const d = s - (beats * 4 - 4); if (d >= 2) hat(out, t + sx / 2, .05 + d * .015, false); } // hat roll: doubled 32nds into the bar line
+      }
+    }
+  }
   function play(plan, o) {
     o = o || {}; if (!AC || !sfxG) { o.onEnd && o.onEnd(); return { stop() {} }; }
-    SING.stop(); const out = AC.createGain(); out.gain.value = .9; out.connect(sfxG);
+    SING.stop(); const out = AC.createGain(); out.gain.value = 1.7; const lim = AC.createDynamicsCompressor(); lim.threshold.value = -16; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = .003; lim.release.value = .15; out.connect(lim); lim.connect(sfxG);
     const t0 = AC.currentTime + .25, song = o.song, spb = 60 / song.bpm * (o.learn ? 1.6 : 1), timers = [];
     const root = song.phrases[0].notes[0][0], C = song.card || { inst: ['bells', 'pluck', 'shaker'], feel: 'straight', meter: '4/4', shift: 0 }, k = Math.pow(2, (C.shift || 0) / 12);
     for (const st of plan.steps) {
@@ -30,7 +75,8 @@ const SING = (() => {
       for (const e of st.events) timers.push([e.t, () => o.onNote && o.onNote(e, st)]);
     }
     const perc = C.inst[2], sw = /swing|bounce/.test(C.feel) ? .3 * .5 * spb : 0, rootHz = SONGS.hz(root.replace(/\d/, '2')) * k;
-    for (let b = 0, n = Math.floor(plan.total / spb); b < n; b++) {
+    if (C.hip) hiphop(out, t0, spb, song.beats, Math.floor(plan.total / spb / song.beats), C, rootHz);
+    else for (let b = 0, n = Math.floor(plan.total / spb); b < n; b++) {
       const bar = b % song.beats === 0, tt = t0 + b * spb;
       if (perc !== 'none') { // percussion by instrument; march = snare on the beat, shaker/drip on the off-beat
         if (perc === 'snare') shaker(out, tt + (b % 2 ? 0 : 0), b % 2 ? .06 : .09); else if (perc === 'drip') { if (b % 3 === 1 || b % 3 === 2) note(out, tt + sw, .1, 1400 + (b % 3) * 300, .05, 'chime'); } else if (perc === 'sleighbells') { shaker(out, tt, .08); shaker(out, tt + spb / 2 + sw, .05); } else shaker(out, tt + spb / 2 + sw, .05);

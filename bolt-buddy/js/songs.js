@@ -104,14 +104,14 @@
     deck:     { key: 'F',  shift: 5,  bpm: 100, meter: '4/4', feel: 'march',    inst: ['toypiano', 'pluck', 'snare'], shape: 'descending' },
     birthday: { key: 'D',  shift: 2,  bpm: 92,  meter: '3/4', feel: 'waltz',    inst: ['musicbox', 'pad', 'chime'], shape: 'arch' },
     teeth:    { key: 'A',  shift: 9,  bpm: 108, meter: '4/4', feel: 'swing',    inst: ['uke', 'pluck', 'shaker'], shape: 'circling' },
-    cleanup:  { key: 'Eb', shift: 3,  bpm: 112, meter: '4/4', feel: 'march',    inst: ['steel', 'pluck', 'snare'], shape: 'stepwise-up' },
-    nice:     { key: 'Bb', shift: -2, bpm: 88,  meter: '4/4', feel: 'swing',    inst: ['banjo', 'pad', 'shaker'], shape: 'gentle-arch' },
+    cleanup:  { key: 'Eb', shift: 3,  bpm: 112, meter: '4/4', feel: 'march',    inst: ['steel', '808', 'boombap'], hip: 'hiphop', drop: 1, shape: 'stepwise-up' },
+    nice:     { key: 'Bb', shift: -2, bpm: 88,  meter: '4/4', feel: 'swing',    inst: ['banjo', '808', 'boombap'], hip: 'hybrid', shape: 'gentle-arch' },
     breathe:  { key: 'F',  shift: 5,  bpm: 56,  meter: '4/4', feel: 'float',    inst: ['pad', 'chime', 'none'], shape: 'rise-and-fall' },
     snowbot:  { key: 'E',  shift: 4,  bpm: 96,  meter: '4/4', feel: 'straight', inst: ['bells', 'synth', 'shaker'], shape: 'bouncy-hook' },
-    santa:    { key: 'D',  shift: 2,  bpm: 120, meter: '4/4', feel: 'swing',    inst: ['whistle', 'pluck', 'sleighbells'], shape: 'zoom-arch' },
+    santa:    { key: 'D',  shift: 2,  bpm: 120, meter: '4/4', feel: 'swing',    inst: ['whistle', '808', 'trap'], hip: 'hiphop', drop: 1, shape: 'zoom-arch' },
     cold:     { key: 'C',  shift: 0,  bpm: 104, meter: '4/4', feel: 'march',    inst: ['kazoo', 'pluck', 'snare'], shape: 'stomp-and-climb' },
     rain:     { key: 'G',  shift: 7,  bpm: 100, meter: '6/8', feel: 'bounce',   inst: ['marimba', 'pad', 'drip'], shape: 'drippy-skips' },
-    hot:      { key: 'Ab', shift: -4, bpm: 108, meter: '3/4', feel: 'waltz',    inst: ['steel', 'uke', 'shaker'], shape: 'lazy-sway' },
+    hot:      { key: 'Ab', shift: -4, bpm: 108, meter: '3/4', feel: 'waltz',    inst: ['steel', '808', 'boombap'], hip: 'hybrid', shape: 'lazy-sway' },
   };
   for (const id in CARDS) { const s = SONGS[id], c = CARDS[id]; s.card = c; s.bpm = c.bpm; s.beats = c.meter === '4/4' ? 4 : 3; }
   // phrase length in beats

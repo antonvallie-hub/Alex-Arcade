@@ -35,3 +35,4 @@ const SING = (() => {
   }
   return { play, stop() { if (cur) cur.stop(); }, now() { return cur && AC ? AC.currentTime - cur.t0 : -1; } };
 })();
+if (typeof window !== 'undefined') window.SING = SING;

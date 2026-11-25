@@ -88,11 +88,11 @@ for (const g of Dialog({ rng: Math.random, clips: CL, isBolt: () => true, kid: (
   let x = say('where are you'); ok('"where are you" -> a whereru line', /^wr_/.test(x.c[0]), x.c[0]);
   x = say('how old are you'); ok('"how old are you" -> ho_', /^ho_/.test(x.c[0]), x.c[0]);
   x = say('how are you'); ok('"how are you" -> hr_ and Bolt then listens for a feeling', /^hr_/.test(x.c[0]) && W.D.exp && W.D.exp.kind === 'opt', x.c[0]);
-  x = say('im sad'); ok('"im sad" -> a gentle line, hug move', /^sa_/.test(x.c[0]) && W.replies.some(r => r.move === 'hug'), x.c.join());
+  x = say('im sad'); ok('"im sad" -> a gentle line, calm move (no hug - tone rule)', /^sa_/.test(x.c[0]) && !W.replies.some(r => r.move === 'hug') && W.replies.some(r => r.move === 'nod'), x.c.join());
   x = say('yes'); ok('...then "yes" to the robot hug question -> a hug', /^hg_/.test(x.c[0]), x.c.join());
   x = say('im scared'); ok('"im scared" -> sc_ + brave', /^sc_/.test(x.c[0]), x.c[0]);
   x = say('ouch'); ok('"ouch" -> tells the child to tell a grown-up', /^hp_/.test(x.c[0]), x.c[0]);
-  x = say('i miss mommy'); ok('"i miss mommy" -> ms_ + hug', /^ms_/.test(x.c[0]) && x.r.move === 'hug', x.c[0]);
+  x = say('i miss mommy'); ok('"i miss mommy" -> ms_ + calm move (no hug - tone rule)', /^ms_/.test(x.c[0]) && x.r.move !== 'hug', x.c[0]);
   x = say('do you like dogs'); ok('"do you like dogs" -> yes + the dog line', /^yl_/.test(x.c[0]) && x.c.includes('a_dog'), x.c.join());
   x = say('what does the cow say'); ok('"what does the cow say" -> the cow sound game', x.c.some(c => /as_(wrong|ok)_cow/.test(c)), x.c.join());
   W.D.exp = null; x = say('my favorite color is blue'); ok('"my favorite color is blue" -> remembered', W.mem.fav('color') === 'blue', W.mem.fav('color'));
@@ -177,5 +177,22 @@ for (const g of Dialog({ rng: Math.random, clips: CL, isBolt: () => true, kid: (
   ok('in-season sing starts the song', r && ['jingle', 'deck', 'santa'].includes(r.song), JSON.stringify(r && Object.keys(r)));
   E.world = () => ({ next: null, season: 'summer', dow: 1, weather: null, sing: null }); const D4 = Dialog(E); D4.startSession(1);
   const r2 = D4.reply('sing'); ok('out of season sing = plain', r2 && !r2.song);
+}
+// ---- tone rule (Anton 2026-11-25): Bolt is a friendly robot, not an affectionate one ----
+{
+  const BAD = /love you|friend|buddy|\bhug|cuddle|kiss|heart|miss(ed)? you|squeeze/i;
+  const GOOD = /play|danc|learn|sing|song|game/i;
+  const txt = ids => ids.filter(x => typeof x === 'string').map(id => { const b = id[0] === '@' ? id.slice(3) : id; return (CL[b] || [''])[0]; }).join(' | ');
+  for (const ph of ['i love you', 'love you bolt', 'wanna be my friend', 'will you be my friend', 'best friend', 'you my buddy', 'hug', 'give me a hug', 'kiss', 'cuddle']) {
+    for (let seed = 1; seed <= 6; seed++) {
+      const W = World({ seed: seed * 7, kid: seed % 2 ? 'Mia' : '' }); const n0 = W.replies.length;
+      const c = W.hear(ph); const rs = W.replies.slice(n0); const first = txt(c);
+      const bad = !c.length || BAD.test(first) || !GOOD.test(first) || rs.some(x => x.move === 'hug' || x.face === 'love' || /hearts|love/.test(x.fx || ''));
+      if (seed === 1 || bad) ok('affection "' + ph + '" (seed ' + seed + ') -> cheerful redirect, no affection words/hearts/hugs', !bad, first);
+    }
+  }
+  const offenders = [];
+  for (const [id, v] of Object.entries(CL)) { const t = (v && v[0]) || ''; if (id === 'n_title') continue; /* the game's name stays */ if (/love you(?! so)|love you too|best friend|my friend|your friend|robot friend|\bbuddy\b|\bhugs?\b|cuddle|squeeze|blow a kiss|heart goes|heart lights|missed you|be friends|lights sparkle/i.test(t) && !/^I know\. They love you/.test(t)) offenders.push(id + ': ' + t); }
+  ok('no affectionate Bolt line in the clip table (' + offenders.length + ')', offenders.length === 0, offenders.slice(0, 60).join(' || '));
 }
 console.log(`dialog: ${pass}/${pass + fail} passed`); if (fail) process.exit(1);

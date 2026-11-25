@@ -211,7 +211,9 @@ function playReply(r, onStart) {
     case 'roar': setTimeout(() => shake(RM ? 0 : 8), 500); break;
     case 'giggle': sfx('chirp'); break;
     case 'chomp': for (let i = 0; i < 3; i++) setTimeout(() => sfx('chomp', i), 300 + i * 220); break;
-    case 'hearts': case 'love': sfx('heart'); for (let i = 0; i < (RM ? 8 : 18); i++) fx({ k: 'heart', x: hx + rnd(-140, 140), y: hy + rnd(40, 160), vy: rnd(-180, -60), vx: rnd(-50, 50), life: rnd(1.3, 2.2), s: rnd(14, 28), c: pick(['#ff5a8a', '#ff7ac6', '#ff3b6b', '#ffb3d6']) }); break;
+    case 'hearts': case 'love': // legacy ids: no hearts anymore (tone rule) - drawn as a star sparkle
+      sfx('sparkle'); burst(hx, hy, 18, { k: 'star', g: 200 }); break;
+    case '_oldhearts': sfx('heart'); for (let i = 0; i < (RM ? 8 : 18); i++) fx({ k: 'heart', x: hx + rnd(-140, 140), y: hy + rnd(40, 160), vy: rnd(-180, -60), vx: rnd(-50, 50), life: rnd(1.3, 2.2), s: rnd(14, 28), c: pick(['#ff5a8a', '#ff7ac6', '#ff3b6b', '#ffb3d6']) }); break;
     case 'stars': sfx('star'); burst(hx, hy, 24, { k: 'star' }); break;
     case 'starshower': sfx('star'); for (let i = 0; i < 4; i++) setTimeout(() => { sfx('sparkle'); burst(TK.bolt.x + rnd(-260, 260), 40, 8, { k: 'star', g: 260 }); }, i * 350); break;
     case 'bubbles': setTimeout(() => { sfx('pop'); for (let i = 0; i < (RM ? 6 : 16); i++) fx({ k: 'ring', x: hx + rnd(-30, 90), y: hy + 60 + rnd(-10, 30), vx: rnd(60, 220), vy: rnd(-200, -40), life: rnd(1.2, 2.2), c: 'rgba(190,240,255,.9)', w: 4, r0: 4, r1: rnd(14, 30), g: -20 }); }, 2000); break;
@@ -265,7 +267,7 @@ function nameHeard(heard, c) {
 function nameYes() {
   if (NAMEF.kind === 'pet') { const r = DIR.petNamed(NAMEF.pet, NAMEF.cand); nameEnd(); return r; }
   SV.kid = cleanName(NAMEF.cand); save(); nameEnd(); primePools();
-  return R_('@N:k_gen_2', 'cheer', 2, 'love', 'hearts');
+  return R_('@N:k_gen_2', 'cheer', 2, 'star', 'sparkle');
 }
 function nameNo() {
   if (++NAMEF.tries >= 2) { nameGiveUp(); return null; }
@@ -426,7 +428,7 @@ function updateTalk(dt) {
   if (TK.fxMode === 'notes' && TK.fxT < 3 && Math.random() < dt * 6) fx({ k: 'note', x: TK.bolt.x + rnd(-120, 120), y: TK.bolt.y - 300 * TK.bolt.s, vy: -90, vx: rnd(-30, 30), life: 1.6, s: 10, c: pick(['#ffd23f', '#7ff', '#ff7ac6']), ch: pick(['♪', '♫']) });
   if (TK.fxMode === 'jet' && TK.fxT < 2.2 && Math.random() < dt * 30) fx({ k: 'dot', x: TK.bolt.x + rnd(-40, 40), y: TK.bolt.y + 20, vy: rnd(40, 120), vx: rnd(-60, 60), life: .8, s: rnd(14, 26), c: 'rgba(255,255,255,.6)' });
   if (TK.fxMode === 'disco' && TK.fxT < 3.4 && Math.random() < dt * (RM ? 3 : 9)) burst(TK.bolt.x + rnd(-220, 220), rnd(60, 200), 3, { k: 'star', g: 100, sp0: 40, sp1: 120 });
-  if ((TK.fxMode === 'love') && TK.fxT < 2 && Math.random() < dt * 10) fx({ k: 'heart', x: TK.bolt.x + rnd(-60, 60), y: TK.bolt.y - 150 * TK.bolt.s, vy: rnd(-160, -80), vx: rnd(-70, 70), life: 1.4, s: rnd(10, 18), c: pick(['#ff5a8a', '#ff7ac6']) });
+  if ((TK.fxMode === '_oldhearts') && TK.fxT < 2 && Math.random() < dt * 10) fx({ k: 'heart', x: TK.bolt.x + rnd(-60, 60), y: TK.bolt.y - 150 * TK.bolt.s, vy: rnd(-160, -80), vx: rnd(-70, 70), life: 1.4, s: rnd(10, 18), c: pick(['#ff5a8a', '#ff7ac6']) });
   // idle life: little actions, and the odd hum (only when nobody is talking - the mic ignores his hums anyway)
   if (!turnLive && !voiceBusy() && !R.asleep) {
     rigIdleTick(R, dt);
@@ -474,7 +476,7 @@ function drawTalk(dt) {
   // hidden parent lock (same as the hub): hold 3 s on the faint dot top-right
   const f = holdFrac('plock'); BTN.push({ id: 'plock', x: VW - 24, y: 24, r: 18, cb: () => openParent(), hold: 3000 });
   circ(VW - 24, 24, 12, 'rgba(255,255,255,' + (.12 + f * .5) + ')'); if (f > 0) { cx.strokeStyle = '#ffd23f'; cx.lineWidth = 4; cx.beginPath(); cx.arc(VW - 24, 24, 17, -PI / 2, -PI / 2 + f * TAU); cx.stroke(); }
-  if (NAMEF.active && !ttsReady() || now() < NAMEF.hintUntil) txt('Grown-up: hold the dot (top right) to type my friend\'s name', VW / 2, VH - 22, 18, '#fff', { lw: 5 });
+  if (NAMEF.active && !ttsReady() || now() < NAMEF.hintUntil) txt('Grown-up: hold the dot (top right) to type your child\'s name', VW / 2, VH - 22, 18, '#fff', { lw: 5 });
   drawBubble(bx + 150, by - 470 * bs);
 }
 function tapBolt(zone) {
@@ -507,10 +509,10 @@ function startSong(id, opt) {
   const plan = SONGS.plan(song, { learn: !!opt.learn, callResponse: !!opt.callResponse });
   TK.song = { id, plan, song };
   SING.play(plan, { song, learn: !!opt.learn,
-    onStep: st => { TK.song && (TK.song.step = st); bubble = { text: (st.who === 'bolt' ? '' : '\u{1F3A4} ') + st.text, who: 'b', t0: now(), until: now() + (st.to - st.from) * 1000 + 300, tok: ++lineTok }; rigFace(R, st.who !== 'bolt' ? 'listen' : id === 'breathe' ? 'love' : 'sing', (st.to - st.from) * 1000); },
+    onStep: st => { TK.song && (TK.song.step = st); bubble = { text: (st.who === 'bolt' ? '' : '\u{1F3A4} ') + st.text, who: 'b', t0: now(), until: now() + (st.to - st.from) * 1000 + 300, tok: ++lineTok }; rigFace(R, st.who !== 'bolt' ? 'listen' : id === 'breathe' ? 'happy' : 'sing', (st.to - st.from) * 1000); },
     onNote: e => { if (id === 'breathe') { R.sqV -= .5; R.antV += 1.5; } else { R.antV += 5; R.sqV -= 1.5; } if (TK.song) TK.song.pulse = now(); },
     onEnd: () => { TK.song = null; if (scr === 'talk') { rigAct(R, 'cheer', 1.6, 'joy'); sfx('heart'); const e = ['sg_end_1', 'sg_end_2'].filter(c => CLIPS[c]); if (e.length) setTimeout(() => { if (scr === 'talk') say(e[Math.random() * e.length | 0], { interrupt: true, who: 'b' }); }, 500); } } });
-  rigAct(R, id === 'breathe' ? 'nod' : 'sing', 3, id === 'breathe' ? 'love' : 'sing'); return true;
+  rigAct(R, id === 'breathe' ? 'nod' : 'sing', 3, id === 'breathe' ? 'happy' : 'sing'); return true;
 }
 function stopSong() { if (window.SING) SING.stop(); TK.song = null; }
 window.startSong = startSong;

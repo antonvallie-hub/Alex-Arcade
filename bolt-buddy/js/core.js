@@ -70,7 +70,7 @@ const level = () => SV.fills >= 3 ? 2 : SV.fills >= 1 ? 1 : 0; // 0 Mini, 1 Big,
 const LEVEL_NAMES = ['Mini Bot', 'Big Bot', 'Mega Bot'];
 // the child's name as set by Bolt's name flow or the parent corner; '' = not set (Bolt then uses friendly nameless lines)
 const kidName = () => String(SV.kid || '').trim();
-const kidShown = () => kidName() || 'friend';
+const kidShown = () => kidName() || 'superstar';   // tone rule: never "friend"/"buddy"
 // the preset name of this edition (private edition) has recorded Bolt-voice clips; they are used only while the child's name still IS that name
 const recordedName = () => !!EDITION.presetName && kidName().toLowerCase() === EDITION.presetName.toLowerCase();
 const edClips = pool => recordedName() ? ((EDITION.nameClips || {})[pool] || []).filter(id => CLIPS[id]) : [];

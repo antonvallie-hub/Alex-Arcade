@@ -23,7 +23,7 @@
     birthday: { id: 'birthday', title: 'Happy Birthday', season: 'birthday', bpm: 96, beats: 3, kind: 'pd', phrases: [
       { text: 'Happy birthday to you', pic: 'cake', notes: [['C4', .75, 'Hap'], ['C4', .25, 'py'], ['D4', 1, 'birth'], ['C4', 1, 'day'], ['F4', 1, 'to'], ['E4', 2, 'you']] },
       { text: 'Happy birthday to you', pic: 'cake', notes: [['C4', .75, 'Hap'], ['C4', .25, 'py'], ['D4', 1, 'birth'], ['C4', 1, 'day'], ['G4', 1, 'to'], ['F4', 2, 'you']] },
-      { text: 'Happy birthday dear friend', pic: 'balloon', notes: [['C4', .75, 'Hap'], ['C4', .25, 'py'], ['C5', 1, 'birth'], ['A4', 1, 'day'], ['F4', 1, 'dear'], ['E4', 1, 'friend'], ['D4', 1, '-']] },
+      { text: 'Happy birthday dear superstar', pic: 'balloon', notes: [['C4', .75, 'Hap'], ['C4', .25, 'py'], ['C5', 1, 'birth'], ['A4', 1, 'day'], ['F4', 1, 'dear'], ['E4', .5, 'su'], ['E4', .5, 'per'], ['D4', 1, 'star']] },
       { text: 'Happy birthday to you', pic: 'cake', notes: [['Bb4', .75, 'Hap'], ['Bb4', .25, 'py'], ['A4', 1, 'birth'], ['F4', 1, 'day'], ['G4', 1, 'to'], ['F4', 2, 'you']] },
     ] },
   };

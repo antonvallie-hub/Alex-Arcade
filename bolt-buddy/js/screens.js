@@ -24,7 +24,7 @@ function goWin(game, bolts) { if (scr === 'win') return; go('win', { game, bolts
 function enterHub() {
   music('space'); HUB.rig = HUB.rig || BotRig(); HUB.rig.asleep = false; HUB.rig.move = null;
   if (!HUB.greeted) { HUB.greeted = true; rigAct(HUB.rig, 'wave', 2, 'joy'); setTimeout(() => { if (scr === 'hub') say(hiLine(), { interrupt: true }); }, 400); }
-  else { rigAct(HUB.rig, pick(['hop', 'wave', 'cheer']), 1.4, pick(['joy', 'star', 'love'])); }
+  else { rigAct(HUB.rig, pick(['hop', 'wave', 'cheer']), 1.4, pick(['joy', 'star'])); }
   setTimeout(() => { if (scr === 'hub' || scr === 'talk') voskLoad(); }, 6000); // warm his ears in the background
 }
 // ---------------- title ----------------
@@ -112,7 +112,7 @@ function pokeBolt() {
   lastInput = now(); const R = HUB.rig;
   if (R.asleep) { wake(); return; }
   if (R.move) return;
-  const r = pick([['b_tickle', 'laugh', 'joy'], ['b_boop', 'hop', 'star'], ['b_wee', 'spin', 'joy'], [hiClip(), 'wave', 'love']]);
+  const r = pick([['b_tickle', 'laugh', 'joy'], ['b_boop', 'hop', 'star'], ['b_wee', 'spin', 'joy'], [hiClip(), 'wave', 'joy']]);
   say(r[0], { interrupt: true }); rigAct(R, r[1], 1.4, r[2]); sfx('boing'); burst(VW * .43, 300, 10, { k: 'star', g: 200 });
 }
 function drawCore(x, y, t) {

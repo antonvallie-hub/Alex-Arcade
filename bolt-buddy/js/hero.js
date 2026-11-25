@@ -84,12 +84,12 @@ function updateHero(dtReal) {
     if (HB.t - HB.lastTap > 5 && HB.state === 'fight') { HB.lastTap = HB.t; say('n_tapbonk', { interrupt: true }); }
   }
   if (HB.state === 'pop') {
-    HB.popT += dtReal; J.friend = true; J.face = 'love';
+    HB.popT += dtReal; J.friend = true; J.face = 'grin';
     if (HB.popT < .1) { HB.cam.tz = 1; HB.cam.tx = VW / 2; HB.cam.ty = VH / 2; HB.letter = 0; }
     once('friend1', HB.t, () => { say('j_friends', { who: 'j', interrupt: true }); J.v -= 8; J.tx = VW * .62; J.hop = 1; });
-    if (HB.popT > 2.2 && !HB.events.shrink) { HB.events.shrink = 1; sfx('sparkle'); say('n_friends', { interrupt: true }); rigAct(HB.rig, 'cheer', 3, 'love'); }
+    if (HB.popT > 2.2 && !HB.events.shrink) { HB.events.shrink = 1; sfx('sparkle'); say('n_friends', { interrupt: true }); rigAct(HB.rig, 'cheer', 3, 'star'); }
     if (HB.popT > 2.2) { HB.bs = lerp(HB.bs, .62, .06); HB.bx = lerp(HB.bx, VW * .38, .05); }
-    if (HB.popT > 2.4 && Math.random() < dtReal * 6) fx({ k: 'heart', x: rnd(VW * .3, VW * .7), y: GROUND - rnd(150, 350), vy: -80, life: 1.6, s: rnd(14, 24), c: pick(['#ff5a8a', '#ff7ac6']) });
+    if (HB.popT > 2.4 && Math.random() < dtReal * 6) fx({ k: 'star', x: rnd(VW * .3, VW * .7), y: GROUND - rnd(150, 350), vy: -80, life: 1.6, s: rnd(14, 24), c: pick(['#ffd23f', '#5ad1ff', '#fff3a0']) });
     if (HB.popT > 4.2 && !HB.events.hero) { HB.events.hero = 1; say('b_hero'); sfx('fanfare'); burst(VW / 2, 200, 50, { k: 'conf' }); }
     if (HB.popT > 7 && !HB.events.win) { HB.events.win = 1; goWin('hero', 15); }
   }

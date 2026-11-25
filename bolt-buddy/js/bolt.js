@@ -30,7 +30,7 @@ const G = {
 const EL = [86, 95], ER = [129, 95], MO = [109, 113];
 const FACES = {
   happy: ['eye', 'eye', 'smile'], blink: ['eyeShut', 'eyeShut', 'smile'], joy: ['eyeHappy', 'eyeHappy', 'grin'], yes: ['eyeHappy', 'eyeHappy', 'smile'],
-  no: ['eye', 'eye', 'flat', [['browMadL', 86, 80], ['browMadR', 129, 80]]], love: ['heart', 'heart', 'smile'], star: ['star', 'star', 'grin'],
+  no: ['eye', 'eye', 'flat', [['browMadL', 86, 80], ['browMadR', 129, 80]]], love: ['star', 'star', 'smile'], star: ['star', 'star', 'grin'],
   surprised: ['eyeWide', 'eyeWide', 'oh'], sad: ['eye', 'eye', 'frown', [['browSadL', 86, 80], ['browSadR', 129, 80]]],
   angry: ['eye', 'eye', 'flat', [['browMadL', 86, 81], ['browMadR', 129, 81]]], worried: ['eye', 'eye', 'wavy', [['browSadL', 86, 80], ['browSadR', 129, 80], ['sweat', 146, 86]]],
   determined: ['gt', 'lt', 'flat'], sleepy: ['eyeLid', 'eyeLid', 'small'], asleep: ['eyeShut', 'eyeShut', 'small'], dizzy: ['spiral', 'spiral', 'wavy'],
@@ -321,7 +321,7 @@ const MOVES2 = {
     const q = (k - .82) / .18; return { aL: 2.2 * (1 - q) + .4, aR: 2.2 * (1 - q) + .4, openL: 1, openR: 1, eL: .3, eR: .3 };   // ta-da!
   },
   hover: (t, k) => { const up = k < .15 ? k / .15 : k > .85 ? (1 - k) / .15 : 1; return { bob: -95 * easeIO(up) + Math.sin(t * 5) * 8 * up, rot: Math.sin(t * 2.6) * .06, jet: up > .05 ? .55 : 0, aL: 1.0, aR: 1.0, eL: .6, eR: .6, openL: 1, openR: 1, lL: -.08, lR: .08 }; },
-  hug: (t, k) => { const sq = Math.sin(Math.min(1, k * 1.6) * PI * 2.5) * .5 + .5; return { aL: 1.25, aR: 1.25, eL: 2.05, eR: 2.05, sx: 1 + .05 * sq, sy: 1 - .045 * sq, hr: .16 * Math.sin(t * 2.4), bob: -6 * sq, hy: 4, openL: 1, openR: 1, heart: 1 }; },
+  hug: (t, k) => { const sq = Math.sin(Math.min(1, k * 1.6) * PI * 2.5) * .5 + .5; return { aL: 1.25, aR: 1.25, eL: 2.05, eR: 2.05, sx: 1 + .05 * sq, sy: 1 - .045 * sq, hr: .16 * Math.sin(t * 2.4), bob: -6 * sq, hy: 4, openL: 1, openR: 1, heart: 0 }; },
   peek: (t, k) => {
     // dash off to the side, peek back in with a lean, then pop home
     if (k < .22) { const q = easeIO(k / .22); return { bx: 820 * q, rot: .12 * Math.sin(q * PI), aL: .8, aR: .8, bob: -Math.abs(Math.sin(t * 14)) * 14 }; }

@@ -18,24 +18,24 @@
     // clip-table rows whose mp3 only this edition ships
     clips: {
       "b_hi_alex": [
-        "Hi Alex! I missed you!",
-        1.71
+        "Hi Alex! Let's play!",
+        1.67
       ],
       "b_awake_alex": [
         "Hi Alex! I'm awake!",
         1.55
       ],
       "b_alex_1": [
-        "Alex! That's my best friend!",
-        1.88
+        "Alex! What a super name!",
+        1.64
       ],
       "b_alex_2": [
         "Alex is awesome!",
         1
       ],
       "b_alex_3": [
-        "Alex, I love playing with you!",
-        1.47
+        "Alex, let's play a game!",
+        1.27
       ],
       "l_start_alex": [
         "Hi Alex! Talk to me!",
@@ -62,16 +62,16 @@
         1.61
       ],
       "af_alex1": [
-        "Yes! You're my best friend, Alex!",
-        1.97
+        "Alex! Let's play!",
+        1.48
       ],
       "af_alex2": [
-        "I love you too, Alex!",
-        1.13
+        "Alex, let's dance!",
+        1.08
       ],
       "af_alex3": [
-        "Alex, you're my favorite buddy!",
-        1.48
+        "Let's learn something cool, Alex!",
+        1.5
       ],
       "th_spidey": [
         "Spidey! Thwip thwip!",

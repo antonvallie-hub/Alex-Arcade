@@ -22,15 +22,15 @@
   const PET_KINDS = new Set(['dog', 'cat', 'fish', 'bird', 'bunny', 'frog', 'horse']);
   const FOODS = ['cookie', 'apple', 'banana', 'pizza', 'icecream', 'milk', 'juice', 'cheese', 'noodles', 'cake', 'candy', 'chicken', 'strawberry', 'grapes', 'bolts'];
   const SIMON = { nose: ['point', 'joy'], clap: ['clap', 'joy'], jump: ['hop', 'star'], spin: ['spinHappy', 'joy'], wiggle: ['sway', 'silly'], stomp: ['stomp', 'determined'], wave: ['wave', 'joy'],
-    stretch: ['stretch', 'happy'], head: ['head', 'giggle'], kiss: ['kiss', 'love'], flap: ['flap', 'joy'], roar: ['roar', 'determined'] };
+    stretch: ['stretch', 'happy'], head: ['head', 'giggle'], flap: ['flap', 'joy'], roar: ['roar', 'determined'] };
   const ANIM_MOVE = { dog: 'puppy', cat: 'tickle', dinosaur: 'roar', lion: 'roar', tiger: 'roar', bear: 'stomp', cow: 'puppy', pig: 'laugh', duck: 'flap', horse: 'bunny', monkey: 'dance', elephant: 'stomp', shark: 'chomp', bunny: 'bunny', bird: 'flap', fish: 'sway', frog: 'hop', snake: 'sway', unicorn: 'spinHappy', dragon: 'roar', owl: 'flap', bee: 'flap' };
-  const THING_MOVE = { truck: 'stomp', car: 'dance', train: 'robot', ball: 'hop', bubbles: 'spinHappy', boat: 'sway', airplane: 'hover', bus: 'robot', tractor: 'stomp', book: 'nod', blocks: 'flex', mommy: 'hug', daddy: 'hug', baby: 'hug', bath: 'laugh', outside: 'dance', slide: 'spinHappy', sun: 'stretch', star: 'hover', superhero: 'flex', brother: 'cheer', sister: 'cheer', toy: 'hop', snow: 'brave', rain: 'sway', potty: 'cheer' };
+  const THING_MOVE = { truck: 'stomp', car: 'dance', train: 'robot', ball: 'hop', bubbles: 'spinHappy', boat: 'sway', airplane: 'hover', bus: 'robot', tractor: 'stomp', book: 'nod', blocks: 'flex', mommy: 'cheer', daddy: 'cheer', baby: 'sway', bath: 'laugh', outside: 'dance', slide: 'spinHappy', sun: 'stretch', star: 'hover', superhero: 'flex', brother: 'cheer', sister: 'cheer', toy: 'hop', snow: 'brave', rain: 'sway', potty: 'cheer' };
   const COLOR_PAL = { red: 1, blue: 0, green: 2, purple: 3, orange: 4, pink: 5,
     yellow: { name: 'Yellow', base: '#ffd23f', light: '#fff4c2', dark: '#c49a06' }, black: { name: 'Black', base: '#3a3f5c', light: '#9aa3c9', dark: '#141728' },
     white: { name: 'White', base: '#e9eefc', light: '#ffffff', dark: '#9aa4c4' }, gold: { name: 'Gold', base: '#ffc61a', light: '#fff3a0', dark: '#a87400' }, rainbow: 'rainbow' };
   const TOPIC = { dance: 'dance', sing: 'song', jump: 'jump', rocket: 'space', funny: 'jokes', colors: 'colors', color: 'colors', animals: 'animals', animal: 'animals', food: 'food', hungry: 'food', numbers: 'numbers', thing: 'things', affection: 'hugs', play: 'games' };
   const GAME_IDS = ['spy', 'animals', 'simon', 'rocket', 'tea', 'dino', 'silly', 'count', 'freeze', 'knock', 'peek', 'night'];
-  const GAME_TOPIC = { spy: 'colors', animals: 'animals', simon: 'dance', rocket: 'space', tea: 'food', dino: 'animals', silly: 'jokes', count: 'numbers', freeze: 'dance', knock: 'jokes', peek: 'hugs', night: 'hugs' };
+  const GAME_TOPIC = { spy: 'colors', animals: 'animals', simon: 'dance', rocket: 'space', tea: 'food', dino: 'animals', silly: 'jokes', count: 'numbers', freeze: 'dance', knock: 'jokes', peek: 'calm', night: 'calm' };
   const GAME_INVITE = { spy: 'gi_spy', animals: 'gi_animals', simon: 'gi_simon', rocket: 'gi_rocket', tea: 'gi_tea', dino: 'gi_dino', silly: 'gi_silly', count: 'gi_count', freeze: 'gi_freeze', knock: 'gi_knock', peek: 'gi_peek', night: 'gi_night' };
   const GAME_AGAIN = { spy: 'lg_spy', animals: 'lg_animals', simon: 'lg_simon', rocket: 'lg_pretend', tea: 'lg_pretend', dino: 'lg_pretend', silly: 'lg_silly', count: 'lg_count', freeze: 'lg_freeze', knock: 'lg_knock', gobble: 'lg_gobble', rocketride: 'lg_rocket', hero: 'lg_hero' };
   const APP_GAMES = { gobble: 'gobble', rocket: 'rocket', hero: 'hero' };
@@ -202,7 +202,7 @@
     function funnyFix(a) { const oops = 'as_oops_' + (1 + Math.floor(rng() * 4)); return R(CL[oops] ? [oops, 'as_ok_' + a] : 'as_ok_' + a, { move: ANIM_MOVE[a] || 'hop', dur: 3, face: 'joy', fx: 'giggle' }); }
     function likeReply(c) {
       const clip = slotClipId(c.intent, c.slot); const lead = choose('likeyes');
-      return R(CL[clip] ? [lead, clip] : lead, { move: THING_MOVE[c.slot] || ANIM_MOVE[c.slot] || 'hop', dur: 2.2, face: 'love', fx: 'hearts' });
+      return R(CL[clip] ? [lead, clip] : lead, { move: THING_MOVE[c.slot] || ANIM_MOVE[c.slot] || 'hop', dur: 2.2, face: 'happy', fx: 'sparkle' });
     }
     function favReply(c) {
       const cat = c.cat || ({ colors: 'color', animals: 'animal', food: 'food' }[c.intent]) || '';
@@ -239,18 +239,26 @@
       if (md && md.fav.food && CL['fm_' + md.fav.food]) o.push(['fm_' + md.fav.food, 'chomp']);
       if (!o.length) return false; const x = pick(o);
       if (x[0].startsWith('cm_')) D.tintNext = COLOR_PAL[x[0].slice(3)];
-      D.env_play(R(x[0], { move: 'cheer', dur: 1.6, face: 'love', fx: x[1], tint: x[0].startsWith('cm_') ? x[0].slice(3) : null })); return true;
+      D.env_play(R(x[0], { move: 'cheer', dur: 1.6, face: 'happy', fx: x[1], tint: x[0].startsWith('cm_') ? x[0].slice(3) : null })); return true;
     }
     // ---------------- the intent table ----------------
     function replyTo(k, slot, answered, c) {
       const M = D.mem2; c = c || {};
       switch (k) {
-        case 'greet': { const r = R(choose('greet'), { move: pick(['wave', 'hop', 'spinHappy']), dur: 1.6, face: pick(['joy', 'star', 'love']) }); if (rng() < .35) r.then = () => { bringBack() || maybeHook('game', .6); }; return r; }
+        case 'greet': { const r = R(choose('greet'), { move: pick(['wave', 'hop', 'spinHappy']), dur: 1.6, face: pick(['joy', 'star']) }); if (rng() < .35) r.then = () => { bringBack() || maybeHook('game', .6); }; return r; }
         case 'name_q': return R(choose('name_q'), { move: pick(['flex', 'wave']), dur: 2, face: 'joy', fx: 'sparkle' });
-        case 'my_name': case 'kid': return R(choose('kid'), { move: 'cheer', dur: 2, face: 'love', fx: 'hearts' });
+        case 'my_name': case 'kid': return R(choose('kid'), { move: 'cheer', dur: 2, face: 'happy', fx: 'sparkle' });
         case 'bolt': return R(choose('bolt'), { move: pick(['wave', 'hop']), dur: 1.4, face: pick(['joy', 'star']) });
         case 'play': return playPicker();
-        case 'affection': return R(choose('affection'), { move: 'hug', dur: 1.9, face: 'love', fx: 'love', then: () => D.env_do && D.env_do({ move: 'spinHappy', dur: 1.2, face: 'love', burst: ['#ff7ac6', '#ffd23f', '#fff'] }) });
+        // tone rule (Anton 2026-11-25): Bolt is a friendly robot, not an affectionate one. Affection from the child gets a cheerful redirect
+        // ("let's play / dance / learn"), never mirrored love/friendship/hugs/hearts. A dance/learn line is followed by the dance; a play line by the game picker.
+        case 'affection': { const id = choose('affection'); const r = R(id, { move: pick(['dance', 'cheer', 'spinHappy']), dur: 1.9, face: pick(['star', 'joy']), fx: 'stars' });
+          const base = String(id).replace('@N:', ''), learnG = ['spy', 'animals', 'count'].filter(g => availableGames().includes(g));
+          const said = ((CL && CL[base]) || [''])[0].toLowerCase();
+          if (/\bplay\b/.test(said)) r.then = () => { D.env_play && D.env_play(playPicker()); };                       // "let's play" -> game picker
+          else if (/\blearn\b/.test(said) && learnG.length) r.then = () => { D.env_play && D.env_play(gameInvite(pick(learnG))); };   // "let's learn" -> a learning game
+          else r.then = () => D.env_do && D.env_do({ move: 'dance', dur: 2.4, face: 'star', burst: ['#ffd23f', '#5ad1ff', '#fff'] });       // "let's dance/sing" -> Bolt dances
+          return r; }
         case 'dance': return withHook(R(choose('dance'), { move: 'dance', dur: 3.6, face: pick(['star', 'cool', 'joy']), fx: 'disco' }), 'dance', .5);
         case 'song_jingle': case 'song_birthday': { const sid = k === 'song_jingle' ? 'jingle' : 'birthday';
           if (env.hasSong && env.hasSong(sid)) return Object.assign(R(okClip(sid === 'jingle' ? 'sg_jingle_intro' : 'sg_bday_intro') ? (sid === 'jingle' ? 'sg_jingle_intro' : 'sg_bday_intro') : choose('sing'), { move: 'sing', dur: 2.8, face: 'sing', fx: 'notes' }), { song: sid });
@@ -272,17 +280,17 @@
         case 'sad': { const r = sadReply(); if (r && env.hasSong && env.hasSong('breathe') && !r.song && rng() < .5) r.song = 'breathe'; return r; }
         case 'mad': { const r = R(choose('mad'), { move: 'stomp', dur: 1.8, face: 'determined', then: () => D.env_do && D.env_do({ move: 'stretch', dur: 1.4, face: 'happy' }) }); if (env.hasSong && env.hasSong('breathe')) { r.song = 'breathe'; r.then = null; } return r; }
         case 'scared': { const r = R(choose('scared'), { move: 'brave', dur: 2, face: 'determined', fx: 'sparkle' }); if (env.hasSong && env.hasSong('breathe') && rng() < .4) { r.song = 'breathe'; } return r; }
-        case 'hurt': return R(choose('hurt') || choose('grownup'), { move: 'hug', dur: 2.2, face: 'love', fx: 'love' });       // never medical advice: just "tell a grown-up"
-        case 'grownup': return R(choose('grownup') || choose('hurt'), { move: 'hug', dur: 2.4, face: 'love', fx: 'love' });
-        case 'lonely': return R(choose('lonely') || choose('miss'), { move: 'hug', dur: 2.4, face: 'love', fx: 'hearts' });
+        case 'hurt': return R(choose('hurt') || choose('grownup'), { move: 'nod', dur: 2.2, face: 'happy', fx: 'sparkle' });       // never medical advice: just "tell a grown-up"
+        case 'grownup': return R(choose('grownup') || choose('hurt'), { move: 'nod', dur: 2.4, face: 'happy', fx: 'sparkle' });
+        case 'lonely': return R(choose('lonely') || choose('miss'), { move: 'nod', dur: 2.4, face: 'happy', fx: 'sparkle' });
         case 'frustrated': { const r = R(choose('frustrated') || choose('sad'), { move: 'nod', dur: 2, face: 'determined', fx: 'sparkle' }); if (env.hasSong && env.hasSong('breathe') && rng() < .5) r.song = 'breathe'; return r; }
-        case 'jealous': { const r = R(choose('jealous') || choose('sad'), { move: 'hug', dur: 2.2, face: 'love', fx: 'love' }); if (env.hasSong && env.hasSong('nice') && rng() < .35) r.song = 'nice'; return r; }
-        case 'embarrassed': return R(choose('embarrassed') || choose('sorry'), { move: 'hug', dur: 2.2, face: 'love', fx: 'hearts' });
+        case 'jealous': { const r = R(choose('jealous') || choose('sad'), { move: 'nod', dur: 2.2, face: 'happy', fx: 'sparkle' }); if (env.hasSong && env.hasSong('nice') && rng() < .35) r.song = 'nice'; return r; }
+        case 'embarrassed': return R(choose('embarrassed') || choose('sorry'), { move: 'nod', dur: 2.2, face: 'happy', fx: 'sparkle' });
         case 'proud': return R(choose('proud') || choose('praise'), { move: pick(['spinHappy', 'dance', 'hop']), dur: 1.8, face: 'joy', fx: 'stars' });
-        case 'miss': return R(choose('miss'), { move: 'hug', dur: 2.4, face: 'love', fx: 'love' });
+        case 'miss': return R(choose('miss'), { move: 'nod', dur: 2.4, face: 'happy', fx: 'sparkle' });
         case 'tired': return tiredReply();
         case 'bored': { const r = R(choose('bored'), { move: 'hop', dur: 1.2, face: 'star', fx: 'sparkle' }); r.then = () => D.env_play(playPicker(true)); return r; }
-        case 'hungry': { const r = R(choose('hungry'), { move: 'chomp', dur: 1.6, face: 'joy', fx: 'chomp' }); if (okClip('hu_gu')) r.then = () => D.env_play(R('hu_gu', { move: 'nod', dur: 2, face: 'love' })); else withHook(r, 'food', .5); return r; }
+        case 'hungry': { const r = R(choose('hungry'), { move: 'chomp', dur: 1.6, face: 'joy', fx: 'chomp' }); if (okClip('hu_gu')) r.then = () => D.env_play(R('hu_gu', { move: 'nod', dur: 2, face: 'happy' })); else withHook(r, 'food', .5); return r; }
         case 'numbers': return countReply(c.num || (slot && +slot) || 0);
         case 'colors': return R(choose('colors'), { move: 'colors', dur: 2.4, face: 'star', fx: 'rainbow', then: () => maybeHook('color', .7) });
         case 'animals': return R(choose('animals'), { move: 'puppy', dur: 2.2, face: 'joy', fx: 'woof', then: () => maybeHook('animal', .7) });
@@ -305,7 +313,7 @@
         case 'what': return R(choose('what'), { move: pick(['lookL', 'lookR']), dur: 1.4, face: 'curious', fx: 'sparkle' });
         case 'praise': return R(choose('praise'), { move: pick(['cheer', 'spinHappy']), dur: 1.6, face: 'star', fx: 'stars' });
         case 'thanks': return R(choose('thanks'), { move: 'nod', dur: 1.2, face: 'happy', fx: 'sparkle' });
-        case 'sorry': return R(choose('sorry'), { move: 'hug', dur: 1.6, face: 'happy' });
+        case 'sorry': return R(choose('sorry'), { move: 'nod', dur: 1.6, face: 'happy' });
         case 'help': return R(choose('help'), { move: 'flex', dur: 1.6, face: 'determined', fx: 'sparkle' });
         case 'whereru': return R(choose('whereru'), { move: 'peek', dur: 3.2, face: 'wonder', fx: 'sparkle' });
         case 'howold': return R(choose('howold'), { move: pick(['flex', 'hop']), dur: 1.8, face: 'joy' });
@@ -330,8 +338,8 @@
       return R(choose('funny'), { move: pick(['laugh', 'tickle', 'backflip']), dur: 2, face: pick(['joy', 'wink', 'dizzy', 'giggle']), fx: 'giggle' });
     }
     function sadReply() {
-      const r = R(choose('sad'), { move: 'hug', dur: 2.2, face: 'love', fx: 'love' });
-      r.then = () => { D.env_play(R('sa_q', { move: 'lookL', face: 'love', ask: null })); expect('yn', 10000, YN, { yes: () => R(choose('hug'), { move: 'hug', dur: 2.6, face: 'love', fx: 'hearts' }), no: () => R(choose('yes'), { move: 'nod', dur: 1.2, face: 'happy' }), timeout: () => null }); };
+      const r = R(choose('sad'), { move: 'nod', dur: 2.2, face: 'happy', fx: 'sparkle' });
+      r.then = () => { D.env_play(R('sa_q', { move: 'lookL', face: 'happy', ask: null })); expect('yn', 10000, YN, { yes: () => R(choose('hug'), { move: 'sway', dur: 3.2, face: 'happy' }), no: () => R(choose('yes'), { move: 'nod', dur: 1.2, face: 'happy' }), timeout: () => null }); };
       return r;
     }
     function tiredReply() {
@@ -561,7 +569,7 @@
     // ---- goodnight wind-down (ends with Bolt asleep) ----
     function nightStart() {
       const steps = ['gn_1', 'gn_2', 'gn_3', 'gn_4', 'gn_5', 'gn_6', 'gn_7']; let i = 0;
-      const MV = { gn_1: 'sway', gn_2: 'breathe', gn_3: 'lookUp', gn_4: 'lookUp', gn_5: 'wave', gn_6: 'hug', gn_7: 'yawn' };
+      const MV = { gn_1: 'sway', gn_2: 'breathe', gn_3: 'lookUp', gn_4: 'lookUp', gn_5: 'wave', gn_6: 'sway', gn_7: 'yawn' };
       const step = () => {
         const id = steps[i++];
         if (!id) { D.gs.played = true; const fin = R(okClip('@N:gn_8') ? '@N:gn_8' : 'gn_8', { move: 'yawn', dur: 3, face: 'sleepy', dim: 1, sleep: true }); D.endGame(); return fin; }
@@ -581,7 +589,7 @@
     }
     D.petNamed = (kind, name) => {
       if (!mem || !mem.addPet(kind, name)) return null; mem.engage('animals', 2);
-      return R('pt_great', { move: 'cheer', dur: 1.8, face: 'love', fx: 'hearts', petName: name });
+      return R('pt_great', { move: 'cheer', dur: 1.8, face: 'happy', fx: 'sparkle', petName: name });
     };
     // ---------------- session greeting: time of day + something Bolt remembers ----------------
     // world-awareness: one short remark about today (holiday today/tomorrow/soon, weather, season, day), only if the clip is rendered
@@ -613,8 +621,8 @@
         if (D.exp || D.game) return;
         if (what === 'game') { const g = md.last.game; const startIt = () => { const sg = ({ gobble: () => startAppGame('gobble'), rocketride: () => startAppGame('rocket'), hero: () => startAppGame('hero') }[g] || (() => startGame(g)))(); return sg; };
           expect('yn', 10000, YN, { yes: startIt, no: () => R(choose('no'), { move: 'nod', face: 'happy' }), timeout: () => null }); D.env_play(R(GAME_AGAIN[g], { move: 'hop', dur: 1.3, face: 'star' })); }
-        else if (what === 'pet') { const p = md.pets[0]; expect('any', 10000, [{ e: '😀', done: true }], { any: () => R(choose('delight') && 'pt_aww', { move: 'hug', dur: 2, face: 'love', fx: 'hearts' }), timeout: () => null }); D.env_play(R(['pt_how_a', { say: p.name, name: true }, 'pt_how_b'], { move: 'lookL', dur: 2.2, face: 'curious' })); }
-        else if (what === 'welcome') D.env_play(R(choose('welcome'), { move: 'cheer', dur: 1.8, face: 'love', fx: 'hearts' }));
+        else if (what === 'pet') { const p = md.pets[0]; expect('any', 10000, [{ e: '😀', done: true }], { any: () => R(choose('delight') && 'pt_aww', { move: 'nod', dur: 2, face: 'happy', fx: 'sparkle' }), timeout: () => null }); D.env_play(R(['pt_how_a', { say: p.name, name: true }, 'pt_how_b'], { move: 'lookL', dur: 2.2, face: 'curious' })); }
+        else if (what === 'welcome') D.env_play(R(choose('welcome'), { move: 'cheer', dur: 1.8, face: 'happy', fx: 'sparkle' }));
         else if (what === 'world') D.env_play(R(wclip, { move: 'wave', dur: 1.8, face: 'joy', fx: 'sparkle' }));
         else if (what === 'night') { expect('yn', 10000, YN, { yes: () => startGame('night'), no: () => R(choose('no'), { move: 'nod', face: 'happy' }), timeout: () => null }); D.env_play(R('gi_night', { move: 'yawn', dur: 1.6, face: 'sleepy' })); }
       };

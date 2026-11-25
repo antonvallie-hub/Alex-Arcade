@@ -54,8 +54,8 @@
 "ok": false
 },
 "wd_1": {
-"want": "I'm talking to my best friend! That's you!",
-"got": "I'm talking to my best friend. That's you",
+"want": "I'm talking with you! How fun!",
+"got": "I'm talking with you, how fun.",
 "ratio": 1.0,
 "ok": true
 },
@@ -228,21 +228,21 @@
 "ok": true
 },
 "ms_2": {
-"want": "It's okay to miss someone. Want a robot hug?",
-"got": "It's okay to miss someone. Wanna robot hug?",
-"ratio": 0.97,
+"want": "It's okay to miss someone. Tell a grown-up how you feel.",
+"got": "It's okay to miss someone. Tell a grown-up how you feel.",
+"ratio": 1.0,
 "ok": true
 },
 "ms_3": {
-"want": "Big hug from me. I'm right here.",
-"got": "Big hug for me, I'm right here.",
-"ratio": 0.93,
+"want": "Let's think of something happy about them.",
+"got": "Let's think of something happy about them.",
+"ratio": 1.0,
 "ok": true
 },
 "hp_1": {
-"want": "Oh no! Tell a grown-up, okay? Robot hug!",
-"got": "Oh no, it's all grown up okay. Robot hug.",
-"ratio": 0.92,
+"want": "Oh no! Please tell a grown-up, okay?",
+"got": "Oh no, please tell a grown up okay.",
+"ratio": 1.0,
 "ok": true
 },
 "hp_2": {
@@ -270,27 +270,27 @@
 "ok": true
 },
 "sa_5": {
-"want": "Sad feelings float away. Want a hug?",
-"got": "That feeling's flowed away. Wanna hug?",
-"ratio": 0.79,
-"ok": false
+"want": "Sad feelings float away, like bubbles.",
+"got": "That feelings float away like bubbles.",
+"ratio": 0.83,
+"ok": true
 },
 "sa_q": {
-"want": "Do you want a robot hug?",
-"got": "Do you want a robot hug?",
-"ratio": 1.0,
+"want": "Want to take a big breath with me?",
+"got": "Wanna take a big breath with me?",
+"ratio": 0.8,
 "ok": true
 },
 "hg_1": {
-"want": "Squeeze! Robot hug! Beep beep.",
-"got": "Squeeze, robot hug, beep beep.",
-"ratio": 1.0,
+"want": "Breathe in... and out. Ahh, better!",
+"got": "Breathe in, and out, of better.",
+"ratio": 0.83,
 "ok": true
 },
 "hg_2": {
-"want": "A big, big hug! You're my friend.",
-"got": "Big Big Hug, you're my friend.",
-"ratio": 0.98,
+"want": "Big breath in... and out! Great job!",
+"got": "Big breath in, and out, great job.",
+"ratio": 1.0,
 "ok": true
 },
 "sc_4": {
@@ -354,9 +354,9 @@
 "ok": true
 },
 "wk_3": {
-"want": "Whoa! You woke me up! Hi friend!",
-"got": "Well, you woke me up, hi friend.",
-"ratio": 0.87,
+"want": "Whoa! You woke me up! Hi there!",
+"got": "Well, you woke me up. Hi there.",
+"ratio": 0.86,
 "ok": true
 },
 "wk_4": {
@@ -432,9 +432,9 @@
 "ok": true
 },
 "hk_hug": {
-"want": "Want a hug?",
-"got": "Wanna hug?",
-"ratio": 0.88,
+"want": "Want to do a robot dance?",
+"got": "Want to do a robot dance?",
+"ratio": 1.0,
 "ok": true
 },
 "hk_more": {
@@ -854,12 +854,6 @@
 "sm_head": {
 "want": "Bolt says, put your hands on your head!",
 "got": "Bolt says put your hands on your head.",
-"ratio": 1.0,
-"ok": true
-},
-"sm_kiss": {
-"want": "Bolt says, blow a kiss!",
-"got": "Bolt says blow a kiss.",
 "ratio": 1.0,
 "ok": true
 },
@@ -1398,8 +1392,8 @@
 "ok": true
 },
 "gn_8": {
-"want": "Sweet dreams. I love you. Night night.",
-"got": "Sweet dreams, I love you, night night.",
+"want": "Sweet dreams. Night night.",
+"got": "Sweet dreams, night night.",
 "ratio": 1.0,
 "ok": true
 },
@@ -1548,10 +1542,10 @@
 "ok": false
 },
 "pt_aww": {
-"want": "Aww! Give a big hug from me!",
-"got": "I'll wait, give a big hug for me.",
-"ratio": 0.74,
-"ok": false
+"want": "What a cute pet!",
+"got": "What a cute pet.",
+"ratio": 1.0,
+"ok": true
 },
 "pt_no": {
 "want": "That's okay! I'm your pet robot!",
@@ -1758,8 +1752,8 @@
 "ok": true
 },
 "wb_2": {
-"want": "I missed you so much!",
-"got": "I missed you so much",
+"want": "Hooray! You're back! Let's play!",
+"got": "Hooray, you're back, let's play.",
 "ratio": 1.0,
 "ok": true
 },
@@ -2298,20 +2292,20 @@
 "ok": true
 },
 "lo_1": {
-"want": "Oh, I'm right here with you. You're not alone. Robot hug!",
-"got": "Oh, I'm right here with you. You're not alone robot hug",
+"want": "Feeling lonely is okay. Let's ask a grown-up to play!",
+"got": "Feeling lonely is okay. Let's ask a grown-up to play.",
 "ratio": 1.0,
 "ok": true
 },
 "lo_2": {
-"want": "I'm your friend, and I want to play with you! Beep boop!",
-"got": "I'm your friend and I want to play with you. Be a boop.",
-"ratio": 0.96,
+"want": "Let's sing a song, then play with your family!",
+"got": "Let's sing a song, then play with your family.",
+"ratio": 1.0,
 "ok": true
 },
 "lo_3": {
-"want": "Feeling lonely is okay. Let's breathe together, and then maybe ask a grown-up for a cuddle.",
-"got": "Feeling lonely is okay. Let's breathe together and then maybe ask a grown-up for a cuddle.",
+"want": "Feeling lonely is okay. Let's breathe together, and then ask a grown-up to play.",
+"got": "Feeling lonely is okay. Let's breathe together and then ask a grown-up to play.",
 "ratio": 1.0,
 "ok": true
 },
@@ -2364,9 +2358,9 @@
 "ok": true
 },
 "em_3": {
-"want": "Mistakes help us grow. I'm proud of you for telling me. Robot hug!",
-"got": "Mistakes help us grow. I'm proud of you for telling me. Robot hug.",
-"ratio": 1.0,
+"want": "Mistakes help us grow. I'm proud of you for telling me.",
+"got": "The stakes help us grow. I'm proud of you for telling me.",
+"ratio": 0.87,
 "ok": true
 },
 "pd_1": {
@@ -2445,6 +2439,168 @@
 "want": "Whew, it's hot! Sunglasses, sun hat, and lots of water!",
 "got": "Few it's hot, sunglasses, sun hat, and lots of water.",
 "ratio": 0.96,
+"ok": true
+},
+"n_friends": {
+"want": "Team up!",
+"got": "Team up.",
+"ratio": 1.0,
+"ok": true
+},
+"b_friend": {
+"want": "Jelly King, let's play nice!",
+"got": "Jelly King, let's play nice.",
+"ratio": 1.0,
+"ok": true
+},
+"j_friends": {
+"want": "Okay! Let's play!",
+"got": "Okay, let's play.",
+"ratio": 1.0,
+"ok": true
+},
+"b_hi_2": {
+"want": "Hi there! Let's play!",
+"got": "Hi there, let's play.",
+"ratio": 1.0,
+"ok": true
+},
+"b_hi_3": {
+"want": "Hi hi! Ready to play?",
+"got": "Hi Hi, ready to play.",
+"ratio": 1.0,
+"ok": true
+},
+"b_name_bolt2": {
+"want": "I'm Bolt! A super robot!",
+"got": "I'm Bolt, the Super Robot.",
+"ratio": 0.8,
+"ok": true
+},
+"b_name_gen": {
+"want": "I'm a super robot!",
+"got": "I'm a super robot",
+"ratio": 1.0,
+"ok": true
+},
+"b_friend_1": {
+"want": "What a super-duper name!",
+"got": "What a super-duper name.",
+"ratio": 1.0,
+"ok": true
+},
+"g_hi_6": {
+"want": "Hello there! Ready for fun?",
+"got": "Hello there, ready for fun.",
+"ratio": 1.0,
+"ok": true
+},
+"nq_gen2": {
+"want": "I'm a happy robot!",
+"got": "I'm a happy robot",
+"ratio": 1.0,
+"ok": true
+},
+"no_4": {
+"want": "That's fine!",
+"got": "That's fine.",
+"ratio": 1.0,
+"ok": true
+},
+"p_3": {
+"want": "Yes yes yes! Let's play!",
+"got": "Yes, yes, yes, let's play.",
+"ratio": 1.0,
+"ok": true
+},
+"af_1": {
+"want": "Hey! Let's play a game!",
+"got": "Hey, let's play a game.",
+"ratio": 1.0,
+"ok": true
+},
+"af_2": {
+"want": "Yay! Let's dance!",
+"got": "Yay, let's dance!",
+"ratio": 1.0,
+"ok": true
+},
+"af_3": {
+"want": "Let's learn something amazing!",
+"got": "Let's learn something amazing.",
+"ratio": 1.0,
+"ok": true
+},
+"af_4": {
+"want": "Robot dance time! Let's dance!",
+"got": "Robot dance time, let's dance.",
+"ratio": 1.0,
+"ok": true
+},
+"af_5": {
+"want": "Let's do a sparkle dance!",
+"got": "Let's do a sparkle dance.",
+"ratio": 1.0,
+"ok": true
+},
+"af_6": {
+"want": "Let's learn a brand new word!",
+"got": "Let's learn a brand new word.",
+"ratio": 1.0,
+"ok": true
+},
+"af_7": {
+"want": "Ready? Let's play!",
+"got": "Ready, let's play.",
+"ratio": 1.0,
+"ok": true
+},
+"af_8": {
+"want": "Let's sing a song and dance!",
+"got": "Let's sing a song and dance.",
+"ratio": 1.0,
+"ok": true
+},
+"by_2": {
+"want": "Bye bye! See you later!",
+"got": "Bye bye, see you later!",
+"ratio": 1.0,
+"ok": true
+},
+"pr_4": {
+"want": "Thanks so much!",
+"got": "Thanks so much.",
+"ratio": 1.0,
+"ok": true
+},
+"t_2": {
+"want": "Anytime!",
+"got": "Anytime.",
+"ratio": 1.0,
+"ok": true
+},
+"so_3": {
+"want": "It's okay!",
+"got": "It's okay.",
+"ratio": 1.0,
+"ok": true
+},
+"sa_1": {
+"want": "Let's take a big, slow breath.",
+"got": "Let's take a big slow breath.",
+"ratio": 1.0,
+"ok": true
+},
+"sa_2": {
+"want": "It's okay to feel sad.",
+"got": "It's okay to feel sad.",
+"ratio": 1.0,
+"ok": true
+},
+"sa_3": {
+"want": "You're so brave.",
+"got": "You're so brave.",
+"ratio": 1.0,
 "ok": true
 }
 }

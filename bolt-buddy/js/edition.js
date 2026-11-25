@@ -72,13 +72,9 @@
       "af_alex3": [
         "Let's learn something cool, Alex!",
         1.5
-      ],
-      "th_spidey": [
-        "Spidey! Thwip thwip!",
-        1.51
       ]
     },
-    slotClips: { 'thing:superhero': 'th_spidey' },   // when Alex says "Spidey" Bolt answers with his old recorded line
+    slotClips: {},   // Spidey line cut per Anton 2026-11-25; superhero falls back to th_superhero
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = EDITION; else root.EDITION = EDITION;
 })(typeof window !== 'undefined' ? window : globalThis);

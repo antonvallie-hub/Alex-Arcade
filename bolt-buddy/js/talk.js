@@ -193,7 +193,9 @@ function playReply(r, onStart) {
     if (r.launch) { const g = r.launch; setTimeout(() => { if (scr === 'talk') { micClose(); TK.conv = false; go(g); } }, 250); return; }
     if (r.sleep) { setTimeout(() => { if (scr === 'talk') goSleep(true); }, 300); return; }
     if (r.askPetName) { setTimeout(() => { if (scr === 'talk') startPetFlow(r.askPetName); }, 150); return; }
-    if (r.then) setTimeout(() => { if (scr === 'talk' && !TK.rig.asleep) { r.then(); setTimeout(() => DIR.lineEnded(), 120); } }, 150 + (r.wait || 0));
+    const runThen = () => { if (r.then) setTimeout(() => { if (scr === 'talk' && !TK.rig.asleep) { r.then(); setTimeout(() => DIR.lineEnded(), 120); } }, 150 + (r.wait || 0)); };
+    if (r.wow && scr === 'talk' && !TK.rig.asleep && catchMoment(r.wow, () => ({ x: TK.bolt.x, y: TK.bolt.y - 310 * TK.bolt.s, k: 1 }), { onEnd: () => { DIR.lineEnded(); runThen(); } })) return;   // "Wow, that's nuts!" after a surprising answer (capped, see catchcap.js), then the usual follow-up
+    runThen();
   } });
   if (r.move) rigAct(R, r.move, r.dur, r.face, null); else if (r.face) rigFace(R, r.face, (r.dur || 1.4) * 1000);
   if (r.tint) TK.tint = { pal: COLOR_PAL[r.tint], until: now() + 9000 };
@@ -213,7 +215,6 @@ function playReply(r, onStart) {
     case 'chomp': for (let i = 0; i < 3; i++) setTimeout(() => sfx('chomp', i), 300 + i * 220); break;
     case 'hearts': case 'love': // legacy ids: no hearts anymore (tone rule) - drawn as a star sparkle
       sfx('sparkle'); burst(hx, hy, 18, { k: 'star', g: 200 }); break;
-    case '_oldhearts': sfx('heart'); for (let i = 0; i < (RM ? 8 : 18); i++) fx({ k: 'heart', x: hx + rnd(-140, 140), y: hy + rnd(40, 160), vy: rnd(-180, -60), vx: rnd(-50, 50), life: rnd(1.3, 2.2), s: rnd(14, 28), c: pick(['#ff5a8a', '#ff7ac6', '#ff3b6b', '#ffb3d6']) }); break;
     case 'stars': sfx('star'); burst(hx, hy, 24, { k: 'star' }); break;
     case 'starshower': sfx('star'); for (let i = 0; i < 4; i++) setTimeout(() => { sfx('sparkle'); burst(TK.bolt.x + rnd(-260, 260), 40, 8, { k: 'star', g: 260 }); }, i * 350); break;
     case 'bubbles': setTimeout(() => { sfx('pop'); for (let i = 0; i < (RM ? 6 : 16); i++) fx({ k: 'ring', x: hx + rnd(-30, 90), y: hy + 60 + rnd(-10, 30), vx: rnd(60, 220), vy: rnd(-200, -40), life: rnd(1.2, 2.2), c: 'rgba(190,240,255,.9)', w: 4, r0: 4, r1: rnd(14, 30), g: -20 }); }, 2000); break;
@@ -428,7 +429,6 @@ function updateTalk(dt) {
   if (TK.fxMode === 'notes' && TK.fxT < 3 && Math.random() < dt * 6) fx({ k: 'note', x: TK.bolt.x + rnd(-120, 120), y: TK.bolt.y - 300 * TK.bolt.s, vy: -90, vx: rnd(-30, 30), life: 1.6, s: 10, c: pick(['#ffd23f', '#7ff', '#ff7ac6']), ch: pick(['♪', '♫']) });
   if (TK.fxMode === 'jet' && TK.fxT < 2.2 && Math.random() < dt * 30) fx({ k: 'dot', x: TK.bolt.x + rnd(-40, 40), y: TK.bolt.y + 20, vy: rnd(40, 120), vx: rnd(-60, 60), life: .8, s: rnd(14, 26), c: 'rgba(255,255,255,.6)' });
   if (TK.fxMode === 'disco' && TK.fxT < 3.4 && Math.random() < dt * (RM ? 3 : 9)) burst(TK.bolt.x + rnd(-220, 220), rnd(60, 200), 3, { k: 'star', g: 100, sp0: 40, sp1: 120 });
-  if ((TK.fxMode === '_oldhearts') && TK.fxT < 2 && Math.random() < dt * 10) fx({ k: 'heart', x: TK.bolt.x + rnd(-60, 60), y: TK.bolt.y - 150 * TK.bolt.s, vy: rnd(-160, -80), vx: rnd(-70, 70), life: 1.4, s: rnd(10, 18), c: pick(['#ff5a8a', '#ff7ac6']) });
   // idle life: little actions, and the odd hum (only when nobody is talking - the mic ignores his hums anyway)
   if (!turnLive && !voiceBusy() && !R.asleep) {
     rigIdleTick(R, dt);
@@ -511,13 +511,13 @@ function startSong(id, opt) {
   SING.play(plan, { song, learn: !!opt.learn,
     onStep: st => { TK.song && (TK.song.step = st); bubble = { text: (st.who === 'bolt' ? '' : '\u{1F3A4} ') + st.text, who: 'b', t0: now(), until: now() + (st.to - st.from) * 1000 + 300, tok: ++lineTok }; rigFace(R, st.who !== 'bolt' ? 'listen' : id === 'breathe' ? 'happy' : 'sing', (st.to - st.from) * 1000); },
     onNote: e => { if (id === 'breathe') { R.sqV -= .5; R.antV += 1.5; } else { R.antV += 5; R.sqV -= 1.5; } if (TK.song) TK.song.pulse = now(); },
-    onEnd: () => { TK.song = null; if (scr === 'talk') { rigAct(R, 'cheer', 1.6, 'joy'); sfx('heart'); const e = ['sg_end_1', 'sg_end_2'].filter(c => CLIPS[c]); if (e.length) setTimeout(() => { if (scr === 'talk') say(e[Math.random() * e.length | 0], { interrupt: true, who: 'b' }); }, 500); } } });
+    onEnd: () => { TK.song = null; if (scr === 'talk') { rigAct(R, 'cheer', 1.6, 'joy'); sfx('star'); const e = ['sg_end_1', 'sg_end_2'].filter(c => CLIPS[c]); if (e.length) setTimeout(() => { if (scr === 'talk') say(e[Math.random() * e.length | 0], { interrupt: true, who: 'b' }); }, 500); } } });
   rigAct(R, id === 'breathe' ? 'nod' : 'sing', 3, id === 'breathe' ? 'happy' : 'sing'); return true;
 }
 function stopSong() { if (window.SING) SING.stop(); TK.song = null; }
 window.startSong = startSong;
 // big picture cue for the current song line: bounces on every note
-const SONG_PIC = { bell: '🔔', sleigh: '🛷', cake: '🎂', balloon: '🎈', snow: '⛄', star: '⭐', tree: '🎄', tooth: '🦷', sparkle: '✨', toy: '🧸', heart: '💖', flower: '🌸', candle: '🕯️', hat: '🧢', scarf: '🧣', gloves: '🧤', rain: '🌧️', boots: '🥾', sun: '☀️', shades: '🕶️', water: '💧' };
+const SONG_PIC = { bell: '🔔', sleigh: '🛷', cake: '🎂', balloon: '🎈', snow: '⛄', star: '⭐', tree: '🎄', tooth: '🦷', sparkle: '✨', toy: '🧸', glow: '🌟', flower: '🌸', candle: '🕯️', hat: '🧢', scarf: '🧣', gloves: '🧤', rain: '🌧️', boots: '🥾', sun: '☀️', shades: '🕶️', water: '💧' };
 function drawSongCue() {
   const s = TK.song; if (!s || !s.step) return; const e = SONG_PIC[s.step.pic]; if (!e) return;
   const k = Math.max(0, 1 - (now() - (s.pulse || 0)) / 220), r = 70 * (1 + .25 * k);
@@ -569,9 +569,9 @@ function drawTalkButton(T) {
   const ms = pressed('mic') ? .9 : 1 + Math.sin(T * 3) * .02 + (turnLive ? MIC.level * .25 : 0);
   glossBall(mx, my, mr * ms, VOSK.state === 'failed' || MIC.denied ? '#b0657a' : listening ? '#1fc8c0' : '#ff4436', { rim: 'rgba(255,230,220,.9)' });
   drawIcon('mic', mx, my + 4, ms * 1.45);
-  if (VOSK.state === 'failed') txt("Bolt couldn't get his ears. Tap me to try again!", mx, my + mr + 44, 20, '#fff', { lw: 5 });
+  if (VOSK.state === 'failed') txt(BOT_NAME + " couldn't get his ears. Tap me to try again!", mx, my + mr + 44, 20, '#fff', { lw: 5 });
   if (VOSK.state === 'loading' || VOSK.state === 'idle') {
-    txt('Bolt is getting his ears... ' + Math.round(VOSK.prog * 100) + '%', mx, my + mr + 86, 20, '#fff', { lw: 5 });
+    txt(BOT_NAME + ' is getting his ears... ' + Math.round(VOSK.prog * 100) + '%', mx, my + mr + 86, 20, '#fff', { lw: 5 });
     cx.strokeStyle = 'rgba(255,255,255,.25)'; cx.lineWidth = 12; cx.beginPath(); cx.arc(mx, my, mr + 18, 0, TAU); cx.stroke();
     cx.strokeStyle = '#7ffff7'; cx.lineCap = 'round'; cx.beginPath(); cx.arc(mx, my, mr + 18, -PI / 2, -PI / 2 + TAU * Math.max(.04, VOSK.prog)); cx.stroke();
     for (let i = 0; i < 3; i++) circ(mx - 24 + i * 24, my + mr + 52, 7 + 3 * Math.sin(T * 6 - i), '#7ffff7');
@@ -592,7 +592,7 @@ function dbgTick() {
   const L = TK.lat, avg = (k) => { const v = L.map(x => x[k]).filter(x => typeof x === 'number'); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : '-'; };
   const T = TK.turn, bar = n => '█'.repeat(Math.max(0, Math.min(20, Math.round(n))));
   const rows = L.slice(-6).reverse().map(x => `<tr><td>${esc(x.heard || '∅')}</td><td>${esc(x.intent)}</td><td>${x.conf}</td><td>${x.react ?? '-'}</td><td>${x.endToVoice ?? '-'}</td><td>${x.how}</td></tr>`).join('');
-  el.innerHTML = `<b>Bolt talk debug</b> · mode ${SV.talkMode || 'conv'} · engine <b>${ENG.state}</b> · mic ${MIC.on ? 'ON' : 'off'} · vosk ${VOSK.state}${botBusy() ? ' · <i>Bolt speaking: mic ignored</i>' : ''}<br>
+  el.innerHTML = `<b>${BOT_NAME} talk debug</b> · mode ${SV.talkMode || 'conv'} · engine <b>${ENG.state}</b> · mic ${MIC.on ? 'ON' : 'off'} · vosk ${VOSK.state}${botBusy() ? ' · <i>${BOT_NAME} speaking: mic ignored</i>' : ''}<br>
   level ${ENG.db.toFixed(0)} dB ${bar((ENG.db + 70) / 3)}<br>floor ${ENG.floor.toFixed(0)} · on ${ENG.thrOn.toFixed(0)} · off ${ENG.thrOff.toFixed(0)} · wait ${ENG.o.hang}/${ENG.o.fastHang} ms<br>
   hearing: <b>${esc(T && !T.answered ? T.partial || '…' : '')}</b> ${TK.choice ? '· waiting for: ' + TK.choice.bt.map(b => b.e).join(' / ') : ''}<br>
   avg react ${avg('react')} ms · avg reply ${avg('endToVoice')} ms (after the child stops)

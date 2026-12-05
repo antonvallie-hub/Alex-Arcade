@@ -51,15 +51,16 @@ function cover(img, x, y, w, h, fx, fy) { // draw image covering the rect (focus
 // changes: a save from a NEWER schema is ignored (and never overwritten) rather than misread; older ones (incl. the unversioned v1
 // save of the private edition) get missing fields from DEF. Settings/progress live here; what Bolt remembers about the child lives in mem.js.
 const SAVE_KEY = EDITION.saveKey;
+const BOT_NAME = EDITION.botName || 'Bolty';   // the robot's name in this edition (js/edition.js): 'Bolty' on VERSE, 'Bolt' in Alex's edition
 const SAVE_VER = 2;
-const DEF = { v: SAVE_VER, kid: EDITION.presetName || '', nameAsks: 0, noAsk: !EDITION.askName, bot: 'Bolt', color: 0, hat: 0, bolts: 0, fills: 0, total: 0, unlock: { c: 3, h: 4 }, all: false, plays: { gobble: 0, rocket: 0, hero: 0 }, stars: 0, talkMode: 'conv', talkWait: 'normal', debug: false, music: 'low', bday: null, holi: {} };
+const DEF = { v: SAVE_VER, kid: EDITION.presetName || '', nameAsks: 0, noAsk: !EDITION.askName, bot: BOT_NAME, color: 0, hat: 0, bolts: 0, fills: 0, total: 0, unlock: { c: 3, h: 4 }, all: false, plays: { gobble: 0, rocket: 0, hero: 0 }, stars: 0, talkMode: 'conv', talkWait: 'normal', debug: false, music: 'low', bday: null, holi: {} };
 let SV = JSON.parse(JSON.stringify(DEF)), SAVE_RO = false;
 function loadSave() {
   try {
     const p = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (p && typeof p === 'object' && !Array.isArray(p)) {
       if ((p.v | 0) > SAVE_VER) SAVE_RO = true;           // newer build wrote it: run on defaults, leave the stored data alone
-      else { SV = Object.assign(JSON.parse(JSON.stringify(DEF)), p); SV.v = SAVE_VER; SV.kid = String(SV.kid || '').slice(0, 16); }
+      else { SV = Object.assign(JSON.parse(JSON.stringify(DEF)), p); SV.v = SAVE_VER; if (/^bolty?$/.test(String(SV.bot || '').trim().toLowerCase())) SV.bot = BOT_NAME;  /* a default name (Bolt/Bolty) follows the edition's name; a custom name stays */ SV.kid = String(SV.kid || '').slice(0, 16); }
     }
   } catch (e) {}
 }
@@ -74,7 +75,7 @@ const kidShown = () => kidName() || 'superstar';   // tone rule: never "friend"/
 // the preset name of this edition (private edition) has recorded Bolt-voice clips; they are used only while the child's name still IS that name
 const recordedName = () => !!EDITION.presetName && kidName().toLowerCase() === EDITION.presetName.toLowerCase();
 const edClips = pool => recordedName() ? ((EDITION.nameClips || {})[pool] || []).filter(id => CLIPS[id]) : [];
-const isBolt = () => SV.bot.trim().toLowerCase() === 'bolt';
+const isBolt = () => SV.bot.trim().toLowerCase() === BOT_NAME.toLowerCase();   // true while the robot still has his own name (the recorded clips say it)
 
 // ===== drawing helpers =====
 function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
@@ -155,7 +156,7 @@ function drawFx(filter) {
     else if (f.k === 'note') { cx.save(); cx.translate(f.x, f.y); cx.rotate(Math.sin(f.t * 6) * .3); txt(f.ch || '♪', 0, 0, f.s * 2.6, f.c, { lw: 4 }); cx.restore(); }
     else if (f.k === 'z') txt('z', f.x, f.y, f.s * 2.4 * (0.6 + f.t / f.life), '#bff', { lw: 4 });
     else if (f.k === 'item') drawItem(f.it, f.x, f.y, f.s * (f.shrink ? a : 1), f.rot);
-    else if (f.k === 'heart') { cx.save(); cx.translate(f.x, f.y); cx.scale(f.s / 10, f.s / 10); cx.fillStyle = f.c; cx.beginPath(); cx.moveTo(0, 4); cx.bezierCurveTo(-10, -4, -6, -12, 0, -6); cx.bezierCurveTo(6, -12, 10, -4, 0, 4); cx.fill(); cx.restore(); }
+    else if (f.k === 'hw') drawHW(f);   // nuts.js: Bolty's "that's nuts!" hex nuts and bolts
     else if (f.k === 'text') txt(f.s0, f.x, f.y, f.s, f.c, { lw: 6 });
   }
   cx.globalAlpha = 1;

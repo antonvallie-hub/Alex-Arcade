@@ -100,10 +100,10 @@ function sfx(n, a) {
       case 'hum': { const ns = pick([[523, 659, 784, 659], [587, 784, 880, 784], [659, 523, 587, 784]]); ns.forEach((f, i) => { tone('sine', f, 0, .28, .05, i * .26); tone('triangle', f * 2, 0, .2, .015, i * .26); }); break; }
       case 'servo': tone('sawtooth', 180 + Math.random() * 60, 260 + Math.random() * 80, .16, .025); break;
       case 'blip': tone('square', 1200 + Math.random() * 600, 0, .05, .04); break;
-      case 'heart': [784, 988, 1175, 1568].forEach((f, i) => tone('sine', f, f * 1.01, .3, .07, i * .07)); tone('sine', 196, 392, .5, .12); break;
       case 'squeeze': tone('sine', 300, 600, .25, .12); tone('triangle', 900, 1500, .2, .05, .05); break;
       case 'land2': tone('sine', 110, 45, .22, .28); noise(.12, .12, 'lowpass', 900, 200, 1); break;
       case 'flip': noise(.45, .18, 'bandpass', 500, 2400, 3); tone('sine', 300, 900, .4, .08); break;
+      case 'clink': tone('sine', 2200, 1500, .07, .05); tone('triangle', 3300, 2500, .06, .03, .035); tone('sine', 320, 680, .11, .06, .02); tone('sine', 1760, 0, .1, .035, .12); break;   // Bolty's "that's nuts!": little metal clink + boing, kept well under his voice
       case 'honk': tone('square', 330, 300, .25, .1); tone('square', 335, 305, .25, .08); break;
     }
   } catch (e) {}
@@ -111,9 +111,11 @@ function sfx(n, a) {
 
 // ===== voice clips =====
 const CLIPS = Object.assign({}, CLIPS_BASE, EDITION.clips || {}); // id -> [text, secs]  (shared table + this edition's extra clips)
+// name clips: shared clips that say "Bolty" play this edition's own recording when its robot has another name (EDITION.botNameClips[name])
+const VFILE = {}; for (const [id, alt] of Object.entries(((EDITION.botNameClips || {})[EDITION.botName || 'Bolty']) || {})) if (CLIPS[id] && CLIPS[alt]) { CLIPS[id] = CLIPS[alt]; VFILE[id] = alt; }
 const vBuf = {}, vLoad = {}, vRaw = {}, vUse = []; const VBUF_MAX = 90; // decoded clips kept (LRU); raw mp3 bytes kept for all
 let vEnd = 0, vSrc = null, vQ = [], vOnEnd = null; const vlog = []; window.__vlog = vlog;
-function vFetch(id) { if (vRaw[id]) return Promise.resolve(vRaw[id]); return fetch('voice/' + id + '.mp3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(ab => vRaw[id] = ab); }
+function vFetch(id) { if (vRaw[id]) return Promise.resolve(vRaw[id]); return fetch('voice/' + (VFILE[id] || id) + '.mp3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(ab => vRaw[id] = ab); }
 function vGet(id) {
   if (vBuf[id]) { const i = vUse.indexOf(id); if (i >= 0) vUse.splice(i, 1); vUse.push(id); return Promise.resolve(vBuf[id]); }
   if (vLoad[id]) return vLoad[id]; if (!AC) return Promise.reject(new Error('no audio'));

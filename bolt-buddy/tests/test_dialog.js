@@ -192,7 +192,7 @@ for (const g of Dialog({ rng: Math.random, clips: CL, isBolt: () => true, kid: (
     }
   }
   const offenders = [];
-  for (const [id, v] of Object.entries(CL)) { const t = (v && v[0]) || ''; if (id === 'n_title') continue; /* the game's name stays */ if (/love you(?! so)|love you too|best friend|my friend|your friend|robot friend|\bbuddy\b|\bhugs?\b|cuddle|squeeze|blow a kiss|heart goes|heart lights|missed you|be friends|lights sparkle/i.test(t) && !/^I know\. They love you/.test(t)) offenders.push(id + ': ' + t); }
+  for (const [id, v] of Object.entries(CL)) { const t = (v && v[0]) || ''; if (id === 'n_title' || id === 'bt_n_title') continue; /* the game's name stays (bt_n_title = Alex's 'Bolt Buddy!' title clip) */ if (/love you(?! so)|love you too|best friend|my friend|your friend|robot friend|\bbuddy\b|\bhugs?\b|cuddle|squeeze|blow a kiss|heart goes|heart lights|missed you|be friends|lights sparkle/i.test(t) && !/^I know\. They love you/.test(t)) offenders.push(id + ': ' + t); }
   ok('no affectionate Bolt line in the clip table (' + offenders.length + ')', offenders.length === 0, offenders.slice(0, 60).join(' || '));
 }
 console.log(`dialog: ${pass}/${pass + fail} passed`); if (fail) process.exit(1);

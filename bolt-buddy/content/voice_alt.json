@@ -2,5 +2,36 @@
  "wl_wx_hot": "Phew, it is hot today!",
  "wl_sea_winter": "It's winter! It's so cold!",
  "wl_wx_snow": "It's snowy today! So cold!",
- "wl_sea_summer": "It's summer! So sunny out!"
+ "wl_sea_summer": "It's summer! So sunny out!",
+ "n_title": "Bolty!",
+ "b_name_bolt": "My name is Boltee, Boltee the robot!",
+ "cp_nuts_2": "Whoa, that's nuts!",
+ "sm_nose": [
+  "Bolty says, touch your nose!",
+  0.9
+ ],
+ "sm_spin": [
+  "Bolty says, spin around!",
+  0.9
+ ],
+ "sm_wiggle": [
+  "Bolty says, wiggle your body!",
+  0.9
+ ],
+ "sm_roar": [
+  "Bolty says, roar like a dinosaur!",
+  0.9
+ ],
+ "lg_simon": [
+  "Want to play Bolty Says again?",
+  0.9
+ ],
+ "cp_nuts_1": [
+  "Wow, that's nuts!",
+  0.88
+ ],
+ "wl_wx_storm": [
+  "Boom! A big storm! Wow!",
+  0.88
+ ]
 }

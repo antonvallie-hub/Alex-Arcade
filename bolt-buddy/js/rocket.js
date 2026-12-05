@@ -49,7 +49,7 @@ function updateRocket(dt) {
     const px = VW * .62, padY = VH - 208;
     if (RK.t0tilt == null) RK.t0tilt = RK.tilt; RK.lx = lerp(VW * .3, px, k); RK.y = lerp(RK.y0, VH - 300, k); RK.tilt = lerp(RK.t0tilt, -PI / 2, easeOut(Math.min(1, RK.endT / 1.6))); RK.flame = 1 - k * .5;
     if (RK.endT > 2.4 && !RK.landed) { RK.landed = true; sfx('land'); shake(10); punch(.4); burst(px, padY - 10, 30, { k: 'dot', cols: ['#fff', '#ffe0f4', '#d0f0ff'], g: 200, up: 120, size: 1.6 }); say('n_perfect', { interrupt: true }); }
-    if (RK.endT > 3.1 && !RK.out) { RK.out = true; sfx('boing'); rigAct(RK.rig, 'cheer', 3, 'star'); say('b_wedid'); sfx('fanfare'); burst(px, padY - 120, 40, { k: 'conf' }); }
+    if (RK.endT > 3.1 && !RK.out) { RK.out = true; sfx('boing'); rigAct(RK.rig, 'cheer', 3, 'star'); say('b_wedid'); sfx('fanfare'); burst(px, padY - 120, 40, { k: 'conf' }); catchMoment('rocket_land', () => ({ x: VW * .62 + 130, y: VH - 205 - 300 * .42, k: .8 })); }
     if (RK.endT > 6.2 && !RK.done) { RK.done = true; goWin('rocket', 15); }
   }
   RK.power = Math.max(0, RK.power - dt);

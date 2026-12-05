@@ -15,7 +15,7 @@ const G = {
   eye: { u: 3, rows: ['.##.', '####', '####', '####', '####', '.##.'] }, eyeWide: { u: 4, rows: ['.##.', '####', '####', '####', '.##.'] },
   eyeShut: { u: 3, rows: ['....', '....', '####'] }, eyeLid: { u: 3, rows: ['....', '####', '####', '.##.'] },
   eyeHappy: { u: 3, rows: ['.##.', '#..#', '#..#'] }, eyeSad: { u: 4, rows: ['#.#', '.#.'] },
-  heart: { u: 3, rows: ['##.##', '#####', '#####', '.###.', '..#..'] }, star: { u: 3, rows: ['..#..', '..#..', '#####', '.###.', '##.##'] },
+  star: { u: 3, rows: ['..#..', '..#..', '#####', '.###.', '##.##'] },
   ex: { u: 4, rows: ['#.#', '.#.', '#.#'] }, gt: { u: 4, rows: ['#..', '.#.', '#..'] }, lt: { u: 4, rows: ['..#', '.#.', '..#'] },
   dot: { u: 4, rows: ['##', '##'] }, spiral: { u: 3, rows: ['####', '#..#', '#.##', '#...', '####'] },
   browSadL: { u: 3, rows: ['..##', '##..'] }, browSadR: { u: 3, rows: ['##..', '..##'] },
@@ -181,6 +181,13 @@ function drawCape(P, t, flap, col) {
   cx.fillStyle = g; cx.beginPath(); cx.moveTo(-50, -190); cx.quadraticCurveTo(-120 - w, -100, -140 - w * 2, -20 + w); cx.quadraticCurveTo(0, 10 + w, 140 + w * 2, -20 - w); cx.quadraticCurveTo(120 + w, -100, 50, -190); cx.closePath(); cx.fill();
   cx.restore();
 }
+// chest bolt colour: smooth loop amber -> yellow -> blue -> green -> amber, 8 s. lift=1 gives a lighter top edge.
+const CHEST_STOPS = [[255, 170, 20], [255, 232, 60], [60, 160, 255], [80, 220, 110]], CHEST_LOOP = 8;
+function chestBoltColor(t, lift) {
+  const u = ((t % CHEST_LOOP) + CHEST_LOOP) % CHEST_LOOP / CHEST_LOOP * 4, i = Math.floor(u), f = u - i, k = f * f * (3 - 2 * f);
+  const a = CHEST_STOPS[i % 4], b = CHEST_STOPS[(i + 1) % 4], m = lift ? .45 : 0;
+  return a.map((v, j) => Math.round((v + (b[j] - v) * k) * (1 - m) + 255 * m));
+}
 // o: {x,y,s,color,hat,face,pose,ear,cape,capeCol,core,aura,headOnly,alpha}
 function drawBolt(o) {
   const P = o.pal || COLORS[o.color || 0], p = o.pose || {}, T = now() / 1000;
@@ -214,16 +221,19 @@ function drawBolt(o) {
     cx.fillStyle = 'rgba(255,255,255,.18)'; rr(-42, -176, 84, 70, 30); cx.fill();
     cx.strokeStyle = 'rgba(20,30,80,.25)'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-60, -120); cx.quadraticCurveTo(0, -108, 60, -120); cx.stroke();
     // power core on the chest
-    const cl = o.coreCol || 'rgba(120,255,250,1)';
-    circ(0, -146, 19, '#1b2450'); circ(0, -146, 13, cl.replace(/[\d.]+\)$/, '1)'));
-    glow(0, -146, 42 + Math.sin(T * 4) * 4, cl, .7 + (o.core || 0) * .3);
-    circ(-4, -150, 4, 'rgba(255,255,255,.8)');
-    if (p.heartA > .02) { // love: a glowing pixel heart in his chest
-      glow(0, -146, 70 + Math.sin(T * 9) * 10, 'rgba(255,90,160,1)', p.heartA);
-      cx.save(); cx.globalAlpha *= p.heartA; const hs = 1 + Math.sin(T * 9) * .12; cx.translate(0, -146); cx.scale(hs, hs); cx.fillStyle = '#ff5aa0';
-      const H = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...']; for (let j = 0; j < H.length; j++) for (let i = 0; i < 7; i++) if (H[j][i] === '#') cx.fillRect(-14 + i * 4, -12 + j * 4, 3.6, 3.6);
-      cx.restore();
-    }
+    // chest bolt: a small angular lightning bolt (same shape family as the ear bolts) whose colour drifts
+    // amber -> yellow -> blue -> green -> amber over ~8 s; reduced motion holds amber. Excited (zapA) = bigger glow + a little zig-zag.
+    const bc = chestBoltColor(RM ? 0 : T), za = Math.max(p.zapA || 0, o.ear || 0, o.excited ? 1 : 0), bcs = bc.join(',');
+    circ(0, -146, 19, '#1b2450');
+    cx.save(); cx.translate(0, -146);
+    const gr = 36 + Math.sin(T * 4) * (RM ? 0 : 3) + za * 24, gg = cx.createRadialGradient(0, 0, 0, 0, 0, gr);
+    gg.addColorStop(0, 'rgba(' + bcs + ',' + (.5 + za * .3) + ')'); gg.addColorStop(1, 'rgba(' + bcs + ',0)');
+    cx.globalCompositeOperation = 'lighter'; cx.fillStyle = gg; cx.beginPath(); cx.arc(0, 0, gr, 0, TAU); cx.fill(); cx.globalCompositeOperation = 'source-over';
+    cx.rotate(za > .02 && !RM ? Math.sin(T * 30) * .08 * za : 0); const zs = .36 * (1 + za * .18 + (o.core || 0) * .1); cx.scale(zs, zs);
+    cx.beginPath(); cx.moveTo(-4, -34); cx.lineTo(16, -34); cx.lineTo(5, -8); cx.lineTo(19, -8); cx.lineTo(-10, 36); cx.lineTo(-2, 4); cx.lineTo(-16, 4); cx.closePath();
+    const bg = cx.createLinearGradient(0, -34, 0, 36); bg.addColorStop(0, 'rgb(' + chestBoltColor(RM ? 0 : T, 1).join(',') + ')'); bg.addColorStop(1, 'rgb(' + bcs + ')');
+    cx.fillStyle = bg; cx.fill(); cx.lineJoin = 'round'; cx.lineWidth = 5; cx.strokeStyle = 'rgba(20,30,80,.55)'; cx.stroke();
+    cx.restore();
   }
   // arms
   for (const sd of [-1, 1]) { cx.save(); cx.translate(sd * 62, -176); joint(0, 0, 14); arm(sd, P, (sd < 0 ? p.aL : p.aR) || 0, (sd < 0 ? p.eL : p.eR) || 0, (sd < 0 ? p.openL : p.openR)); cx.restore(); }
@@ -306,7 +316,7 @@ const MOVES = {
 const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })() || /[?&]rm=1/.test(location.search);
 function BotRig() {
   return { move: null, mt: 0, md: 0, face: 'happy', faceUntil: 0, blinkAt: now() + 2500, ear: 0, earT: 0, asleep: false, sleepT: 0, T: 0, onDone: null, flip: 1, look: [0, 0], lookT: 0, hue: null,
-    sp: {}, sq: 0, sqV: 0, prevV: 0, antK: 0, antV: 0, ant: 0, idleT: 2 + Math.random() * 2, idle: false, listening: 0, talking: 0, lookAt: null, heart: 0, chest: 0, onLand: null };
+    sp: {}, sq: 0, sqV: 0, prevV: 0, antK: 0, antV: 0, ant: 0, idleT: 2 + Math.random() * 2, idle: false, listening: 0, talking: 0, lookAt: null, zap: 0, chest: 0, onLand: null };
 }
 const easeIO = t => { t = clamp(t, 0, 1); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 // anticipation helper: crouch (q 0..1) before a launch
@@ -321,7 +331,7 @@ const MOVES2 = {
     const q = (k - .82) / .18; return { aL: 2.2 * (1 - q) + .4, aR: 2.2 * (1 - q) + .4, openL: 1, openR: 1, eL: .3, eR: .3 };   // ta-da!
   },
   hover: (t, k) => { const up = k < .15 ? k / .15 : k > .85 ? (1 - k) / .15 : 1; return { bob: -95 * easeIO(up) + Math.sin(t * 5) * 8 * up, rot: Math.sin(t * 2.6) * .06, jet: up > .05 ? .55 : 0, aL: 1.0, aR: 1.0, eL: .6, eR: .6, openL: 1, openR: 1, lL: -.08, lR: .08 }; },
-  hug: (t, k) => { const sq = Math.sin(Math.min(1, k * 1.6) * PI * 2.5) * .5 + .5; return { aL: 1.25, aR: 1.25, eL: 2.05, eR: 2.05, sx: 1 + .05 * sq, sy: 1 - .045 * sq, hr: .16 * Math.sin(t * 2.4), bob: -6 * sq, hy: 4, openL: 1, openR: 1, heart: 0 }; },
+  hug: (t, k) => { const sq = Math.sin(Math.min(1, k * 1.6) * PI * 2.5) * .5 + .5; return { aL: 1.25, aR: 1.25, eL: 2.05, eR: 2.05, sx: 1 + .05 * sq, sy: 1 - .045 * sq, hr: .16 * Math.sin(t * 2.4), bob: -6 * sq, hy: 4, openL: 1, openR: 1, zap: 0 }; },
   peek: (t, k) => {
     // dash off to the side, peek back in with a lean, then pop home
     if (k < .22) { const q = easeIO(k / .22); return { bx: 820 * q, rot: .12 * Math.sin(q * PI), aL: .8, aR: .8, bob: -Math.abs(Math.sin(t * 14)) * 14 }; }
@@ -390,6 +400,22 @@ function rigPose(R, dt) {
     for (const key in mv) { const v = mv[key]; p[key] = typeof v === 'number' && typeof base[key] === 'number' ? lerp(base[key], v, w * (key === 'sx' || key === 'sy' || key === 'lean' ? 1 : amp)) : v; }
     if (R.mt >= R.md && R.move !== 'sleep') { const f = R.onDone; R.move = null; R.onDone = null; R.idle = false; if (f) f(); }
   }
+  // bouncy idle (title + hub rig only, R.bouncy; Anton 2026-11-26 10:05 "robot bouncier"): a 4-beat hop rhythm on top of the calm idle -
+  // hop, hop, BIG hop (arms up), then a wave beat on the ground. Crouch before each hop, squash-and-stretch on landing (sq spring).
+  // Pauses while a move, sleep, listening or talking is on. Reduced motion keeps the calm idle.
+  if (R.bouncy && !RM && !R.move && !R.asleep && R.listening < .01 && R.talking < .01) {
+    const BEAT = .78, bt = T / BEAT, beat = Math.floor(bt) % 4, u = bt % 1, big = beat === 2;
+    if (beat < 3) {
+      const H = big ? 32 : 20;
+      if (u < .18) { const c = Math.sin(u / .18 * PI / 2); p.bob += 6 * c; p.aL -= .1 * c; p.aR -= .1 * c; }
+      else if (u < .72) { const q = (u - .18) / .54, h = Math.sin(q * PI); p.bob -= H * h; if (big) { p.aL = .14 + 1.25 * h; p.aR = .14 + 1.25 * h; p.openL = p.openR = 1; } else { p.aL += .22 * h; p.aR += .22 * h; } p.hy -= 3 * h; }
+      const ph = R.bPh == null ? u : R.bPh;
+      if (ph < .72 && u >= .72) { R.sqV -= big ? 2.5 : 1.6; R.antV -= big ? 9 : 5; }       // touchdown: squash + antenna flick
+    } else {   // wave beat: right arm waves hello, little knee dip
+      const w = Math.sin(u * PI); p.aR = .14 + 1.7 * w; p.eR = .45 + Math.sin(u * TAU * 2) * .4 * w; p.openR = 1; p.hr += .06 * w; p.bob += 3 * Math.sin(u * TAU) * w;
+    }
+    R.bPh = u;
+  } else R.bPh = null;
   // listening: lean in toward the child, ears up; talking: head bops with the voice
   if (R.listening > .01 && (!R.move || R.idle)) { const L = MOVES.listenLean(T, 0); for (const key in L) p[key] = lerp(p[key] == null ? base[key] : p[key], L[key], R.listening); }
   if (R.talking > .01) { p.hy = (p.hy || 0) - R.talking * 7; p.hr = (p.hr || 0) + Math.sin(T * 7) * .04 * R.talking; R.antV += R.talking * dt * 30 * Math.sin(T * 23); }
@@ -413,8 +439,8 @@ function rigPose(R, dt) {
   R.antV += (-acc * .0009 - (R.sp.rot ? R.sp.rot.v : 0) * .5) * (RM ? .4 : 1);
   R.antV += (-90 * R.ant - 4.2 * R.antV) * dt; R.ant += R.antV * dt; R.ant = clamp(R.ant, -.9, .9);
   p.ant = Math.sin(T * 3.1) * .08 + R.ant;
-  // chest heart glow for love/hugs
-  R.heart = lerp(R.heart, p.heart ? 1 : 0, Math.min(1, dt * 5)); p.heartA = R.heart;
+  // chest bolt excitement glow
+  R.zap = lerp(R.zap, p.zap ? 1 : 0, Math.min(1, dt * 5)); p.zapA = R.zap;
   // face: blink + emotion
   let face = R.face;
   if (R.faceUntil && now() > R.faceUntil) { R.faceUntil = 0; R.face = face = 'happy'; }
@@ -430,7 +456,7 @@ function rigPose(R, dt) {
 function rigIdleTick(R, dt, quietOK) {
   if (R.move || R.asleep) { R.idleT = Math.max(R.idleT, 1.2); return null; }
   if ((R.idleT -= dt) > 0) return null;
-  R.idleT = 2.2 + Math.random() * 3.6;
+  R.idleT = R.bouncy && !RM ? 5 + Math.random() * 4 : 2.2 + Math.random() * 3.6;   // bouncy rigs: the hop rhythm is the idle, extras are rarer
   const rare = !RM && Math.random() < .12;
   const name = rare ? pick(IDLE_RARE) : pick(IDLE);
   const dur = { hop: .9, spinHappy: 1.3, hover: 2.4, peek: 3.4, stretch: 1.6, tapFoot: 1.4, sway: 2.2, smallWave: 1.3, antWiggle: .8, lookL: 1.4, lookR: 1.4, lookUp: 1.2 }[name] || 1.2;

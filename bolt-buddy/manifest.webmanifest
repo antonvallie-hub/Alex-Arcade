@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Bolt Buddy",
   "short_name": "Bolt Buddy",
-  "description": "Talk to Bolt, your robot buddy, and play Bolt Gobble, Rocket Ride and Mega Bot Hero!",
+  "description": "Talk to Bolt the robot, and play Gobble, Rocket Ride and Mega Bot Hero!",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

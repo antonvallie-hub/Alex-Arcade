@@ -1,9 +1,9 @@
 'use strict';
 // Screens: title, hub (Bolt's home), customize, win/Power Core, parent area; input routing; main loop; test hooks.
 let scr = 'title', scrT = 0, firstDone = false, rotDismissed = false;
-const HUB = { rig: BotRig(), greeted: false, sparkle: [] };
+const HUB = { rig: Object.assign(BotRig(), { bouncy: true }), greeted: false, sparkle: [] };   // bouncy: hop-rhythm idle on title + hub (bolt.js)
 const GAMES = [
-  { id: 'gobble', name: 'Bolt Gobble', clip: 'n_gobble', bg: 'bg_gobble', ring: '#ffc61a', start: () => startGobble() },
+  { id: 'gobble', name: 'Gobble', clip: 'n_gobble', bg: 'bg_gobble', ring: '#ffc61a', start: () => startGobble() },
   { id: 'rocket', name: 'Rocket Ride', clip: 'n_rocket', bg: 'bg_space', ring: '#7ff', start: () => startRocket() },
   { id: 'hero', name: 'Mega Bot Hero', clip: 'n_hero', bg: 'bg_boss', ring: '#ff7ac6', start: () => startHero() },
 ];
@@ -22,25 +22,17 @@ function go(s, arg) {
 }
 function goWin(game, bolts) { if (scr === 'win') return; go('win', { game, bolts }); }
 function enterHub() {
-  music('space'); HUB.rig = HUB.rig || BotRig(); HUB.rig.asleep = false; HUB.rig.move = null;
+  music('space'); HUB.rig = HUB.rig || BotRig(); HUB.rig.bouncy = true; HUB.rig.asleep = false; HUB.rig.move = null;
   if (!HUB.greeted) { HUB.greeted = true; rigAct(HUB.rig, 'wave', 2, 'joy'); setTimeout(() => { if (scr === 'hub') say(hiLine(), { interrupt: true }); }, 400); }
   else { rigAct(HUB.rig, pick(['hop', 'wave', 'cheer']), 1.4, pick(['joy', 'star'])); }
   setTimeout(() => { if (scr === 'hub' || scr === 'talk') voskLoad(); }, 6000); // warm his ears in the background
 }
 // ---------------- title ----------------
-function drawLogo(x, y, s) {
-  cx.save(); cx.translate(x, y); cx.scale(s, s); cx.rotate(-.04);
-  const t = now() / 1000; cx.font = '900 110px ' + FONT;
-  const w1 = cx.measureText('BOLT').width, w2 = cx.measureText('BUDDY').width, gap = 34, tot = w1 + gap + w2;
-  txt('BOLT', -tot / 2 + w1 / 2, Math.sin(t * 3) * 4, 110, '#fff', { grad: ['#e9fbff', '#4da6ff'], lw: 20, stroke: '#1a1260' });
-  txt('BUDDY', tot / 2 - w2 / 2, Math.sin(t * 3 + 1) * 4 + 6, 110, '#fff', { grad: ['#fff3a0', '#ffb21f'], lw: 20, stroke: '#1a1260' });
-  cx.restore();
-}
+// drawLogo lives in js/logo.js (hand-built robot wordmark)
 function drawTitle(dt) {
   cover(IMG.bg_hub, 0, 0, VW, VH, .5, .6); cx.fillStyle = 'rgba(20,10,60,.45)'; cx.fillRect(0, 0, VW, VH);
   rays(VW / 2, VH * .62, 14, 1200, 90, 'rgba(255,255,255,.05)', scrT * .15);
-  const k = easeBack(Math.min(1, scrT / .8));
-  drawLogo(VW / 2, 92, k * 1.0);
+  drawLogo(VW / 2, 96, 1.32, scrT);   // ~590 px wide (was ~440): plates drop + lock, Y zaps in (js/logo.js)
   const p = rigPose(HUB.rig, dt);
   if (!HUB.rig.move && Math.random() < dt * .08) rigAct(HUB.rig, pick(['wave', 'spinHappy', 'dance', 'backflip', 'hover']), 1.8, pick(['joy', 'star'])); else rigIdleTick(HUB.rig, dt);
   drawBolt({ x: VW / 2, y: 560, s: .8, color: SV.color, hat: SV.hat, face: p.face, pose: p, cape: level() >= 2 });
@@ -181,7 +173,7 @@ function giveBolt() {
     sfx('levelup'); flash(.6, '#fff'); shake(10);
     say('n_levelup', { interrupt: true });
     if (level() > before) say(level() === 2 ? 'n_megabot' : 'n_bigbot'); else if (reward && reward.kind === 'hat') say('n_newhat');
-    say(level() > before ? 'b_strong' : 'b_bigger');
+    say(level() > before ? 'b_strong' : 'b_bigger'); catchMoment('level_up', () => ({ x: VW / 2, y: 170, k: 1 }));
   }
   save();
 }
@@ -282,7 +274,7 @@ function closeParent() {
   const k = cleanName(document.getElementById('pKid').value), b = document.getElementById('pBot').value.trim().slice(0, 16);
   if (k !== kidName()) { SV.nameAsks = k ? 3 : 0; NAMEF.done = false; }   // a typed name is final; clearing it lets Bolt ask again (unless 'don't ask' is ticked)
   if (k && NAMEF.active) { NAMEF.active = false; NAMEF.step = ''; TK.choice = null; }
-  SV.noAsk = document.getElementById('pNoAsk').checked; SV.kid = k; SV.bot = b || 'Bolt'; SV.all = document.getElementById('pAll').checked;
+  SV.noAsk = document.getElementById('pNoAsk').checked; SV.kid = k; SV.bot = b || BOT_NAME; SV.all = document.getElementById('pAll').checked;
   const mode = document.getElementById('pMode').value; if (mode !== SV.talkMode && MIC.on) { micClose(); TK.conv = false; }
   worldSave(); SV.talkMode = mode; SV.talkWait = document.getElementById('pWait').value; SV.debug = document.getElementById('pDbg').checked; save(); engCfg(); dbgShow(SV.debug); recEnsure();
   document.getElementById('parent').style.display = 'none';
@@ -388,6 +380,9 @@ async function simMic(url, o) {
   return { t0, dur: buf.duration };
 }
 window.__bb = {
+  get lastCatchphrase() { return window.__catch.last; },   // Date.now() of the latest "Wow, that's nuts!" burst (0 = none yet) - for the sims
+  catchphrase: () => ({ last: window.__catch.last, count: window.__catch.count, log: window.__catch.log.slice(), cap: CATCH.limits, state: { count: CATCH.state.count, lastId: CATCH.state.lastId } }),
+  catchTest: (force) => catchMoment('test', () => scr === 'talk' ? { x: TK.bolt.x, y: TK.bolt.y - 310 * TK.bolt.s, k: 1 } : { x: VW / 2, y: 200, k: 1 }, { force: !!force }),
   state: () => ({ scr, vosk: VOSK.state, voskProg: VOSK.prog, fps: window.__fps, said: vlog.slice(-8), sv: SV, resp: (window.__resp || []).slice(-5),
     gb: scr === 'gobble' ? { state: GB.state, r: Math.round(GB.r), eaten: GB.eaten, total: GB.total, t: +GB.t.toFixed(1), hole: [(GB.hx - GB.camx) * GB.z + VW / 2, (GB.hy - GB.camy) * GB.z + VH / 2], z: GB.z,
       near: (() => { let b = null, bd = 1e9; for (const o of GB.items) if (o.fall < 0 && (o.r < GB.r * .9)) { const d = hyp(o.x - GB.hx, o.y - GB.hy); if (d < bd) { bd = d; b = o; } } return b ? [(b.x - GB.camx) * GB.z + VW / 2, (b.y - GB.camy) * GB.z + VH / 2] : null; })() } : null,
@@ -413,3 +408,14 @@ if (QS.get('icon')) { // icon renderer (used once at build time to make the home
   const wait = () => { draw(); };
   setTimeout(wait, 300);
 } else requestAnimationFrame(frame);
+
+// Robot name in the page chrome: index.html is shared and says "Bolty"; an edition with another name (EDITION.botName) swaps it in
+// the parent corner text, placeholders and the document title.
+(function applyBotName() {
+  try {
+    document.title = EDITION.title || document.title; const m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m && EDITION.title) m.content = EDITION.title;
+    if (BOT_NAME === 'Bolty') return; const re = /\bBolty\b/g, root = document.getElementById('parent'); if (!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (re.test(n.nodeValue)) { re.lastIndex = 0; n.nodeValue = n.nodeValue.replace(re, BOT_NAME); }
+    root.querySelectorAll('[placeholder]').forEach(e => { e.placeholder = e.placeholder.replace(re, BOT_NAME); });
+  } catch (e) {}
+})();

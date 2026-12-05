@@ -107,7 +107,7 @@ function onEat(o) {
     GB.stage = st; sfx('grow'); shake(12); punch(.35); flash(.35, '#fff');
     say(st === 1 ? 'n_supersize' : 'n_megagobble', { interrupt: true });
     burst(sx, sy, 40, { k: 'star', size: 1.4 }); fx({ k: 'ring', x: sx, y: sy, life: .7, r0: GB.r * GB.z, r1: 260, w: 14, c: '#fff' });
-    rigAct(GB.rig, 'jump', 1.1, 'star');
+    rigAct(GB.rig, 'jump', 1.1, 'star'); if (st === 2) catchMoment('gobble_done', () => ({ x: 120, y: VH - 14 - 300 * .36, k: .7 }));
   }
 }
 const MATS = {};

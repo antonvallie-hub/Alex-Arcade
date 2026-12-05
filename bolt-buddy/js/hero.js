@@ -90,7 +90,7 @@ function updateHero(dtReal) {
     if (HB.popT > 2.2 && !HB.events.shrink) { HB.events.shrink = 1; sfx('sparkle'); say('n_friends', { interrupt: true }); rigAct(HB.rig, 'cheer', 3, 'star'); }
     if (HB.popT > 2.2) { HB.bs = lerp(HB.bs, .62, .06); HB.bx = lerp(HB.bx, VW * .38, .05); }
     if (HB.popT > 2.4 && Math.random() < dtReal * 6) fx({ k: 'star', x: rnd(VW * .3, VW * .7), y: GROUND - rnd(150, 350), vy: -80, life: 1.6, s: rnd(14, 24), c: pick(['#ffd23f', '#5ad1ff', '#fff3a0']) });
-    if (HB.popT > 4.2 && !HB.events.hero) { HB.events.hero = 1; say('b_hero'); sfx('fanfare'); burst(VW / 2, 200, 50, { k: 'conf' }); }
+    if (HB.popT > 4.2 && !HB.events.hero) { HB.events.hero = 1; say('b_hero'); sfx('fanfare'); burst(VW / 2, 200, 50, { k: 'conf' }); catchMoment('hero_finish', () => ({ x: HB.bx, y: GROUND + 6 - 300 * HB.bs, k: .9 })); }
     if (HB.popT > 7 && !HB.events.win) { HB.events.win = 1; goWin('hero', 15); }
   }
   // camera ease

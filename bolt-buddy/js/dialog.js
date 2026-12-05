@@ -299,9 +299,9 @@
           return R(favC && CL['cm_' + slot] ? 'cm_' + slot : again && CL['cm_' + slot] ? 'cm_' + slot : 'c_' + slot, { move: 'spinHappy', dur: 1.4, face: again || favC ? 'love' : 'star', fx: 'rainbow2', tint: slot, then: () => maybeHook('color', .45) }); }
         case 'animal': { const again = M.animal === slot && !answered; if (!M.animal || answered) M.animal = slot;
           const r = R(again && CL['am_' + slot] ? 'am_' + slot : 'a_' + slot, { move: ANIM_MOVE[slot] || 'hop', dur: 2, face: again ? 'love' : pick(['joy', 'star']), fx: /dog|cow/.test(slot) ? 'woof' : /dinosaur|lion|tiger|dragon/.test(slot) ? 'roar' : 'stars' });
-          r.then = () => { if (!petAsk(slot)) maybeHook('animal', .4); }; return r; }
+          r.then = () => { if (!petAsk(slot)) maybeHook('animal', .4); }; if (/dragon|dinosaur|shark|unicorn/.test(slot) && !answered) r.wow = 'surprise'; return r; }
         case 'food': { if (answered || !M.food) M.food = slot; const fav = mem && mem.fav('food') === slot && !answered; return R(fav && CL['fm_' + slot] ? 'fm_' + slot : 'fo_' + slot, { move: 'chomp', dur: 1.6, face: 'joy', fx: 'chomp' }); }
-        case 'thing': return R(slotClipId('thing', slot), { move: THING_MOVE[slot] || 'hop', dur: 1.8, face: pick(['joy', 'star']), fx: slot === 'airplane' ? 'jet' : 'stars' });
+        case 'thing': { const r = R(slotClipId('thing', slot), { move: THING_MOVE[slot] || 'hop', dur: 1.8, face: pick(['joy', 'star']), fx: slot === 'airplane' ? 'jet' : 'stars' }); if (/rocket|superhero|spaceship/.test(slot)) r.wow = 'surprise'; return r; }
         case 'word': return fallback(c);
         case 'game': return gameFromSlot(slot);
         case 'yes': return yesAlone();

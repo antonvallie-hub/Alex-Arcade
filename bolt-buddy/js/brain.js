@@ -37,7 +37,13 @@
   function buildLex(kid, bot) {
     const sig = kid + '|' + bot; if (LEX && LEXSIG === sig) return LEX;
     const L = [];
-    const add = (intent, slot, phrase, p) => { const toks = normText(phrase).split(' ').filter(Boolean); if (!toks.length) return; L.push({ intent, slot, phrase: toks.join(' '), toks, keys: toks.map(tkey), p }); };
+    // the robot is "Bolty"; "Bolt" stays an alias (the small speech model may only know one of them), so every phrase with the name gets both spellings
+    const add = (intent, slot, phrase, p) => {
+      const toks = normText(phrase).split(' ').filter(Boolean); if (!toks.length) return;
+      L.push({ intent, slot, phrase: toks.join(' '), toks, keys: toks.map(tkey), p });
+      const alt = toks.map(w => w === 'bolt' ? 'bolty' : w === 'bolty' ? 'bolt' : w);
+      if (alt.some((w, i) => w !== toks[i])) L.push({ intent, slot, phrase: alt.join(' '), toks: alt, keys: alt.map(tkey), p });
+    };
     for (const k in INTENTS) for (const ph of INTENTS[k].ph) Array.isArray(ph) ? add(k, null, ph[0], ph[1]) : add(k, null, ph, INTENTS[k].p);
     const slots = { color: COLOR, animal: ANIMAL, food: FOOD, thing: THING, game: GAME };
     for (const t in slots) for (const s in slots[t]) for (const ph of slots[t][s]) add(t, s, ph, SLOT_P[t]);
@@ -73,7 +79,7 @@
   }
   function classify(text, ctx) {
     ctx = ctx || {};
-    const kid = String(ctx.kid || '').trim().toLowerCase(), bot = String(ctx.bot || 'bolt').trim().toLowerCase();
+    const kid = String(ctx.kid || '').trim().toLowerCase(), bot = String(ctx.bot || 'bolty').trim().toLowerCase();
     const L = buildLex(kid, bot);
     let T = normText(text).split(' ').filter(Boolean).map(w => NEAR[w] || w);
     T = T.join(' ').split(' ').filter(Boolean);
@@ -109,7 +115,7 @@
   const NUMW = {}; for (const n in NUMBER) for (const w of NUMBER[n]) NUMW[w] = +n;
   function annotate(out, T) {
     const txt = ' ' + T.join(' ') + ' ', m = out.marks = {};
-    if (/ (do you|you|does bolt|do bolt) (like|love|want) /.test(txt) && !/ (me|us) $/.test(txt)) m.likeq = true;
+    if (/ (do you|you|does bolty?|do bolty?) (like|love|want) /.test(txt) && !/ (me|us) $/.test(txt)) m.likeq = true;
     if (/ (your|you) (favorite|favourite) /.test(txt) || / what (do )?you like /.test(txt) || / (whats|what is) (the )?favorite /.test(txt)) m.favq = true;
     if (/ my (favorite|favourite) /.test(txt) || / (i|we) (like|love) /.test(txt) || / i want /.test(txt)) m.myfav = true;
     if (/ says? /.test(txt) && out.intent === 'animal') m.says = true;

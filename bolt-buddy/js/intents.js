@@ -70,7 +70,7 @@
     numbers: { p: 2, ph: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'count', 'numbers'] },
     colors: { p: 4.5, ph: ['color', 'colors', 'colour', 'colours', 'favorite color', 'my favorite color'] },
     animals: { p: 4.5, ph: ['animal', 'animals', 'favorite animal', 'zoo', 'farm'] },
-    bolt: { p: 1, ph: ['bolt', 'robot', 'bolt buddy', 'robot buddy'] },
+    bolt: { p: 1, ph: ['bolty', 'bolt', 'robot', 'bolty buddy', 'robot buddy'] },
     kid: { p: 1, ph: [] },     // the child's own name is added at run time (brain.js buildLex) once it is known
   };
   // ---- slot words: Bolt reacts to the specific thing and remembers favorites this session ----
@@ -103,7 +103,7 @@
   // category words for "what's your favorite ...?" / "my favorite ... is ..."
   const FAVCAT = { color: ['color', 'colors', 'colour', 'colours'], animal: ['animal', 'animals'], food: ['food', 'foods', 'snack', 'eat'], game: ['game', 'games', 'play'], song: ['song', 'songs', 'music'] };
   // Bolt's games (the play picker); "rocket" and "dance" also live here so a pick by voice launches the right thing
-  const GAME = { gobble: ['gobble', 'bolt gobble', 'gobble gobble'], rocket: ['rocket ride', 'rocket'], hero: ['hero', 'mega bot', 'mega bot hero', 'jelly king', 'jelly', 'bonk'], dance: ['dance party', 'dance'],
+  const GAME = { gobble: ['gobble', 'bolty gobble', 'bolt gobble', 'gobble gobble'], rocket: ['rocket ride', 'rocket'], hero: ['hero', 'mega bot', 'mega bot hero', 'jelly king', 'jelly', 'bonk'], dance: ['dance party', 'dance'],
     // Bolt's talking games (voice-only): "I spy", animal sounds, Bolt Says, pretend play, silly-or-real, counting, freeze dance, peekaboo, goodnight
     spy: ['i spy', 'spy', 'play i spy'], animals: ['animal sounds', 'animal sound', 'animal game'], simon: ['bolt says', 'simon says', 'copy me'],
     pretend: ['pretend', 'pretend play', 'rocket trip', 'tea party', 'tea time', 'dinosaur game', 'dino stomp', 'be a dinosaur'], silly: ['silly or real', 'real or silly', 'silly game'],

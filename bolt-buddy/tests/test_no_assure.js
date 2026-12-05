@@ -34,5 +34,10 @@ for (const k of ids.filter(k => /^clips\.js:ms_/.test(k))) t('missing-someone li
 t('no "Bolty Gobble"/"Bolt Gobble" in any line', !ids.some(k => /bolty? gobble/i.test(texts[k])));
 for (const f of ['js/screens.js', 'index.html', 'manifest.webmanifest']) t('no "Bolty Gobble"/"Bolt Gobble" in ' + f, !/bolty? gobble/i.test(fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\/.*$/gm, '')));
 t('intents still recognise gobble, bolty gobble, bolt gobble', ['gobble', 'bolty gobble', 'bolt gobble'].every(p => fs.readFileSync(path.join(root, 'js/intents.js'), 'utf8').includes("'" + p + "'")));
+// reachable lines only (Anton rule, Red 2026-12-05): no "It's okay!"/"That's okay!" (sorry), "Don't cry!" (Boo joke), "I live in the screen!" (where are you)
+{ const dj = fs.readFileSync(path.join(root, 'js/dialog.js'), 'utf8').replace(/^\s*const BOLT_ONLY = .*$/m, '');   // name-filter list, not a play list
+  for (const id of ['so_1', 'so_3', 'wr_3', 'kj_boo', 'kj_boo_p']) t('dialog never plays ' + id + ' "' + (texts['clips.js:' + id] || '') + '"', !new RegExp("['\"]" + id + "['\"]").test(dj));
+  const sorry = (dj.match(/sorry: \[([^\]]*)\]/) || [])[1] || '', where = (dj.match(/whereru: \[([^\]]*)\]/) || [])[1] || '';
+  t('sorry and where-are-you replies include a play redirect', [sorry, where].every(l => l.split(',').map(x => x.trim().replace(/'/g, '')).some(id => /play/i.test(texts['clips.js:' + id] || ''))), sorry + ' / ' + where); }
 console.log('no_assure: ' + pass + '/' + (pass + fail) + ' passed');
 process.exit(fail ? 1 : 0);

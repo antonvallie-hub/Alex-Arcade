@@ -24,4 +24,6 @@ const name = ED.botName || 'Bolty', other = name === 'Bolty' ? 'Bolt' : 'Bolty';
   const js = ['talk.js', 'screens.js', 'core.js', 'songs.js'].map(f => fs.readFileSync(path.join(R, 'js', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s\/\/[^\n]*/g, '')).join('\n');
   const hard = (js.match(/['"`][^'"`\n]*\bBolty\b[^'"`\n]*['"`]/g) || []).filter(s => !/^['"`]Bolty['"`]$/.test(s));
   ok('no hard-coded "Bolty" strings in on-screen code (' + hard.length + ')', hard.length === 0, hard.join(' | ')); }
+if (ED.id === 'alex') { const sw = fs.readFileSync(path.join(R, 'sw.js'), 'utf8');
+  ok("alex: speech-model cache name pinned to live (no 47 MB re-download)", /const VCACHE='arcade-bolt-buddy-vosk-4eef59f4b4'/.test(sw)); }
 console.log('botname: ' + pass + '/' + (pass + fail) + ' passed'); if (fail) process.exitCode = 1;

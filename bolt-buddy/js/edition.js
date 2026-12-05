@@ -13,6 +13,7 @@
     saveKey: 'bolt-buddy-v1',            // Alex's existing key: his saved color/hat/Power Core/settings survive the update
     memKey: 'bolt-buddy-v1:mem',
     cachePrefix: 'arcade-bolt-buddy-',   // Alex's existing service-worker cache names
+    vcache: 'arcade-bolt-buddy-vosk-4eef59f4b4', // PINNED live speech-model cache name (855ff77): never change, or the tablet re-downloads 47 MB
     presetName: 'Alex',                  // name preset: Bolt never asks
     askName: false,
     nameClip: 'nm_alex',                 // recorded Bolt-voice "Alex!" said before new lines (instead of the browser voice)

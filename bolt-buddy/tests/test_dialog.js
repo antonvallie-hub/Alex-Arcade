@@ -85,7 +85,8 @@ for (const g of Dialog({ rng: Math.random, clips: CL, isBolt: () => true, kid: (
 {
   const W = World({ seed: 5 });
   const say = t => { const c = W.hear(t); const r = W.replies[W.replies.length - 1]; return { c, r }; };
-  let x = say('where are you'); ok('"where are you" -> a whereru line (wr_1/wr_2 or the af_1 play redirect)', /^(wr_[12]|af_1)$/.test(x.c[0]), x.c[0]);
+  let x = say('where are you'); ok('"where are you" -> wr_2 (Peekaboo) or the af_1 play redirect, never wr_1', /^(wr_2|af_1)$/.test(x.c[0]), x.c[0]);
+  for (let i = 0; i < 40; i++) { const y = say('where are you'); if (y.c[0] === 'wr_1') { ok('wr_1 never plays', false, 'wr_1'); break; } }
   x = say('how old are you'); ok('"how old are you" -> ho_', /^ho_/.test(x.c[0]), x.c[0]);
   x = say('how are you'); ok('"how are you" -> hr_ and Bolt then listens for a feeling', /^hr_/.test(x.c[0]) && W.D.exp && W.D.exp.kind === 'opt', x.c[0]);
   x = say('im sad'); ok('"im sad" -> a gentle line, calm move (no hug - tone rule)', /^sa_/.test(x.c[0]) && !W.replies.some(r => r.move === 'hug') && W.replies.some(r => r.move === 'nod'), x.c.join());

@@ -74,7 +74,7 @@
       fallback: ['fb_1', 'fb_2', 'fb_3', 'fb_4', 'fb_5', 'fb_6', 'fb_7', 'fb_8', 'fb_9', 'fb_10', 'dl_1', 'dl_2', 'dl_3', 'dl_4', 'dl_5', 'dl_6'],
       delight: ['dl_1', 'dl_2', 'dl_3', 'dl_4', 'dl_5', 'dl_6', 'fb_1', 'fb_2', 'fb_3', 'fb_4'],
       tickle: ['b_tickle', 'b_boop', 'tk_3', 'tk_4', 'tk_5'], start: ['l_start_1', 'l_start_2', 'l_start_3', '@N:l_start_1', '@N:l_start_2'], wake: ['b_awake', '@N:b_awake', 'wk_1', 'wk_2', 'wk_3', 'wk_4', '@N:wk_1'],
-      whereru: ['wr_1', 'wr_2', 'af_1'], howold: ['ho_1', 'ho_2', 'ho_3'], howru: ['hr_1', 'hr_2', 'hr_3'], whatdoing: ['wd_1', 'wd_2', 'wd_3'], likeyes: ['yl_1', 'yl_2', 'yl_3'],
+      whereru: ['wr_2', 'af_1'], howold: ['ho_1', 'ho_2', 'ho_3'], howru: ['hr_1', 'hr_2', 'hr_3'], whatdoing: ['wd_1', 'wd_2', 'wd_3'], likeyes: ['yl_1', 'yl_2', 'yl_3'],
       again: ['ag_1', 'ag_2', 'ag_3'], stop: ['st_1', 'st_2', 'st_3'], maybe: ['mb_1', 'mb_2'], tired: ['ti_1', 'ti_2'], miss: ['ms_1', 'ms_2', 'ms_3'], hurt: ['hp_1', 'hp_2'], bored: ['bd_1', 'bd_2'],
       lonely: ['lo_1', 'lo_2', 'lo_3'], frustrated: ['ft_1', 'ft_2', 'ft_3'], jealous: ['jl_1', 'jl_2', 'jl_3'], embarrassed: ['em_1', 'em_2', 'em_3'], proud: ['pd_1', 'pd_2', 'pd_3'], grownup: ['gu_1', 'gu_2', 'gu_3'],
       hug: ['hg_1', 'hg_2'], remember: ['fr_1', 'fr_2'], antenna: ['ah_1', 'ah_2', 'ah_3', 'ah_4'], swipe: ['sw_1', 'sw_2', 'sw_3'], drag: ['dg_1', 'dg_2', 'dg_3'], nudge: ['ip_1', 'ip_2'],

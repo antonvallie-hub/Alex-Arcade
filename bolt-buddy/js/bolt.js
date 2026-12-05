@@ -368,7 +368,10 @@ Object.assign(MOVES, MOVES2);
 const IDLE = ['lookL', 'lookR', 'lookUp', 'hop', 'stretch', 'tapFoot', 'sway', 'smallWave', 'antWiggle', 'lookL', 'lookR', 'sway'];
 const IDLE_RARE = ['spinHappy', 'hover', 'peek'];
 const RM_SWAP = { backflip: 'hop', spinHappy: 'hop', spin: 'cheer', peek: 'smallWave', hover: 'cheer', rocket: 'cheer', colors: 'cheer', dance: 'sing' };
+// dialog lines name a few moves the rig never had (they froze the talk screen: rigPose threw every frame) -> the nearest real move
+const MOVE_ALIAS = { boing: 'antWiggle', clap: 'cheer', freeze: 'think', shrug: 'think', sneeze: 'shake', tea: 'nod', tiptoe: 'sway', wobble: 'shake' };
 function rigAct(R, name, dur, face, onDone) {
+  if (!MOVES[name]) name = MOVE_ALIAS[name] || 'hop';
   if (RM && RM_SWAP[name]) name = RM_SWAP[name];
   R.move = name; R.mt = 0; R.md = dur || 1.2; R.onDone = onDone || null; R.idle = false;
   if (face) { R.face = face; R.faceUntil = now() + R.md * 1000 + 150; }
@@ -393,6 +396,7 @@ function rigPose(R, dt) {
   const base = { bob: Math.sin(T * 2.4) * 2 + br * 1.5, sy: 1 + br * .016, sx: 1 - br * .006, aL: .14 + br * .05, aR: .14 + Math.sin(T * 1.7 + .4) * .05, eL: .25, eR: .25, ant: 0, rot: 0, hr: Math.sin(T * .9) * .03, hx: 0, hy: -br * 1.5, bx: 0, lL: 0, lR: 0, lyL: 0, lyR: 0, lean: 1, lookX: 0, lookY: 0 };
   let p = base;
   const amp = RM ? .5 : 1;
+  if (R.move && !MOVES[R.move]) R.move = MOVE_ALIAS[R.move] || null;   // never let an unknown move stop the frame
   if (R.move) {
     R.mt += dt; const k = clamp(R.mt / R.md, 0, 1), mv = MOVES[R.move](R.mt, k);
     const w = R.move === 'sleep' ? clamp(R.mt / .6, 0, 1) : 1;

@@ -485,8 +485,8 @@ function tapBolt(zone) {
   if (voiceBusy()) { R.antV += 14; rigFace(R, 'surprised', 500); return; }
   playReply(DIR.touch(zone === 'antenna' ? 'antenna' : 'tickle'));
 }
-// calendar/weather badge: big pictures + the day name, no reading needed (top left, under the back button)
-let wbC = null, wbAt = 0;
+// calendar/weather badge: big pictures + the day name, no reading needed (top left, right of the back button: under it is where the picture buttons live)
+let wbC = null, wbAt = -1e9;   // -1e9: describe on the first frame (now() starts near 0 at page load)
 function drawWorldBadge() {
   if (!window.WORLD || SV.noBadge) return;
   if (now() - wbAt > 60000) { wbAt = now(); try { wbC = WORLD.describe(() => Date.now(), { tz: Intl.DateTimeFormat().resolvedOptions().timeZone, prefs: SV.holi, bday: SV.bday, weather: (window.WXN && WXN.get()) || null }); } catch (e) { wbC = null; } }
@@ -494,7 +494,7 @@ function drawWorldBadge() {
   const wx = wbC.weather, SEA = { winter: '❄️', spring: '🌸', summer: '☀️', fall: '🍂' };
   const WE = wx ? ({ sun: '☀️', cloud: '☁️', fog: '🌫️', rain: '🌧️', snow: '🌨️', storm: '⛈️' }[wx.kind] || '') : '';
   const hol = wbC.next && wbC.next.days <= 1 ? ({ halloween: '🎃', christmas: '🎄', valentine: '💝', thanksgiving: '🦃', hanukkah: '🕎', july4: '🎆', easter: '🐣', newyear: '🎉', birthday: '🎂', kwanzaa: '🕯️', mothers: '💐', fathers: '👔', stpat: '🍀' }[wbC.next.id] || '') : '';
-  const x = 24, y = 112, w = 188, h = 64;
+  const x = 110, y = 20, w = 188, h = 64;
   cx.save(); cx.globalAlpha = .85; cx.fillStyle = 'rgba(20,12,70,.55)'; cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, 20) : cx.rect(x, y, w, h); cx.fill(); cx.globalAlpha = 1;
   txt(wbC.day.slice(0, 3), x + 48, y + h / 2 + 2, 30, '#fff', { lw: 5 });
   cx.font = '34px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
@@ -551,7 +551,7 @@ function drawChoice(bx, T) {
   const ch = TK.choice; if (!ch) return;
   const k = clamp((now() - ch.t0) / 350, 0, 1), s = easeBack(k), n = ch.bt.length, cols = ['#5ad1ff', '#ffb347', '#9be564', '#ff7ac6'];
   ch.bt.forEach((b, i) => {
-    const x = 150 + Math.sin(T * 2.2 + i * 2) * 6, y = (n === 2 ? (i ? 445 : 205) : 120 + i * (440 / Math.max(1, n - 1)) * (n > 4 ? .8 : 1)) + Math.sin(T * 3 + i * 2) * 8, r = (n > 3 ? 70 : 92) * s * (pressed('ch' + i) ? .92 : 1);
+    const x = 150 + Math.sin(T * 2.2 + i * 2) * 6, y = (n === 1 ? 325 : n === 2 ? (i ? 445 : 205) : 120 + i * (440 / Math.max(1, n - 1)) * (n > 4 ? .8 : 1)) + Math.sin(T * 3 + i * 2) * 8, r = (n > 3 ? 70 : 92) * s * (pressed('ch' + i) ? .92 : 1);
     if (r < 2) return;
     glow(x, y, r * 1.9, i % 2 ? 'rgba(255,200,90,1)' : 'rgba(120,255,250,1)', .45 + .15 * Math.sin(T * 5 + i * 3));
     glossBall(x, y, r, cols[i % 4], { rim: 'rgba(255,255,255,.95)' });

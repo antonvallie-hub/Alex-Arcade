@@ -897,12 +897,15 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',kick);}
   function raceCount(L) { return L <= 3 ? 3 : L <= 6 ? 4 : L <= 9 ? 5 : 6; }
   function pickRaceHeroes(L) {
     var pool = ORDER.filter(function (id) { return id !== "cape_kid" && isUnlocked(id); });
-    var n = Math.min(raceCount(L) - 1, pool.length);
     var forced = startForm !== "cape_kid" && isUnlocked(startForm) ? startForm : null;
+    /* the newest hero Alex unlocked is in every race, on top of the one he picked (the bar can go past 3) */
+    var newest = !freePlay && unlockN > 1 ? ORDER[unlockN - 1] : null;
+    var pre = []; if (forced) pre.push(forced); if (newest && pre.indexOf(newest) < 0) pre.push(newest);
+    var n = Math.min(Math.max(raceCount(L) - 1, pre.length), pool.length);
     var best = [];
     for (var tries = 0; tries < 16; tries++) {
-      var set = forced ? [forced] : [], bonus = forced && ALL[forced] ? 1 : 0;
-      var cand = pool.filter(function (id) { return id !== forced; });
+      var set = pre.slice(), bonus = pre.filter(function (id) { return ALL[id]; }).length;
+      var cand = pool.filter(function (id) { return pre.indexOf(id) < 0; });
       while (set.length < n && cand.length) {
         var ws = cand.map(function (id) {
           if (ALL[id] && bonus) return 0;               /* at most one all-terrain bonus hero per race */
@@ -920,7 +923,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',kick);}
       /* always keep at least one real terrain in the race besides grass */
       if (!set.some(function (id) { return !ALL[id]; })) {
         var tp = pool.filter(function (id) { return !ALL[id]; });
-        if (tp.length) { if (set.length >= n && set.length) { for (var q = set.length - 1; q >= 0; q--) if (set[q] !== forced) { set.splice(q, 1); break; } } set.push(tp[Math.floor(Math.random() * tp.length)]); }
+        if (tp.length) { if (set.length >= n && set.length) { for (var q = set.length - 1; q >= 0; q--) if (pre.indexOf(set[q]) < 0) { set.splice(q, 1); break; } } set.push(tp[Math.floor(Math.random() * tp.length)]); }
       }
       best = set;
       if (set.slice().sort().join(",") !== lastSetKey) break;   /* avoid the exact same line-up twice in a row */

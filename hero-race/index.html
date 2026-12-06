@@ -1499,6 +1499,8 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',kick);}
     R.lB = [0.12 - amp * sn, -(0.25 + lift * Math.max(0, -cs))];
   }
   function runArms(R, c, amp, bend) { var sn = Math.sin(c); R.aF = [0.15 - amp * sn, bend || 1.5]; R.aB = [0.15 + amp * sn, bend || 1.5]; }
+  /* fk() turns a limb angle into (ang - 2*rot) on screen; add 2*rot so flight poses read as screen angles */
+  function worldLimbs(R) { var k2 = 2 * R.rot; R.aB[0] += k2; R.aF[0] += k2; R.lB[0] += k2; R.lF[0] += k2; }
   function rigFor(id, pz) {
     var k = pz.k, c = pz.c || 0, v = pz.v === undefined ? 1 : pz.v, t = pz.t || 0, sn, kk;
     var R = { k: k, rot: 0, oy: 0, ground: false, gy: 40, hr: null, aB: [-0.785, -1.43], aF: [1.107, 1.14], lB: [-0.464, -0.64], lF: [0.62, -0.8],
@@ -1550,10 +1552,12 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',kick);}
       case "fly": /* Cape Kid: fist-forward flight */
         R.ground = false; R.rot = 1.28 + 0.05 * Math.sin(time * 3); R.aF = [1.78, 0]; R.aB = [-1.35, 0.15]; R.armOver = true;
         R.lB = [-1.45, -0.1]; R.lF = [-1.3 + 0.12 * Math.sin(time * 6), -0.3]; R.oy = -14 + 3 * Math.sin(time * 4); R.cape = 0.5; R.hr = -0.85;
+        worldLimbs(R); /* 2026-12-06: flight legs trail behind instead of folding under the torso */
         break;
       case "jet": /* Iron Jet: horizontal superhero flight, palm thrusters back */
         R.ground = false; R.rot = 1.38; R.aB = [-1.5, 0]; R.aF = [-1.32, 0.05]; R.lB = [-1.55, 0]; R.lF = [-1.47, -0.05];
         R.palms = true; R.oy = -10 + 2 * Math.sin(time * 5); R.hr = -0.95;
+        worldLimbs(R);
         break;
       case "wheel": /* Speedy: legs blur into a wheel */
         R.ground = false; R.rot = 0.32; R.aF = [-1.2, 0.45]; R.aB = [-1.45, 0.4]; R.wheel = true; R.wc = c * 2.2; R.oy = 2 + Math.sin(time * 40) * 0.8; R.hr = -0.2;
